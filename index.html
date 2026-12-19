@@ -793,6 +793,176 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
   .quick-grid{grid-template-columns:1fr 1fr}
   .detail-actions .btn{flex:1 1 44%}
 }
+
+/* ---------- CHAT KARYAWAN (gaya WhatsApp) ---------- */
+:root{--wa:#008069;--wa-dark:#075e54;--wa-green:#25d366;--wa-bg:#ece5dd;
+  --wa-out:#d9fdd3;--wa-in:#ffffff;--wa-tick:#53bdeb;--wa-head:#f0f2f5}
+@media (prefers-color-scheme:dark){
+  :root{--wa-bg:#0b141a;--wa-out:#005c4b;--wa-in:#1f2c34;--wa-head:#1f2c34}
+}
+.btn-chat{position:relative;margin-right:7px;min-height:38px;padding:8px 14px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.4);background:var(--wa);color:#fff;font-weight:800}
+.btn-chat:hover{filter:brightness(1.1)}
+.chat-badge{position:absolute;top:-7px;right:-7px;min-width:21px;height:21px;
+  padding:0 5px;border-radius:999px;background:var(--wa-green);color:#06351f;
+  font-size:12px;font-weight:800;display:grid;place-items:center;
+  border:2px solid var(--sap-dark)}
+.tx .chat-badge{position:static;border:0;margin-left:auto;min-width:20px;height:20px}
+.chat-shell{display:grid;grid-template-columns:370px minmax(0,1fr);
+  height:calc(100dvh - 305px);min-height:460px;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.chat-list-pane{display:flex;flex-direction:column;min-height:0;min-width:0;
+  border-right:1px solid var(--line);background:var(--surface)}
+.chat-list-head{background:var(--wa-dark);color:#fff;padding:14px 16px 12px}
+.chat-list-head h3{margin:0;font-size:19px}
+.chat-list-head p{margin:3px 0 0;font-size:12.5px;opacity:.88;line-height:1.45}
+.chat-search{padding:10px 12px 6px;background:var(--surface)}
+.chat-search input{width:100%;min-height:42px;padding:9px 14px;border:0;
+  border-radius:9px;background:var(--surface2);color:var(--ink);font:inherit}
+.chat-search input:focus{outline:2px solid var(--wa)}
+.chat-filters{display:flex;gap:7px;flex-wrap:wrap;padding:6px 12px 10px;background:var(--surface)}
+.chat-filters button{min-height:34px;padding:6px 13px;border-radius:999px;border:0;
+  background:var(--surface2);color:var(--muted);font-weight:700;font-size:13px}
+.chat-filters button.on{background:var(--wa-out);color:var(--wa-dark)}
+@media (prefers-color-scheme:dark){.chat-filters button.on{color:#a7f3d0}}
+.chat-list{flex:1;overflow-y:auto;min-height:0}
+.chat-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;
+  background:none;border:0;border-bottom:1px solid var(--line);
+  padding:11px 14px;color:var(--ink)}
+.chat-row:hover{background:var(--surface2)}
+.chat-row.on{background:var(--wa-head)}
+.chat-ava{flex:none;width:48px;height:48px;border-radius:50%;display:grid;
+  place-items:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:.3px}
+.chat-row .cr-main{flex:1;min-width:0}
+.chat-row .cr-top{display:flex;gap:8px;align-items:baseline}
+.chat-row .cr-name{flex:1;min-width:0;font-weight:700;font-size:15.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row .cr-time{flex:none;font-size:12px;color:var(--muted)}
+.chat-row .cr-time.unread{color:var(--wa);font-weight:800}
+.chat-row .cr-bottom{display:flex;gap:8px;align-items:center;margin-top:2px}
+.chat-row .cr-prev{flex:1;min-width:0;font-size:13.5px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row .cr-prev.unread{color:var(--ink);font-weight:700}
+.chat-row .cr-count{flex:none;min-width:21px;height:21px;padding:0 6px;
+  border-radius:999px;background:var(--wa-green);color:#06351f;
+  font-size:12px;font-weight:800;display:grid;place-items:center}
+.chat-pin{font-size:11px;color:var(--muted);font-weight:700}
+.chat-list-note{padding:10px 14px;font-size:12px;color:var(--muted);
+  line-height:1.5;border-top:1px solid var(--line);background:var(--surface2)}
+.chat-pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--wa-bg)}
+.chat-head{display:flex;gap:11px;align-items:center;background:var(--wa-head);
+  padding:9px 14px;border-bottom:1px solid var(--line)}
+.chat-head .chat-ava{width:42px;height:42px;font-size:13px}
+.chat-head .ch-main{flex:1;min-width:0}
+.chat-head .ch-name{font-weight:800;font-size:16px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.chat-head .ch-sub{font-size:12.5px;color:var(--muted);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.chat-back-list{display:none;width:40px;height:40px;border:0;border-radius:50%;
+  background:none;font-size:20px;font-weight:800;color:var(--wa-dark);flex:none}
+@media (prefers-color-scheme:dark){.chat-back-list{color:#a7f3d0}}
+.chat-msgs{flex:1;overflow-y:auto;min-height:0;padding:16px 5% 10px;
+  display:flex;flex-direction:column;gap:3px;
+  background-image:radial-gradient(rgba(0,0,0,.055) 1px,transparent 1.4px);
+  background-size:22px 22px}
+.chat-date{align-self:center;background:var(--surface);color:var(--muted);
+  font-size:12px;font-weight:700;border-radius:8px;padding:5px 12px;
+  margin:8px 0;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.chat-enc{align-self:center;max-width:520px;text-align:center;
+  background:#fdf3c6;color:#5b4b00;font-size:12.5px;line-height:1.5;
+  border-radius:9px;padding:8px 13px;margin:2px 0 10px}
+@media (prefers-color-scheme:dark){.chat-enc{background:#182229;color:#ffd279}}
+.bubble{max-width:min(68%,560px);padding:7px 9px 5px;border-radius:9px;
+  font-size:14.5px;line-height:1.45;box-shadow:0 1px 1.5px rgba(0,0,0,.16);
+  overflow-wrap:anywhere;white-space:pre-wrap;position:relative}
+.bubble.in{align-self:flex-start;background:var(--wa-in);border-top-left-radius:2px}
+.bubble.out{align-self:flex-end;background:var(--wa-out);border-top-right-radius:2px}
+.bubble .b-sender{display:block;font-size:12.5px;font-weight:800;margin-bottom:2px}
+.bubble .b-meta{float:right;margin:8px 0 0 10px;font-size:11px;
+  color:var(--muted);white-space:nowrap}
+.bubble .b-tick{font-size:12px;letter-spacing:-3px;margin-left:5px;color:var(--muted)}
+.bubble .b-tick.read{color:var(--wa-tick)}
+.bubble img{max-width:100%;border-radius:7px;display:block;margin-bottom:4px}
+.bubble audio{width:230px;max-width:100%;height:38px;display:block}
+.bubble.big-emoji{font-size:42px;line-height:1.2}
+.chat-empty-pane{flex:1;display:grid;place-items:center;text-align:center;
+  padding:30px;color:var(--muted);background:var(--wa-bg)}
+.chat-empty-pane .ce-icon{font-size:54px;line-height:1}
+.chat-empty-pane h3{color:var(--ink);margin:14px 0 6px;font-size:21px}
+.chat-empty-pane p{margin:0 auto;max-width:430px;line-height:1.6;font-size:14px}
+.chat-emoji{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;
+  padding:10px 12px;background:var(--wa-head);border-top:1px solid var(--line)}
+.chat-emoji button{border:0;background:none;font-size:23px;padding:6px 0;
+  border-radius:8px;line-height:1.2}
+.chat-emoji button:hover{background:var(--surface)}
+.chat-composer{display:flex;gap:8px;align-items:flex-end;padding:9px 12px
+  calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--wa-head)}
+.chat-composer .cc-box{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;
+  background:var(--surface);border-radius:24px;padding:4px 6px}
+.chat-composer textarea{flex:1;min-width:0;border:0;outline:0;resize:none;
+  background:none;color:var(--ink);font:inherit;font-size:15px;
+  padding:9px 6px;max-height:110px}
+.cc-btn{flex:none;width:44px;height:44px;border:0;border-radius:50%;
+  background:none;font-size:21px;display:grid;place-items:center;color:var(--muted)}
+.cc-btn:hover{background:var(--surface2)}
+.cc-btn.rec{background:var(--red);color:#fff;animation:chatPulse 1s infinite}
+@keyframes chatPulse{50%{opacity:.55}}
+.cc-send{flex:none;width:48px;height:48px;border:0;border-radius:50%;
+  background:var(--wa);color:#fff;font-size:20px;display:grid;place-items:center}
+.cc-send:hover{filter:brightness(1.12)}
+
+.chat-head .ch-sub .online{color:var(--wa);font-weight:700}
+.bubble .b-quote{display:block;background:rgba(0,0,0,.06);border-left:4px solid var(--wa);
+  border-radius:6px;padding:5px 8px;margin-bottom:5px;font-size:13px}
+.bubble .b-quote b{display:block;color:var(--wa-dark);font-size:12px}
+@media (prefers-color-scheme:dark){.bubble .b-quote{background:rgba(255,255,255,.08)}
+  .bubble .b-quote b{color:#a7f3d0}}
+.bubble.deleted{color:var(--muted);font-style:italic}
+.b-actions{position:absolute;top:2px;right:4px;display:flex;gap:2px;opacity:0}
+.bubble:hover .b-actions,.bubble:focus-within .b-actions{opacity:1}
+@media (hover:none){.b-actions{opacity:.5}}
+.b-actions button{border:0;background:var(--surface);color:var(--muted);
+  width:28px;height:28px;border-radius:50%;font-size:13px;display:grid;
+  place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2);padding:0}
+.b-actions button:hover{color:var(--wa-dark)}
+.chat-reply-bar{display:flex;gap:10px;align-items:center;background:var(--wa-head);
+  padding:8px 14px;border-top:1px solid var(--line)}
+.chat-reply-bar .rb-quote{flex:1;min-width:0;background:var(--surface);
+  border-left:4px solid var(--wa);border-radius:7px;padding:6px 10px;
+  font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-reply-bar .rb-quote b{display:block;color:var(--wa-dark);font-size:12px}
+@media (prefers-color-scheme:dark){.chat-reply-bar .rb-quote b{color:#a7f3d0}}
+.chat-reply-bar button{flex:none;width:36px;height:36px;border:0;border-radius:50%;
+  background:none;font-size:16px;color:var(--muted)}
+.chat-list-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.chat-list-tools button{min-height:34px;padding:6px 12px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;
+  font-weight:700;font-size:12.5px}
+.chat-list-tools button:hover{background:rgba(255,255,255,.16)}
+.popup.chat-toast{cursor:pointer;border-color:var(--wa)}
+.popup.chat-toast .pop-icon{background:var(--wa)}
+@media (max-width:900px){
+  .chat-shell{grid-template-columns:minmax(0,1fr);height:calc(100dvh - 225px);min-height:400px}
+  .main:has(.chat-shell) .scr-head{display:none}
+  .main:has(.chat-shell) .back-bar{display:none}
+  .main:has(.chat-shell) .scr-head + p{display:none}
+  .main:has(.chat-shell) .btn-back-float{display:none}
+  .chat-pane{display:none}
+  .chat-shell.show-conv .chat-list-pane{display:none}
+  .chat-shell.show-conv .chat-pane{display:flex}
+  .chat-back-list{display:block}
+  .bubble{max-width:84%}
+  .chat-msgs{padding:14px 12px 8px}
+  .chat-emoji{grid-template-columns:repeat(8,1fr)}
+  .btn-chat{padding:8px 10px}
+  .btn-chat .bc-label{display:none}
+  .sap-head .clock-box{display:none}
+  .sap-title small{display:none}
+  .sap-head .btn-install{padding:8px 10px;font-size:12.5px}
+  .sap-head-in{gap:8px}
+}
+
 /* ---------- JAM DIGITAL ---------- */
 .clock-box{flex:none;text-align:center;background:rgba(255,255,255,.14);
   border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:5px 13px;line-height:1.15}
@@ -1137,6 +1307,7 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
         <div class="clock-date" data-clock-date>Memuat tanggal…</div>
       </div>
       <div class="sap-user" id="sapUser"></div>
+      <button class="btn-chat" id="chatHeadBtn" type="button" aria-label="Buka Chat Karyawan">💬<span class="bc-label"> Chat</span><span class="chat-badge" id="chatBadge" hidden>0</span></button>
       <button class="btn-install" id="installBtnHead" type="button">Install Aplikasi</button>
       <button class="btn-out" id="logoutBtn" type="button">Keluar</button>
     </div>
@@ -2439,6 +2610,8 @@ setInterval(updateLoginClock,1000);
 /* ================= LOGIN ================= */
 function doLogin(a){
   me=a;
+  chatState.openId=null;chatState.mobileOpen=false;chatState.query="";
+  chatState.filter="all";chatState.emojiOpen=false;
   page = "home";
   navHistory=[];
   dashDept=DEPTS.indexOf(me.dept)>-1?me.dept:"PPIC";
@@ -2448,6 +2621,7 @@ function doLogin(a){
   render();
   popup("success","Login berhasil",
     timeGreeting(new Date())+", selamat datang di SIMAJM — masuk sebagai "+me.label+".");
+  chatNotifyUnread();
 }
 $("loginForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -2485,6 +2659,7 @@ $("forgotBtn").addEventListener("click",function(){
 });
 $("logoutBtn").addEventListener("click",function(){
   me=null;page="";dashDept=null;navHistory=[];
+  chatState.openId=null;chatState.mobileOpen=false;chatState.emojiOpen=false;
   $("appView").classList.add("hidden");
   $("loginView").classList.remove("hidden");
   $("password").value="";
@@ -2501,6 +2676,9 @@ var SCREENS=[
  {id:"deptDash",tcode:"ZDASH",aliases:["DASH","KPI"],title:"Dashboard Pencapaian Departemen",view:DEPTS,
   module:"Menu Utama",modCode:"SAP",
   desc:"Grafik pencapaian departemen Anda: gauge persen besar, grafik batang dan donat yang simpel dan mudah dibaca. Owner dan Admin bisa melihat semua departemen."},
+ {id:"chat",tcode:"CHAT",aliases:["WA","WHATSAPP","PESAN","KOMUNIKASI"],title:"Chat Karyawan — Komunikasi Semua Departemen",view:DEPTS,
+  module:"Komunikasi Karyawan",modCode:"WA",
+  desc:"Seperti WhatsApp untuk semua karyawan: grup All Karyawan, grup tiap departemen, dan chat pribadi antar akun departemen. Kirim pesan teks, emoji, foto, dan voice note; ada pencarian chat, badge pesan belum dibaca, dan centang dibaca (✓✓ biru). Ketik WA atau CHAT di command field untuk membuka."},
  {id:"po",tcode:"VA02",aliases:["VA01","VA05","VA03"],title:"PO Tracker — Sales Order Customer",
   module:"SD · Sales & Distribution",modCode:"SD",edit:["PPIC"],view:["PPIC","Sales"],
   desc:"PO customer per part dengan approval atasan: PO baru Menunggu Approval, hanya atasan berhak Approve PO (diatur di SU01) yang bisa Approve/Reject/Unapprove. PO Approved terkunci tidak bisa diedit dan baru bisa delivery. Sisa PO, status, dan % terkirim terhitung otomatis."},
@@ -2571,6 +2749,7 @@ function canEditScreen(sc){
   return sc.edit.indexOf(me.dept)>-1;
 }
 function screenMode(sc){
+  if(sc.id==="chat")return "Chat";
   if(sc.id==="mb51")return "Display";
   if(!sc.edit||!sc.edit.length)return "Otomatis";
   return canEditScreen(sc)?"Change":"Display";
@@ -2578,7 +2757,7 @@ function screenMode(sc){
 /* Departemen pemilik tiap transaksi (kolom Departemen di Daftar T-Code) */
 var TCODE_DEPT={
   home:"Departemen Anda (Owner/Admin: semua)",tcode:"Departemen Anda (Owner/Admin: semua)",
-  deptDash:"Departemen Anda (Owner/Admin: semua)",po:"PPIC / Sales",delivery:"OUTGOING · Sales / Gudang",
+  deptDash:"Departemen Anda (Owner/Admin: semua)",chat:"Semua karyawan",po:"PPIC / Sales",delivery:"OUTGOING · Sales / Gudang",
   customer:"PPIC / Sales",materialIn:"INCOMING · Purchasing / Gudang",mb51:"Gudang · Purchasing / Sales / Produksi",purchase:"Purchasing / PPIC",stock:"Gudang",part:"PPIC / Produksi",
   produksi:"Produksi",plan:"PPIC / Produksi",mrp:"PPIC",loading:"PPIC / Produksi",qc:"QC",harga:"Admin / Accounting / Purchasing / Owner",
   balance:"Admin / Accounting / Purchasing / Owner",admin:"Admin / Owner",help:"Departemen Anda (Owner/Admin: semua)"
@@ -2598,6 +2777,11 @@ var TCODE_INFO={
   ZDASH:{name:"Dashboard Pencapaian Departemen",use:"Grafik pencapaian departemen Anda: gauge persen, batang, dan donat. Owner/Admin bisa memilih semua departemen."},
   DASH:{name:"Dashboard Departemen (alias ZDASH)",use:"Membuka Dashboard Pencapaian Departemen ZDASH."},
   KPI:{name:"KPI Departemen (alias ZDASH)",use:"Membuka Dashboard Pencapaian Departemen ZDASH: persen pencapaian dan grafik tiap departemen."},
+  CHAT:{name:"Chat Karyawan — Komunikasi Semua Departemen",use:"Chat seperti WhatsApp: grup All Karyawan, grup per departemen, chat pribadi antar akun, pesan teks/emoji/foto/voice note, pencarian, badge belum dibaca, dan centang dibaca."},
+  WA:{name:"Chat Karyawan (alias CHAT)",use:"Membuka Chat Karyawan yang sama dengan CHAT: grup All Karyawan, grup departemen, dan chat pribadi."},
+  WHATSAPP:{name:"Chat Karyawan (alias CHAT)",use:"Membuka Chat Karyawan yang sama dengan CHAT."},
+  PESAN:{name:"Chat Karyawan (alias CHAT)",use:"Membuka Chat Karyawan yang sama dengan CHAT."},
+  KOMUNIKASI:{name:"Komunikasi Karyawan (alias CHAT)",use:"Membuka Chat Karyawan yang sama dengan CHAT."},
   VA02:{name:"PO Tracker — Sales Order Customer",use:"Input PO customer per part: No. PO, part, total PO pcs, sudah terkirim, jatuh tempo. PO baru Menunggu Approval atasan berhak Approve PO; PO Approved terkunci (unapprove dulu untuk edit) dan baru bisa delivery. Sisa PO, % terkirim, status Open/Closed, dan status approval terhitung/tampil otomatis."},
   VA01:{name:"Buat Sales Order (alias VA02)",use:"Di SAP membuat sales order baru. Di SIMAJM membuka PO Tracker VA02 — tambah baris PO di sana."},
   VA05:{name:"Daftar Sales Order (alias VA02)",use:"Di SAP menampilkan daftar sales order. Di SIMAJM membuka PO Tracker VA02, bisa dicari per PO/customer/part."},
@@ -6178,9 +6362,12 @@ function sidebarHtml(){
             ?(canEditScreen(sc)?'<span class="mode chg">CHANGE</span>'
                                :'<span class="mode disp">DISPLAY</span>')
             :"";
+          var chatCnt=sc.id==="chat"?chatUnreadTotal():0;
           return '<button type="button" class="tx'+(sc.id===page?" on":"")
             +'" data-goto="'+sc.id+'"><span class="tc">'+sc.tcode+"</span>"
-            +"<span>"+esc(sc.title.split(" — ")[0])+"</span>"+mode+"</button>";
+            +"<span>"+esc(sc.title.split(" — ")[0])+"</span>"
+            +(chatCnt?'<span class="chat-badge" aria-label="'+chatCnt
+              +' pesan belum dibaca">'+chatCnt+"</span>":mode)+"</button>";
         }).join("")+"</div></div>";
   }).join("")
   +'<p class="sheet-note" style="padding:0 8px">Menu ini hanya bagian '
@@ -6241,7 +6428,8 @@ function scrHead(sc){
     +(sc.edit&&sc.edit.length
       ?'<span class="mode-badge '+(mode==="Change"?"chg":"disp")+'">Mode '+mode
         +" · pemilik: "+esc(sc.edit.join(", "))+"</span>"
-      :'<span class="mode-badge disp">'+(sc.id==="mb51"
+      :'<span class="mode-badge disp">'+(sc.id==="chat"
+        ?"Semua karyawan bisa chat":sc.id==="mb51"
         ?"Display — laporan GR/GI":"Otomatis dari transaksi lain")+"</span>")
     +"</div><p style=\"color:var(--muted);margin:0 0 6px;font-size:14.5px\">"
     +esc(sc.desc)+"</p>";
@@ -6250,6 +6438,7 @@ function tileHtml(sc){
   var mode=sc.edit&&sc.edit.length
     ?(canEditScreen(sc)?'<span class="tile-mode chg">● CHANGE — bisa input</span>'
                        :'<span class="tile-mode disp">○ DISPLAY — lihat saja</span>')
+    :sc.id==="chat"?'<span class="tile-mode chg">● CHAT — semua karyawan</span>'
     :'<span class="tile-mode disp">○ OTOMATIS</span>';
   return '<button type="button" class="tile" data-goto="'+sc.id+'">'
     +'<span class="tc">'+sc.tcode+" · "+esc(sc.modCode)+"</span>"
@@ -7313,12 +7502,15 @@ function quickMenuHtml(){
   return '<h3 class="sec-title" style="margin-top:16px">Menu Fitur'
     +(isAllAccess()?"":" bagian Anda")+' — ketuk untuk buka</h3>'
     +'<div class="quick-grid">'+items.map(function(sc){
-      var mode=sc.edit&&sc.edit.length
+      var mode=sc.id==="chat"?"CHAT SEMUA KARYAWAN"
+        :sc.edit&&sc.edit.length
         ?(canEditScreen(sc)?"CHANGE":"DISPLAY"):"OTOMATIS";
+      var chatCnt=sc.id==="chat"?chatUnreadTotal():0;
       return '<button type="button" class="quick-btn" data-goto="'+sc.id+'">'
         +'<span class="tc">'+sc.tcode+" · "+esc(sc.modCode)+"</span>"
         +'<span class="qt">'+esc(sc.title.split(" — ")[0])+"</span>"
-        +'<span class="qm '+(mode==="CHANGE"?"chg":"disp")+'">'+mode+"</span></button>";
+        +'<span class="qm '+(mode==="CHANGE"||sc.id==="chat"?"chg":"disp")+'">'+mode
+        +(chatCnt?' · '+chatCnt+" belum dibaca":"")+"</span></button>";
     }).join("")+"</div>";
 }
 function pageCustomerDetail(){
@@ -8185,7 +8377,8 @@ function pageHelp(){
   var rows=SCREENS.filter(function(sc){
       return !sc.hidden&&canView(sc)&&sc.id!=="home"&&sc.id!=="help";})
     .map(function(sc){
-      var owner=sc.edit&&sc.edit.length?sc.edit.join(", "):"Otomatis / sistem";
+      var owner=sc.id==="chat"?"Semua karyawan"
+        :sc.edit&&sc.edit.length?sc.edit.join(", "):"Otomatis / sistem";
       var mode=screenMode(sc);
       return '<tr data-goto="'+sc.id+'" tabindex="0" role="button" style="cursor:pointer"><td class="tc">'+sc.tcode+"</td><td><b>"
         +esc(sc.title)+'</b><br><span style="color:var(--muted)">'+esc(sc.desc)
@@ -8229,6 +8422,12 @@ function pageHelp(){
     +"dokumen material dengan total GR dan GI, bisa difilter, disortir, dan "
     +"di-export PDF/Excel berkop. Ketik <b>GR</b> atau <b>GI</b> di command "
     +"field untuk membuka MB51 dengan movement itu terpilih.<br>":"")
+    +"• <b>Chat Karyawan (CHAT / WA)</b>: seperti WhatsApp — grup "
+    +"<b>All Karyawan</b>, grup tiap departemen, dan chat pribadi antar "
+    +"akun departemen. Kirim teks, emoji, foto, dan voice note; ada "
+    +"pencarian, badge belum dibaca, dan centang dibaca ✓✓ biru. "
+    +"Di versi publik ini pesan tersimpan di perangkat/browser ini "
+    +"selama halaman dibuka.<br>"
     +"• <b>QC NG/Scrap (QA32)</b>: QC menginput qty diperiksa, OK, NG, Scrap, "
     +"defect, penyebab, disposisi, dan PIC. NG ratio dan yield otomatis; "
     +"Scrap dan NG selain Repair mengurangi stok barang jadi.<br>"
@@ -8849,6 +9048,681 @@ function pageLoading(){
     +'loading % (beban plan / kapasitas tersedia).</p>'+graph+"</div>"
     +sheetHtml("loading")+srcNote();
 }
+/* ================= CHAT KARYAWAN (gaya WhatsApp) =================
+   Grup All Karyawan, grup per departemen, dan chat pribadi antar
+   akun departemen. Di versi publik ini pesan tersimpan di
+   perangkat/browser ini selama halaman dibuka: ganti akun di
+   perangkat yang sama untuk melihat pesan masuk dan membalasnya,
+   centang berubah biru setelah penerima membuka chatnya. */
+var chatState={openId:null,mobileOpen:false,query:"",filter:"all",
+  emojiOpen:false,drafts:{},replyTo:null,sound:true};
+var chatNotified={};
+var CHAT_MSGS={};
+var _chatSeq=0;
+var CHAT_COLORS={PPIC:"#0f62c4",Purchasing:"#7c3aed",Gudang:"#b45309",
+  QC:"#0e7490",Produksi:"#147a3d",Sales:"#c2185b",Accounting:"#455a64",
+  Owner:"#0b2a4a",Admin:"#075e54"};
+var CHAT_EMOJIS=["😀","😁","😂","🤣","😊","😍","😘","😎","🤔","😅",
+  "😴","😷","🤒","🥳","😇","🙏","👍","👎","👌","✌️",
+  "🤝","👏","🙌","💪","🔥","⭐","❤️","💯","✅","❌",
+  "⚠️","📌","📦","🏭","🚚","🛠️","📋","⏰","🎉","☕"];
+function chatSeed(){
+  var now=Date.now(),H=3600000,M=60000;
+  function msg(from,text,ago){return{id:"cm"+(++_chatSeq),from:from,
+    text:text,ts:now-ago,readBy:[from],delivered:true};}
+  CHAT_MSGS={
+    "all":[
+      msg("admin","Selamat datang di Chat SIMAJM 👋 Grup ini untuk semua karyawan — pengumuman dan koordinasi antar departemen di sini ya.",26*H),
+      msg("owner","Mohon tiap departemen update progres hari ini di grup departemen masing-masing. Terima kasih 🙏",5*H)],
+    "dept-PPIC":[msg("admin","Grup PPIC — koordinasi planning, PO customer, MRP, dan loading capacity di sini.",8*H)],
+    "dept-Purchasing":[msg("admin","Grup Purchasing — koordinasi PO pembelian dan INCOMING material di sini.",8*H)],
+    "dept-Gudang":[msg("admin","Grup Gudang — koordinasi INCOMING, OUTGOING, dan stok di sini.",8*H)],
+    "dept-QC":[msg("admin","Grup QC — koordinasi hasil pemeriksaan OK/NG/Scrap di sini.",8*H)],
+    "dept-Produksi":[msg("admin","Grup Produksi — koordinasi hasil produksi per shift di sini.",8*H)],
+    "dept-Sales":[msg("admin","Grup Sales — koordinasi PO customer dan delivery di sini.",8*H)],
+    "dept-Accounting":[msg("admin","Grup Accounting — koordinasi harga dan balance di sini.",8*H)]
+  };
+  CHAT_MSGS[chatDmId("gudang","ppic")]=[
+    msg("gudang","Mas, material SWMB Ø3,2 sudah INCOMING hari ini, stok sudah bertambah di MB52.",42*M)];
+  CHAT_MSGS[chatDmId("qc","produksi")]=[
+    msg("qc","Lot produksi terakhir sudah diperiksa, hasilnya masuk QA32 ya.",95*M)];
+  CHAT_MSGS[chatDmId("ppic","sales")]=[
+    msg("sales","PO customer terbaru sudah masuk, mohon dicek jadwalnya di VA02.",3*H)];
+}
+function chatDmId(a,b){return "dm:"+[a,b].sort().join("|");}
+function chatAccount(user){
+  return ACCOUNTS.filter(function(a){return a.user===user;})[0]||null;
+}
+function chatThreads(){
+  if(!me)return[];
+  var threads=[];
+  threads.push({id:"all",type:"group",pinned:true,name:"All Karyawan",
+    sub:"Semua departemen",
+    members:ACCOUNTS.map(function(a){return a.user;}),
+    color:"#075e54",ava:"ALL"});
+  DEPTS.forEach(function(dept){
+    var members=ACCOUNTS.filter(function(a){
+      return a.dept===dept||a.dept==="Owner"||a.dept==="Admin";
+    }).map(function(a){return a.user;});
+    if(members.indexOf(me.user)<0)return;
+    threads.push({id:"dept-"+dept,type:"group",name:"Grup "+dept,
+      sub:"Departemen "+dept,members:members,
+      color:CHAT_COLORS[dept]||"#455a64",
+      ava:dept.slice(0,2).toUpperCase()});
+  });
+  ACCOUNTS.forEach(function(a){
+    if(a.user===me.user||a.active===false)return;
+    threads.push({id:chatDmId(me.user,a.user),type:"dm",name:a.label,
+      sub:"@"+a.user+" · "+a.dept,members:[me.user,a.user],other:a,
+      color:CHAT_COLORS[a.dept]||"#455a64",
+      ava:(function(){var w=a.label.split(/\s+/)
+        .filter(function(x){return /[A-Za-z]/.test(x);});
+        return (w.length>1?w.map(function(x){return x[0];}).join("")
+          :(w[0]||a.user).slice(0,2)).slice(0,2).toUpperCase();})()});
+  });
+  threads.forEach(function(t){
+    var msgs=CHAT_MSGS[t.id]||[];
+    t.last=msgs.length?msgs[msgs.length-1]:null;
+    t.unread=msgs.filter(function(m){
+      return m.from!==me.user&&m.readBy.indexOf(me.user)<0;}).length;
+  });
+  return threads.sort(function(a,b){
+    if(a.pinned!==b.pinned)return a.pinned?-1:1;
+    return (b.last?b.last.ts:0)-(a.last?a.last.ts:0);
+  });
+}
+function chatThread(id){
+  return chatThreads().filter(function(t){return t.id===id;})[0]||null;
+}
+function chatUnreadTotal(){
+  if(!me)return 0;
+  return chatThreads().reduce(function(n,t){return n+t.unread;},0);
+}
+function updateChatBadge(){
+  var el=$("chatBadge");if(!el)return;
+  var n=me?chatUnreadTotal():0;
+  el.textContent=n>99?"99+":n;
+  el.hidden=!n;
+}
+function chatTime(ts){
+  var d=new Date(ts);
+  return String(d.getHours()).padStart(2,"0")+"."
+    +String(d.getMinutes()).padStart(2,"0");
+}
+function chatListTime(ts){
+  var d=new Date(ts),now=new Date();
+  var day=function(x){return x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate();};
+  if(day(d)===day(now))return chatTime(ts);
+  var y=new Date(now);y.setDate(y.getDate()-1);
+  if(day(d)===day(y))return "Kemarin";
+  return d.getDate()+" "+BULAN[d.getMonth()];
+}
+function chatDateLabel(ts){
+  var d=new Date(ts),now=new Date();
+  var day=function(x){return x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate();};
+  if(day(d)===day(now))return "Hari ini";
+  var y=new Date(now);y.setDate(y.getDate()-1);
+  if(day(d)===day(y))return "Kemarin";
+  return tgl(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")
+    +"-"+String(d.getDate()).padStart(2,"0"));
+}
+function chatPreview(t){
+  var m=t.last;
+  if(!m)return t.type==="group"?"Grup baru — mulai percakapan":"Mulai percakapan";
+  var body=m.deleted?"🚫 Pesan ini telah dihapus":m.img?"📷 Foto":m.audio?"🎙️ Pesan suara":m.text;
+  if(m.from===me.user)return "Anda: "+body;
+  if(t.type==="group"){
+    var a=chatAccount(m.from);
+    return (a?a.label:m.from)+": "+body;
+  }
+  return body;
+}
+function chatTickHtml(t,m){
+  if(m.from!==me.user)return "";
+  var others=t.members.filter(function(u){return u!==me.user;});
+  var read=others.length&&others.every(function(u){
+    return m.readBy.indexOf(u)>-1;});
+  var tick=read||m.delivered?"✓✓":"✓";
+  return '<span class="b-tick'+(read?" read":"")+'" data-chat-tick="'
+    +m.id+'" title="'+(read?"Dibaca":m.delivered?"Terkirim":"Mengirim")
+    +'">'+tick+"</span>";
+}
+function chatListHtml(){
+  var q=chatState.query.trim().toLowerCase();
+  var list=chatThreads().filter(function(t){
+    if(chatState.filter==="group"&&t.type!=="group")return false;
+    if(chatState.filter==="dm"&&t.type!=="dm")return false;
+    if(chatState.filter==="unread"&&!t.unread)return false;
+    if(!q)return true;
+    var hay=(t.name+" "+t.sub+" "+chatPreview(t)+" "
+      +(CHAT_MSGS[t.id]||[]).map(function(m){return m.text||"";}).join(" ")
+      ).toLowerCase();
+    return hay.indexOf(q)>-1;
+  });
+  if(!list.length)
+    return '<div class="empty">Tidak ada chat yang cocok.'
+      +(q?' Coba kata kunci lain.':"")+"</div>";
+  return list.map(function(t){
+    return '<button type="button" class="chat-row'
+      +(t.id===chatState.openId?" on":"")+'" data-chat-open="'+esc(t.id)+'">'
+      +'<span class="chat-ava" style="background:'+t.color+'">'
+      +esc(t.ava)+"</span>"
+      +'<span class="cr-main"><span class="cr-top">'
+      +'<span class="cr-name">'+esc(t.name)
+      +(t.pinned?' <span class="chat-pin">📌</span>':"")+"</span>"
+      +(t.last?'<span class="cr-time'+(t.unread?" unread":"")+'">'
+        +chatListTime(t.last.ts)+"</span>":"")
+      +'</span><span class="cr-bottom">'
+      +'<span class="cr-prev'+(t.unread?" unread":"")+'">'
+      +esc(chatPreview(t))+"</span>"
+      +(t.unread?'<span class="cr-count">'+t.unread+"</span>":"")
+      +"</span></span></button>";
+  }).join("");
+}
+function chatMembersLabel(t){
+  return t.members.map(function(u){
+    var a=chatAccount(u);return a?a.label:u;}).join(", ");
+}
+function chatPaneHtml(t){
+  if(!t)
+    return '<div class="chat-empty-pane"><div>'
+      +'<div class="ce-icon">💬</div><h3>Chat Karyawan SIMAJM</h3>'
+      +"<p>Pilih grup <b>All Karyawan</b>, grup departemen Anda, atau "
+      +"chat pribadi di sebelah kiri untuk mulai berkomunikasi dengan "
+      +"semua karyawan.</p></div></div>";
+  var msgs=CHAT_MSGS[t.id]||[],lastDay="";
+  var body=msgs.map(function(m){
+    var day=chatDateLabel(m.ts),sep="";
+    if(day!==lastDay){lastDay=day;
+      sep='<div class="chat-date">'+esc(day)+"</div>";}
+    var mine=m.from===me.user;
+    var sender="";
+    if(!mine&&t.type==="group"){
+      var a=chatAccount(m.from);
+      sender='<span class="b-sender" style="color:'
+        +(CHAT_COLORS[a?a.dept:""]||"#075e54")+'">'
+        +esc(a?a.label+" · "+a.dept:m.from)+"</span>";
+    }
+    var content="";
+    if(m.deleted)content="🚫 Pesan ini telah dihapus";
+    else{
+      if(m.reply)content+='<span class="b-quote"><b>'
+        +esc(m.reply.fromLabel||m.reply.from)+"</b>"
+        +esc(m.reply.text||"")+"</span>";
+      if(m.img)content+='<img src="'+m.img+'" alt="Foto terkirim">';
+      if(m.audio)content+='<audio controls src="'+m.audio+'"></audio>';
+      if(m.text)content+=esc(m.text);
+    }
+    var big=m.text&&!m.img&&!m.audio
+      &&/^\p{Extended_Pictographic}$/u.test(m.text.trim());
+    var actions=m.deleted?"":'<span class="b-actions">'
+      +'<button type="button" data-chat-reply="'+m.id
+      +'" aria-label="Balas pesan" title="Balas">↩</button>'
+      +(mine?'<button type="button" data-chat-delete="'+m.id
+        +'" aria-label="Hapus pesan" title="Hapus">🗑</button>':"")
+      +"</span>";
+    return sep+'<div class="bubble '+(mine?"out":"in")
+      +(big?" big-emoji":"")+(m.deleted?" deleted":"")+'">'
+      +actions+sender+content
+      +'<span class="b-meta">'+chatTime(m.ts)+chatTickHtml(t,m)
+      +"</span></div>";
+  }).join("");
+  var draft=chatState.drafts[me.user+"|"+t.id]||"";
+  return '<div class="chat-head">'
+    +'<button type="button" class="chat-back-list" data-chat-back="1" '
+    +'aria-label="Kembali ke daftar chat">←</button>'
+    +'<span class="chat-ava" style="background:'+t.color+'">'
+    +esc(t.ava)+"</span>"
+    +'<div class="ch-main"><div class="ch-name">'+esc(t.name)+"</div>"
+    +'<div class="ch-sub">'+(t.type==="group"
+      ?t.members.length+" anggota · "+esc(chatMembersLabel(t))
+      :'<span class="online">● online</span> · '+esc(t.sub))
+      +"</div></div></div>"
+    +'<div class="chat-msgs">'
+    +'<div class="chat-enc">🔒 Pesan tersimpan di perangkat/browser ini '
+    +"selama halaman dibuka.</div>"
+    +(body||'<div class="chat-date">Belum ada pesan — sapa dulu 👋</div>')
+    +"</div>"
+    +(chatState.emojiOpen
+      ?'<div class="chat-emoji">'+CHAT_EMOJIS.map(function(e){
+          return '<button type="button" data-chat-emoji="'+e
+            +'" aria-label="Emoji '+e+'">'+e+"</button>";}).join("")+"</div>"
+      :"")
+    +(chatState.replyTo&&chatState.replyTo.threadId===t.id
+      ?'<div class="chat-reply-bar"><div class="rb-quote"><b>Membalas '
+        +esc(chatState.replyTo.fromLabel)+"</b>"
+        +esc(chatState.replyTo.text)+"</div>"
+        +'<button type="button" data-chat-reply-cancel="1" '
+        +'aria-label="Batal membalas">✕</button></div>'
+      :"")
+    +'<div class="chat-composer">' 
+    +'<div class="cc-box">'
+    +'<button type="button" class="cc-btn" data-chat-emoji-toggle="1" '
+    +'aria-label="Pilih emoji">😊</button>'
+    +'<textarea id="chatInput" rows="1" placeholder="Ketik pesan" '
+    +'aria-label="Ketik pesan">'+esc(draft)+"</textarea>"
+    +'<button type="button" class="cc-btn" data-chat-attach="1" '
+    +'aria-label="Kirim foto">📎</button>'
+    +'<input type="file" id="chatPhoto" accept="image/*" hidden>'
+    +"</div>"
+    +'<button type="button" class="cc-btn" id="chatMic" data-chat-mic="1" '
+    +'aria-label="Rekam voice note">🎙️</button>'
+    +'<button type="button" class="cc-send" data-chat-send="1" '
+    +'aria-label="Kirim pesan">➤</button>'
+    +"</div>";
+}
+function pageChat(){
+  var sc=screenById("chat");
+  var t=chatState.openId?chatThread(chatState.openId):null;
+  if(chatState.openId&&!t){chatState.openId=null;chatState.mobileOpen=false;}
+  var filters=[["all","Semua"],["group","Grup"],["dm","Pribadi"],
+    ["unread","Belum dibaca"]];
+  return scrHead(sc)
+    +'<div class="chat-shell'+(chatState.mobileOpen?" show-conv":"")+'">'
+    +'<div class="chat-list-pane">'
+    +'<div class="chat-list-head"><h3>💬 Chat</h3>'
+    +"<p>Masuk sebagai "+esc(me.label)+" ("+esc(me.dept)
+    +") · komunikasi semua karyawan</p>"
+    +'<div class="chat-list-tools">'
+    +chatNotifButtonHtml()
+    +'<button type="button" data-chat-sound="1">'
+    +(chatState.sound?"🔊 Bunyi aktif":"🔇 Bunyi mati")+"</button>"
+    +"</div></div>"
+    +'<div class="chat-search"><input id="chatSearch" type="search" '
+    +'placeholder="Cari nama, departemen, atau pesan…" value="'
+    +esc(chatState.query)+'" aria-label="Cari chat"></div>'
+    +'<div class="chat-filters">'+filters.map(function(f){
+        return '<button type="button" data-chat-filter="'+f[0]+'"'
+          +(chatState.filter===f[0]?' class="on"':"")+">"+f[1]+"</button>";
+      }).join("")+"</div>"
+    +'<div class="chat-list" id="chatList">'+chatListHtml()+"</div>"
+    +'<div class="chat-list-note">Grup All Karyawan dan grup departemen '
+    +"otomatis untuk semua akun. Chat pribadi tersedia ke semua akun "
+    +"departemen, Owner, dan Admin.</div>"
+    +"</div>"
+    +'<div class="chat-pane">'+chatPaneHtml(t)+"</div>"
+    +"</div>";
+}
+function chatOpenThread(id){
+  var t=chatThread(id);if(!t)return;
+  chatState.openId=id;chatState.mobileOpen=true;chatState.emojiOpen=false;
+  chatState.replyTo=null;
+  (CHAT_MSGS[id]||[]).forEach(function(m){
+    if(m.readBy.indexOf(me.user)<0)m.readBy.push(me.user);
+    chatNotified[me.user+"|"+m.id]=1;});
+  chatBroadcast({type:"read",threadId:id,user:me.user});
+  updateChatBadge();
+  render();
+  var inp=$("chatInput");
+  if(inp&&window.innerWidth>900)inp.focus();
+}
+function chatSend(extra){
+  var t=chatState.openId?chatThread(chatState.openId):null;
+  if(!t)return;
+  var inp=$("chatInput");
+  var text=inp?inp.value.trim():"";
+  if(!text&&!extra){
+    popup("warn","Pesan masih kosong",
+      "Ketik pesan dulu, atau pilih emoji, foto, dan voice note.");
+    if(inp)inp.focus();
+    return;
+  }
+  var m={id:"cm"+(++_chatSeq),from:me.user,text:text,ts:Date.now(),
+    readBy:[me.user],delivered:false};
+  if(extra){if(extra.img)m.img=extra.img;if(extra.audio)m.audio=extra.audio;}
+  if(chatState.replyTo&&chatState.replyTo.threadId===t.id){
+    m.reply={from:chatState.replyTo.from,
+      fromLabel:chatState.replyTo.fromLabel,text:chatState.replyTo.text};
+    chatState.replyTo=null;
+  }
+  if(!CHAT_MSGS[t.id])CHAT_MSGS[t.id]=[];
+  CHAT_MSGS[t.id].push(m);
+  delete chatState.drafts[me.user+"|"+t.id];
+  chatState.emojiOpen=false;
+  render();
+  var inp2=$("chatInput");if(inp2)inp2.focus();
+  setStatus("Pesan terkirim ke "+t.name+".");
+  chatBroadcast({type:"msg",threadId:t.id,msg:m});
+  setTimeout(function(){
+    m.delivered=true;
+    var tick=document.querySelector('[data-chat-tick="'+m.id+'"]');
+    if(tick){tick.textContent="✓✓";tick.title="Terkirim";}
+  },700);
+}
+var chatRecorder=null,chatChunks=[];
+function chatToggleMic(btn){
+  if(chatRecorder&&chatRecorder.state==="recording"){
+    chatRecorder.stop();return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia
+      ||typeof MediaRecorder==="undefined"){
+    popup("warn","Voice note tidak tersedia",
+      "Browser ini tidak mendukung rekaman suara. Kirim pesan teks, emoji, atau foto saja.");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    chatChunks=[];
+    chatRecorder=new MediaRecorder(stream);
+    chatRecorder.ondataavailable=function(e){
+      if(e.data&&e.data.size)chatChunks.push(e.data);};
+    chatRecorder.onstop=function(){
+      stream.getTracks().forEach(function(tr){tr.stop();});
+      var blob=new Blob(chatChunks,{type:chatRecorder.mimeType||"audio/webm"});
+      chatRecorder=null;
+      var rd=new FileReader();
+      rd.onload=function(){chatSend({audio:String(rd.result)});};
+      rd.readAsDataURL(blob);
+    };
+    chatRecorder.start();
+    btn.classList.add("rec");btn.textContent="⏹️";
+    btn.setAttribute("aria-label","Berhenti dan kirim voice note");
+    setStatus("Merekam voice note… ketuk ⏹️ untuk mengirim.");
+  }).catch(function(){
+    popup("error","Mikrofon tidak bisa dipakai",
+      "Izinkan akses mikrofon di browser untuk mengirim voice note.");
+  });
+}
+$("chatHeadBtn").addEventListener("click",function(){
+  if(me)gotoScreen("chat");
+});
+$("content").addEventListener("click",function(e){
+  if(page!=="chat"||!me)return;
+  var open=e.target.closest("[data-chat-open]");
+  if(open){chatOpenThread(open.dataset.chatOpen);return;}
+  if(e.target.closest("[data-chat-back]")){
+    chatState.mobileOpen=false;render();return;}
+  var filter=e.target.closest("[data-chat-filter]");
+  if(filter){
+    chatState.filter=filter.dataset.chatFilter;render();
+    var s=$("chatSearch");if(s)s.focus();
+    return;}
+  if(e.target.closest("[data-chat-emoji-toggle]")){
+    chatState.emojiOpen=!chatState.emojiOpen;render();
+    var i1=$("chatInput");if(i1)i1.focus();
+    return;}
+  var emoji=e.target.closest("[data-chat-emoji]");
+  if(emoji){
+    var inp=$("chatInput");
+    if(inp){
+      var start=inp.selectionStart==null?inp.value.length:inp.selectionStart;
+      inp.value=inp.value.slice(0,start)+emoji.dataset.chatEmoji
+        +inp.value.slice(inp.selectionEnd==null?start:inp.selectionEnd);
+      chatState.drafts[me.user+"|"+chatState.openId]=inp.value;
+      inp.focus();
+      var pos=start+emoji.dataset.chatEmoji.length;
+      inp.setSelectionRange(pos,pos);
+    }
+    return;}
+  if(e.target.closest("[data-chat-attach]")){
+    var f=$("chatPhoto");if(f)f.click();return;}
+  var mic=e.target.closest("[data-chat-mic]");
+  if(mic){chatToggleMic(mic);return;}
+  if(e.target.closest("[data-chat-send]")){chatSend();return;}
+  var replyBtn=e.target.closest("[data-chat-reply]");
+  if(replyBtn){
+    var rt=chatThread(chatState.openId);
+    var rm=(CHAT_MSGS[chatState.openId]||[]).filter(function(x){
+      return x.id===replyBtn.dataset.chatReply;})[0];
+    if(rt&&rm){
+      var ra=chatAccount(rm.from);
+      chatState.replyTo={threadId:rt.id,from:rm.from,
+        fromLabel:rm.from===me.user?"Anda":(ra?ra.label:rm.from),
+        text:rm.img?"📷 Foto":rm.audio?"🎙️ Pesan suara":(rm.text||"")};
+      render();
+      var ri=$("chatInput");if(ri)ri.focus();
+    }
+    return;}
+  if(e.target.closest("[data-chat-reply-cancel]")){
+    chatState.replyTo=null;render();
+    var ci=$("chatInput");if(ci)ci.focus();
+    return;}
+  var delBtn=e.target.closest("[data-chat-delete]");
+  if(delBtn){
+    if(delBtn.dataset.confirm!=="1"){
+      delBtn.dataset.confirm="1";delBtn.textContent="Hapus?";
+      delBtn.style.width="auto";delBtn.style.borderRadius="14px";
+      delBtn.style.padding="0 9px";delBtn.style.color="var(--red)";
+      delBtn.style.fontWeight="800";
+      setTimeout(function(){if(delBtn.isConnected)render();},3500);
+      return;
+    }
+    var dm=(CHAT_MSGS[chatState.openId]||[]).filter(function(x){
+      return x.id===delBtn.dataset.chatDelete;})[0];
+    if(dm&&dm.from===me.user){
+      dm.deleted=true;dm.text="";delete dm.img;delete dm.audio;
+      chatBroadcast({type:"delete",threadId:chatState.openId,msgId:dm.id});
+      render();
+      setStatus("Pesan dihapus untuk semua orang.");
+      popup("success","Pesan dihapus","Pesan sudah dihapus untuk semua orang.");
+    }
+    return;}
+  if(e.target.closest("[data-chat-notif]")){chatRequestNotif();return;}
+  if(e.target.closest("[data-chat-sound]")){
+    chatState.sound=!chatState.sound;
+    if(chatState.sound)chatPlaySound();
+    render();return;}
+});
+$("content").addEventListener("input",function(e){
+  if(page!=="chat"||!me)return;
+  if(e.target.id==="chatSearch"){
+    chatState.query=e.target.value;
+    var list=$("chatList");
+    if(list)list.innerHTML=chatListHtml();
+    return;
+  }
+  if(e.target.id==="chatInput"&&chatState.openId)
+    chatState.drafts[me.user+"|"+chatState.openId]=e.target.value;
+});
+$("content").addEventListener("change",function(e){
+  if(page!=="chat"||!me||e.target.id!=="chatPhoto")return;
+  var file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  if(file.size>8*1024*1024){
+    popup("warn","Foto terlalu besar",
+      "Pilih foto maksimal 8 MB untuk dikirim di chat.");
+    return;
+  }
+  var reader=new FileReader();
+  reader.onload=function(){chatSend({img:String(reader.result)});};
+  reader.readAsDataURL(file);
+});
+$("content").addEventListener("keydown",function(e){
+  if(page!=="chat"||!me||e.target.id!=="chatInput")return;
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();chatSend();
+  }
+});
+
+/* ---- Notifikasi chat: badge, pop-up, bunyi, browser/PWA ---- */
+function chatNotifButtonHtml(){
+  if(typeof Notification==="undefined")
+    return '<button type="button" disabled>🔔 Notifikasi tidak didukung browser</button>';
+  if(Notification.permission==="granted")
+    return '<button type="button" data-chat-notif="1">🔔 Notifikasi aktif</button>';
+  if(Notification.permission==="denied")
+    return '<button type="button" data-chat-notif="1">🔕 Notifikasi diblokir browser</button>';
+  return '<button type="button" data-chat-notif="1">🔔 Aktifkan notifikasi</button>';
+}
+function chatRequestNotif(){
+  if(typeof Notification==="undefined"){
+    popup("warn","Notifikasi tidak didukung",
+      "Browser ini tidak mendukung notifikasi. Badge dan pop-up pesan baru tetap tampil di SIMAJM.");
+    return;
+  }
+  if(Notification.permission==="granted"){
+    popup("success","Notifikasi sudah aktif",
+      "Pesan chat baru akan muncul sebagai notifikasi browser/PWA. Ketuk notifikasi untuk membuka chatnya.");
+    chatPlaySound();
+    return;
+  }
+  if(Notification.permission==="denied"){
+    popup("warn","Notifikasi diblokir",
+      "Aktifkan izin notifikasi SIMAJM di pengaturan browser/HP, lalu kembali ke sini.");
+    return;
+  }
+  Notification.requestPermission().then(function(perm){
+    if(perm==="granted"){
+      popup("success","Notifikasi aktif",
+        "Pesan chat baru akan muncul sebagai notifikasi browser/PWA, lengkap dengan bunyi dan badge.");
+      chatPlaySound();
+    }else{
+      popup("warn","Notifikasi belum diizinkan",
+        "Badge angka dan pop-up pesan baru tetap tampil di dalam SIMAJM.");
+    }
+    if(page==="chat")render();
+  });
+}
+var chatAudioCtx=null;
+function chatPlaySound(){
+  if(!chatState.sound)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!chatAudioCtx)chatAudioCtx=new AC();
+    if(chatAudioCtx.state==="suspended")chatAudioCtx.resume();
+    var t0=chatAudioCtx.currentTime;
+    [880,1318].forEach(function(freq,i){
+      var osc=chatAudioCtx.createOscillator(),gain=chatAudioCtx.createGain();
+      osc.type="sine";osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0.0001,t0+i*0.13);
+      gain.gain.exponentialRampToValueAtTime(0.16,t0+i*0.13+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.13+0.24);
+      osc.connect(gain);gain.connect(chatAudioCtx.destination);
+      osc.start(t0+i*0.13);osc.stop(t0+i*0.13+0.26);
+    });
+  }catch(err){/* bunyi opsional */}
+}
+function chatToast(t,m){
+  var box=$("toast");if(!box)return;
+  var a=chatAccount(m.from);
+  var title=t.type==="group"?t.name:(a?a.label:t.name);
+  var body=(t.type==="group"?(a?a.label:m.from)+": ":"")
+    +(m.deleted?"Pesan dihapus":m.img?"📷 Foto"
+      :m.audio?"🎙️ Pesan suara":(m.text||""));
+  while(box.children.length>=3)box.firstElementChild.remove();
+  var el=document.createElement("div");
+  el.className="popup info chat-toast";el.setAttribute("role","alert");
+  el.title="Ketuk untuk membuka chat";
+  var icon=document.createElement("span");icon.className="pop-icon";
+  icon.textContent="💬";
+  var bodyEl=document.createElement("div");bodyEl.className="pop-body";
+  var ttl=document.createElement("div");ttl.className="pop-title";
+  ttl.textContent=title;
+  var txt=document.createElement("div");txt.className="pop-msg";
+  txt.textContent=body;
+  var hint=document.createElement("div");hint.className="pop-msg";
+  hint.textContent="Ketuk untuk membuka chat ›";
+  bodyEl.appendChild(ttl);bodyEl.appendChild(txt);bodyEl.appendChild(hint);
+  var close=document.createElement("button");
+  close.type="button";close.className="pop-close";close.textContent="×";
+  close.setAttribute("aria-label","Tutup notifikasi");
+  var timer=setTimeout(function(){el.remove();},8000);
+  close.addEventListener("click",function(ev){
+    ev.stopPropagation();clearTimeout(timer);el.remove();});
+  el.addEventListener("click",function(){
+    clearTimeout(timer);el.remove();
+    if(page!=="chat")gotoScreen("chat");
+    chatOpenThread(t.id);
+  });
+  el.appendChild(icon);el.appendChild(bodyEl);el.appendChild(close);
+  box.appendChild(el);
+}
+function chatNotify(t,m){
+  if(!me||m.from===me.user)return;
+  var key=me.user+"|"+m.id;
+  if(chatNotified[key])return;
+  chatNotified[key]=1;
+  chatPlaySound();
+  chatToast(t,m);
+  updateChatBadge();
+  if(typeof Notification!=="undefined"
+      &&Notification.permission==="granted"){
+    try{
+      var a=chatAccount(m.from);
+      var n=new Notification(
+        t.type==="group"?t.name:(a?a.label:t.name),{
+        body:(t.type==="group"?(a?a.label:m.from)+": ":"")
+          +(m.img?"📷 Foto":m.audio?"🎙️ Pesan suara":(m.text||"")),
+        icon:"data:image/png;base64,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",tag:"simajm-chat-"+t.id});
+      n.onclick=function(){
+        window.focus();n.close();
+        if(page!=="chat")gotoScreen("chat");
+        chatOpenThread(t.id);
+      };
+    }catch(err){/* notifikasi browser opsional */}
+  }
+}
+function chatNotifyUnread(){
+  if(!me)return;
+  var pending=[];
+  chatThreads().forEach(function(t){
+    (CHAT_MSGS[t.id]||[]).forEach(function(m){
+      if(m.from!==me.user&&m.readBy.indexOf(me.user)<0
+          &&!chatNotified[me.user+"|"+m.id])pending.push([t,m]);
+    });
+  });
+  pending.slice(-3).forEach(function(pair,i){
+    setTimeout(function(){chatNotify(pair[0],pair[1]);},500+i*450);
+  });
+  pending.slice(0,-3).forEach(function(pair){
+    chatNotified[me.user+"|"+pair[1].id]=1;});
+}
+/* Antar tab di browser yang sama: akun berbeda di tab lain bisa
+   langsung berkirim pesan, centang dibaca, dan notifikasi. */
+var chatChannel=null;
+try{
+  if(typeof BroadcastChannel!=="undefined"){
+    chatChannel=new BroadcastChannel("simajm-chat");
+    chatChannel.onmessage=function(ev){
+      var d=ev.data||{};
+      if(d.type==="msg"&&d.msg){
+        if(!CHAT_MSGS[d.threadId])CHAT_MSGS[d.threadId]=[];
+        if(CHAT_MSGS[d.threadId].some(function(x){return x.id===d.msg.id;}))
+          return;
+        CHAT_MSGS[d.threadId].push(d.msg);
+        if(!me)return;
+        var t=chatThread(d.threadId);
+        if(!t)return;
+        var viewing=page==="chat"&&chatState.openId===d.threadId
+          &&chatState.mobileOpen;
+        if(viewing){
+          if(d.msg.readBy.indexOf(me.user)<0)d.msg.readBy.push(me.user);
+          chatNotified[me.user+"|"+d.msg.id]=1;
+          chatBroadcast({type:"read",threadId:d.threadId,user:me.user});
+          render();
+        }else{
+          chatNotify(t,d.msg);
+          $("sideNav").innerHTML=sidebarHtml();
+          if(page==="chat"){
+            var list=$("chatList");
+            if(list)list.innerHTML=chatListHtml();
+          }
+        }
+        updateChatBadge();
+      }else if(d.type==="read"&&d.user){
+        (CHAT_MSGS[d.threadId]||[]).forEach(function(m){
+          if(m.readBy.indexOf(d.user)<0)m.readBy.push(d.user);});
+        if(me&&page==="chat"&&chatState.openId===d.threadId)render();
+      }else if(d.type==="delete"){
+        var dm=(CHAT_MSGS[d.threadId]||[]).filter(function(x){
+          return x.id===d.msgId;})[0];
+        if(dm){dm.deleted=true;dm.text="";delete dm.img;delete dm.audio;}
+        if(me&&page==="chat"){
+          render();
+          var list2=$("chatList");
+          if(list2)list2.innerHTML=chatListHtml();
+        }
+      }
+    };
+  }
+}catch(err){chatChannel=null;}
+function chatBroadcast(data){
+  try{if(chatChannel)chatChannel.postMessage(data);}catch(err){}
+}
+
+chatSeed();
+
+
 function render(){
   if(!me)return;
   if(!screenById(page)||!canView(screenById(page)))page="home";
@@ -8874,6 +9748,7 @@ function render(){
   else if(page==="plan")html=pagePlan();
   else if(page==="mrp")html=pageMrp();
   else if(page==="loading")html=pageLoading();
+  else if(page==="chat")html=pageChat();
   else if(page==="stock")html=scrHead(sc)+sheetHtml("stock")
     +sheetHtml("fgStock",{title:"Stok Barang Jadi (MB52)"})+srcNote();
   else html=scrHead(sc)+sheetHtml(page)+srcNote();
@@ -8882,6 +9757,11 @@ function render(){
     if(document.querySelector('table[data-table="'+id+'"]'))applyFilter(id);
   });
   if(page==="tcode")filterTcodes();
+  updateChatBadge();
+  if(page==="chat"){
+    var cm=document.querySelector(".chat-msgs");
+    if(cm)cm.scrollTop=cm.scrollHeight;
+  }
   if(page==="mrp")applyMrpFilter();
   $("statusMeta").textContent=sc.tcode+" · "+screenMode(sc)
     +" · "+me.user+" ("+me.dept+") · Client 1000";

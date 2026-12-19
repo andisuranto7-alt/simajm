@@ -9844,28 +9844,88 @@ function render(){
     if (e.key === "Escape") closeGuide();
   });
 
-  /* Service worker: file sw.js di folder yang sama dengan index.html.
-     Dicek dulu keberadaannya agar tidak error di pratinjau tanpa sw.js. */
+  /* Service worker: file sw.js di folder yang sama dengan index.html
+     (root GitHub Pages /simajm/). Dicek dulu keberadaannya agar tidak
+     error di pratinjau tanpa sw.js.
+     APP_VERSION harus dinaikkan bersama CACHE di sw.js tiap rilis.
+     Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
+     service worker langsung aktif (skipWaiting) -> cache lama dihapus
+     -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
+  var APP_VERSION = "v2 \u00b7 19 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
-    /* Versi baru harus langsung dipakai: cek update tiap aplikasi dibuka,
-       lalu muat ulang sekali saat service worker baru mengambil alih,
-       agar pengguna tidak tertahan tampilan/export versi lama. */
     var hadController = !!navigator.serviceWorker.controller;
     var reloading = false;
+
+    function showUpdatedToast(){
+      var toast = document.createElement("div");
+      toast.setAttribute("role", "status");
+      toast.textContent = "\u2713 SIMAJM terupdate ke " + APP_VERSION;
+      toast.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);z-index:99999;" +
+        "bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));" +
+        "background:var(--navy);color:#fff;border-radius:999px;padding:11px 20px;" +
+        "font-size:14px;font-weight:600;box-shadow:0 10px 32px rgba(11,42,74,.35);" +
+        "white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis";
+      document.body.appendChild(toast);
+      setTimeout(function(){ toast.remove(); }, 3500);
+    }
+
+    /* Baru selesai reload karena update? Tampilkan toast sekali. */
+    try {
+      if (sessionStorage.getItem("simajm-just-updated")) {
+        sessionStorage.removeItem("simajm-just-updated");
+        showUpdatedToast();
+      }
+    } catch (e) { /* abaikan */ }
+
+    /* Service worker baru mengambil alih -> reload sendiri sekali
+       ke versi baru. Reload pertama kali install tidak dihitung. */
     navigator.serviceWorker.addEventListener("controllerchange", function(){
-      if (!hadController || reloading) return;
+      if (!hadController) { hadController = true; return; }
+      if (reloading) return;
       reloading = true;
+      try { sessionStorage.setItem("simajm-just-updated", "1"); } catch (e) {}
       window.location.reload();
     });
+
+    function watchRegistration(reg){
+      if (!reg) return;
+      /* Ada versi baru yang menunggu? Aktifkan sekarang juga. */
+      if (reg.waiting && hadController) {
+        reg.waiting.postMessage({ type: "SKIP_WAITING" });
+      }
+      reg.addEventListener("updatefound", function(){
+        var worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", function(){
+          if (worker.state === "installed" && hadController) {
+            worker.postMessage({ type: "SKIP_WAITING" });
+          }
+        });
+      });
+      /* Cek update: saat dibuka, kembali fokus/tampak, online lagi,
+         dan berkala tiap 30 menit selama aplikasi terbuka. Aplikasi
+         terinstal sering hanya dilanjutkan dari latar tanpa muat
+         ulang, jadi cek saat fokus inilah yang membuatnya terupdate. */
+      function checkUpdate(){ reg.update().catch(function(){}); }
+      checkUpdate();
+      document.addEventListener("visibilitychange", function(){
+        if (document.visibilityState === "visible") checkUpdate();
+      });
+      window.addEventListener("focus", checkUpdate);
+      window.addEventListener("pageshow", checkUpdate);
+      window.addEventListener("online", checkUpdate);
+      setInterval(checkUpdate, 30 * 60 * 1000);
+    }
+
     window.addEventListener("load", function(){
-      fetch("sw.js", { method: "HEAD" }).then(function(res){
+      fetch("sw.js", { method: "HEAD", cache: "no-store" }).then(function(res){
         if (!res.ok) return null;
-        return navigator.serviceWorker.register("sw.js");
-      }).then(function(reg){
-        if (reg) return reg.update();
-        return null;
-      }).catch(function(){ /* PWA tetap jalan tanpa offline cache */ });
+        /* updateViaCache "none": sw.js selalu dicek ke server,
+           tidak dari HTTP cache, agar versi baru cepat terdeteksi. */
+        return navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+      }).then(watchRegistration)
+        .catch(function(){ /* PWA tetap jalan tanpa offline cache */ });
     });
   }
 })();

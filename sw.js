@@ -3,7 +3,7 @@
    (root repo GitHub Pages /simajm/) agar scope-nya mencakup aplikasi. */
 "use strict";
 
-var CACHE = "simajm-v7";
+var CACHE = "simajm-v8";
 var APP_SHELL = [
   "./",
   "./index.html",

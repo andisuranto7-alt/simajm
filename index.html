@@ -692,6 +692,47 @@ table.tcode-table .tmode.lock{color:var(--red)}
   .statusbar .meta{display:none}
 }
 
+/* ---------- MB51 MATERIAL DOCUMENT LIST (SAP) ---------- */
+.mb51-sel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);margin:12px 0}
+.mb51-sel h3{margin:0 0 4px;font-size:16px}
+.mb51-sel .hint{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.mb51-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mb51-grid .field{margin-bottom:0}
+.mb51-grid .field.wide{grid-column:span 2}
+.mb51-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.mb51-presets{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.mb51-presets span{color:var(--muted);font-size:13px;font-weight:700}
+.mb51-presets button{min-height:38px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface2);font-weight:700;font-size:13px;color:var(--ink)}
+.mb51-presets button:hover{border-color:var(--sap);color:var(--sap)}
+.mb51-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  max-height:calc(100dvh - 300px);min-height:240px;box-shadow:var(--shadow)}
+table.mb51-table{border-collapse:separate;border-spacing:0;min-width:1240px;width:100%;font-size:13px}
+table.mb51-table th{position:sticky;top:0;z-index:2;background:var(--sap-dark);color:#fff;
+  text-align:left;padding:10px 9px;font-size:12px;line-height:1.3;white-space:nowrap}
+table.mb51-table th button{background:none;border:0;color:#fff;font-weight:800;
+  font-size:12px;padding:0;cursor:pointer;text-align:left}
+table.mb51-table th button:hover{text-decoration:underline}
+table.mb51-table td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+table.mb51-table tbody tr:nth-child(even) td{background:var(--surface2)}
+table.mb51-table tbody tr:hover td{background:var(--blue-soft)}
+table.mb51-table td.doc{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;white-space:nowrap}
+table.mb51-table td.qty{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.mb51-table td.qty.pos{color:var(--green)} table.mb51-table td.qty.neg{color:var(--red)}
+table.mb51-table tfoot td{position:sticky;bottom:0;background:var(--blue-soft);font-weight:800;
+  padding:10px 9px;border-top:2px solid var(--sap)}
+.mov-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;
+  font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.mov-pill.gr{background:var(--ok-bg);color:var(--ok-ink)}
+.mov-pill.gi{background:var(--warn-bg);color:var(--warn-ink)}
+.mov-pill.rev{background:var(--red-soft);color:var(--red)}
+.mov-text{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;white-space:nowrap}
+@media (max-width:980px){.mb51-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.mb51-grid{grid-template-columns:1fr}
+  .mb51-grid .field.wide{grid-column:span 1}
+  .mb51-actions .btn{flex:1 1 44%}}
+
 /* ---------- SEMUA BISA DIKLIK ---------- */
 button.kpi{width:100%;text-align:left;font:inherit;color:inherit}
 button.kpi:active,.quick-btn:active{transform:scale(.99)}
@@ -1352,7 +1393,7 @@ var page="home";
 var detailCustomer="";
 var dashDept=null;
 var navHistory=[]; /* tumpukan halaman sebelumnya untuk tombol Kembali */
-var ui={q:{},closedMods:{},showPriceForm:false,planPeriod:"",
+var ui={q:{},closedMods:{},showPriceForm:false,planPeriod:"",mb51:null,
   planCustomer:"",mrpCustomer:"",mrpQuery:""};
 var statusText="Siap.",statusKind="ok";
 
@@ -2475,6 +2516,9 @@ var SCREENS=[
  {id:"materialIn",tcode:"MIGO",aliases:["MB01","INCOMING","IN"],title:"INCOMING — Material Masuk dari Supplier",
   module:"Gudang · INCOMING / OUTGOING",modCode:"IN",edit:["Purchasing","Gudang"],view:["Purchasing","Gudang"],
   desc:"INCOMING: material masuk ke gudang dari supplier — qty Kg, supplier, dan No. dokumen/SJ. Stok material bertambah otomatis. Ringkasan hari ini/periode, riwayat penerimaan, dan export berkop ada di halaman ini."},
+ {id:"mb51",tcode:"MB51",aliases:["GR","GI"],title:"Material Document List — Tarik GR / GI per Periode",
+  module:"Gudang · INCOMING / OUTGOING",modCode:"MM",edit:[],view:["Gudang","Purchasing","Sales","Produksi"],
+  desc:"Seperti MB51 di SAP: isi layar seleksi Material, Plant, Storage Location, Movement Type (101 GR, 261 GI material ke produksi, 601 GI delivery ke customer, 102/262/602 reversal), Posting Date dari–sampai (periode), Vendor/Customer, dan PO, lalu klik Execute. Hasilnya daftar dokumen material dari INCOMING (MIGO), OUTGOING (VL02N), dan produksi (CO11N) dengan total GR dan GI, bisa difilter, disortir, dan di-export PDF/Excel berkop tanpa harga."},
  {id:"purchase",tcode:"ME21N",aliases:["ME22N","ME23N"],title:"PO Pembelian Material — Purchase Order",
   module:"MM · Materials Management",modCode:"MM",edit:["Purchasing"],view:["Purchasing","PPIC"],
   desc:"PO pembelian material ke supplier untuk Purchasing, termasuk rekomendasi pembelian dari MRP PPIC (MD01). Purchasing mengisi supplier, qty Kg, tanggal kebutuhan, dan status pesan; PPIC bisa melihat statusnya."},
@@ -2527,6 +2571,7 @@ function canEditScreen(sc){
   return sc.edit.indexOf(me.dept)>-1;
 }
 function screenMode(sc){
+  if(sc.id==="mb51")return "Display";
   if(!sc.edit||!sc.edit.length)return "Otomatis";
   return canEditScreen(sc)?"Change":"Display";
 }
@@ -2534,7 +2579,7 @@ function screenMode(sc){
 var TCODE_DEPT={
   home:"Departemen Anda (Owner/Admin: semua)",tcode:"Departemen Anda (Owner/Admin: semua)",
   deptDash:"Departemen Anda (Owner/Admin: semua)",po:"PPIC / Sales",delivery:"OUTGOING · Sales / Gudang",
-  customer:"PPIC / Sales",materialIn:"INCOMING · Purchasing / Gudang",purchase:"Purchasing / PPIC",stock:"Gudang",part:"PPIC / Produksi",
+  customer:"PPIC / Sales",materialIn:"INCOMING · Purchasing / Gudang",mb51:"Gudang · Purchasing / Sales / Produksi",purchase:"Purchasing / PPIC",stock:"Gudang",part:"PPIC / Produksi",
   produksi:"Produksi",plan:"PPIC / Produksi",mrp:"PPIC",loading:"PPIC / Produksi",qc:"QC",harga:"Admin / Accounting / Purchasing / Owner",
   balance:"Admin / Accounting / Purchasing / Owner",admin:"Admin / Owner",help:"Departemen Anda (Owner/Admin: semua)"
 };
@@ -2570,6 +2615,9 @@ var TCODE_INFO={
   MB01:{name:"Goods Receipt (alias MIGO)",use:"Kode lama SAP untuk penerimaan barang. Di SIMAJM membuka INCOMING MIGO."},
   INCOMING:{name:"INCOMING — Material Masuk dari Supplier (alias MIGO)",use:"Membuka INCOMING: riwayat penerimaan material dari supplier, stok bertambah, ringkasan hari ini/periode, export berkop."},
   OUTGOING:{name:"OUTGOING — Delivery & Material Keluar (alias VL02N)",use:"Membuka OUTGOING: delivery barang jadi ke customer + material keluar ke produksi, stok berkurang, ringkasan hari ini/periode, export berkop."},
+  MB51:{name:"Material Document List — Tarik GR / GI per Periode",use:"Seperti MB51 di SAP: layar seleksi Material, Plant, Storage Location, Movement Type (101 GR, 261 GI produksi, 601 GI delivery, 102/262/602 reversal), Posting Date dari–sampai, Vendor/Customer, PO, lalu Execute. Hasil tabel dokumen material dari MIGO, VL02N, dan CO11N: nomor dokumen, posting date, movement type, material, qty Kg/pcs, plant, SLoc, vendor/customer, PO, reference, user, plus total GR dan GI. Export PDF/Excel berkop tanpa harga."},
+  GR:{name:"Goods Receipt — GR per Periode (alias MB51)",use:"Membuka MB51 dengan Movement Type GR (101/102) terpilih: tarik penerimaan material dari supplier dan hasil produksi berdasarkan Posting Date periode."},
+  GI:{name:"Goods Issue — GI per Periode (alias MB51)",use:"Membuka MB51 dengan Movement Type GI (261/262/601/602) terpilih: tarik material keluar ke produksi dan delivery ke customer berdasarkan Posting Date periode."},
   MB52:{name:"Stok Material — Warehouse Stocks",use:"Lihat stok material Kg dan stok barang jadi pcs. Gudang mengisi saldo awal; masuk, terpakai, dan stok akhir terhitung otomatis. Stok minus/kritis ditandai."},
   MMBE:{name:"Stock Overview (alias MB52)",use:"Di SAP ringkasan stok per material. Di SIMAJM membuka Stok Material MB52."},
   MI01:{name:"Stock Opname (alias MB52)",use:"Di SAP membuat dokumen hitung fisik stok. Di SIMAJM membuka MB52 — koreksi stok lewat kolom saldo awal oleh Gudang."},
@@ -3453,6 +3501,20 @@ function datalistsHtml(){
   if(page==="materialIn"||page==="part"||page==="purchase")
     out+='<datalist id="dl-materials">'+S.stock.map(function(st){
       return '<option value="'+esc(stockKey(st))+'"></option>';}).join("")+"</datalist>";
+  if(page==="mb51"){
+    var mbMats={},mbPartners={},mbPos={};
+    S.stock.forEach(function(st){mbMats[stockKey(st)]=1;});
+    S.parts.forEach(function(pt){mbMats[pt.id]=1;mbMats[pt.name]=1;
+      if(pt.customer)mbPartners[pt.customer]=1;});
+    S.materialIn.forEach(function(m){if(m.material)mbMats[m.material]=1;
+      if(m.supplier)mbPartners[m.supplier]=1;});
+    S.pos.forEach(function(po){if(po.po)mbPos[po.po]=1;});
+    function dl(id,obj){return '<datalist id="'+id+'">'
+      +Object.keys(obj).sort().map(function(v){
+        return '<option value="'+esc(v)+'"></option>';}).join("")+"</datalist>";}
+    out+=dl("dl-mb51-material",mbMats)+dl("dl-mb51-partner",mbPartners)
+      +dl("dl-mb51-po",mbPos);
+  }
   if(page==="produksi")
     out+='<datalist id="dl-shift"><option value="1">Shift 1</option>'
       +'<option value="2">Shift 2</option></datalist>';
@@ -4361,6 +4423,27 @@ function screenExportData(id){
     return{title:"VL02N · OUTGOING — Delivery & Material Keluar",dept:me.dept,
       columns:["Bagian","Tanggal / Periode","Qty","Keterangan"],
       widths:[260,200,160,520],rows:rowsO,totals:null,slug:"VL02N-outgoing"};
+  }
+  if(id==="mb51"){
+    var mbRows=mb51Filtered(),mbTot=mb51Totals(mbRows),mbSel=mb51State().applied;
+    var mbPeriod=(mbSel.from?tgl(mbSel.from):"awal")+" s.d. "
+      +(mbSel.to?tgl(mbSel.to):"akhir");
+    return{title:"MB51 · Material Document List — GR/GI "+mbPeriod,dept:me.dept,
+      columns:["Material Document","Item","Posting Date","Movement Type",
+        "Material","Material Description","Qty","Unit","Plant","SLoc",
+        "Vendor / Customer","PO","Reference","User"],
+      widths:[150,60,120,170,150,300,110,60,70,70,240,140,170,110],
+      rows:mbRows.map(function(d){
+        return[d.docNo,d.item,tgl(d.date),
+          d.movement+" — "+MB51_MOVEMENTS[d.movement],
+          d.material,d.desc,mb51QtyLabel(d),d.unit,d.plant,d.sloc,
+          d.partner,d.po,d.ref,d.user];}),
+      totals:["TOTAL ("+mbRows.length+" dokumen)","","","","","",
+        "GR "+kg(mbTot.grKg)+" / "+pcs(mbTot.grPcs)
+          +" · GI "+kg(mbTot.giKg)+" / "+pcs(mbTot.giPcs),
+        "","","","","","",""],
+      slug:"MB51-material-document-list",pageSize:"A3",
+      rowCountLabel:mbRows.length+" dokumen · periode "+mbPeriod};
   }
   if(id==="balance"){
     return{title:"KE30 · Balance Owner",dept:me.dept,
@@ -5322,7 +5405,7 @@ function doExport(kind,format){
     return;
   }
   var data=type==="sheet"?sheetExportData(id):screenExportData(id);
-  if(id==="materialIn"||id==="delivery")
+  if(id==="materialIn"||id==="delivery"||id==="mb51")
     data=scrubExportPrices(data);
   var stamp=exportStamp();
   var filename="SIMAJM-"+data.slug+"-"+stamp.file
@@ -5569,6 +5652,19 @@ $("content").addEventListener("input",function(e){
       $("hpHargaBeli").value=num(hb);
     return;
   }
+  var mb51FieldIn=e.target.closest("[data-mb51-field]");
+  if(mb51FieldIn){mb51State().draft[mb51FieldIn.dataset.mb51Field]
+    =mb51FieldIn.value;return;}
+  var mb51Q=e.target.closest("[data-mb51-q]");
+  if(mb51Q){
+    mb51State().q=mb51Q.value;
+    var qv=mb51Q.value.trim().toLowerCase(),shownMb=0;
+    document.querySelectorAll("tr[data-mb51-row]").forEach(function(tr){
+      var show=!qv||tr.textContent.toLowerCase().indexOf(qv)>-1;
+      tr.style.display=show?"":"none";if(show)shownMb++;});
+    var cntMb=document.querySelector("[data-mb51-count]");
+    if(cntMb)cntMb.textContent="Menampilkan "+shownMb+" dokumen";
+    return;}
   var mrpSearch=e.target.closest("[data-mrp-search]");
   if(mrpSearch){ui.mrpQuery=mrpSearch.value;applyMrpFilter();return;}
   var mrpPlan=e.target.closest("input[data-mrp-plan]");
@@ -5607,6 +5703,14 @@ $("content").addEventListener("input",function(e){
   refreshAllCalcs();
 });
 $("content").addEventListener("change",function(e){
+  var mb51FieldCh=e.target.closest("[data-mb51-field]");
+  if(mb51FieldCh){mb51State().draft[mb51FieldCh.dataset.mb51Field]
+    =mb51FieldCh.value;return;}
+  var mb51SortSel=e.target.closest("[data-mb51-sortsel]");
+  if(mb51SortSel){
+    var sp=mb51SortSel.value.split(":");
+    mb51State().sortKey=sp[0];mb51State().sortDir=Number(sp[1])||1;
+    render();return;}
   var periodSel=e.target.closest("[data-plan-period]");
   if(periodSel){ui.planPeriod=periodSel.value;render();
     setStatus("Periode PPIC: "+periodLabel(planPeriod())+".");return;}
@@ -5700,6 +5804,8 @@ function moveCell(inp,dirRow,dirCol){
   return false;
 }
 $("content").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target.closest("[data-mb51-field]")){
+    e.preventDefault();executeMb51();return;}
   if((e.key==="Enter"||e.key===" ")
       &&!e.target.closest("input,button,select,textarea,a")){
     var row=e.target.closest("[data-deptdash],[data-customer],[data-goto]");
@@ -5876,9 +5982,35 @@ $("content").addEventListener("click",function(e){
       return;}
     detailCustomer=custBtn.dataset.customer;
     gotoScreen("customerDetail");return;}
+  if(e.target.closest("[data-mb51-execute]")){executeMb51();return;}
+  if(e.target.closest("[data-mb51-reset]")){
+    ui.mb51=null;render();
+    setStatus("Seleksi MB51 direset: 30 hari terakhir, semua movement.");
+    popup("info","Seleksi direset",
+      "Seleksi MB51 kembali ke Posting Date 30 hari terakhir, semua material, "
+      +"semua movement type. Klik Execute (F8) setelah mengubah seleksi.");
+    return;}
+  var mb51Preset=e.target.closest("[data-mb51-preset]");
+  if(mb51Preset){
+    var stP=mb51State(),kindP=mb51Preset.dataset.mb51Preset;
+    if(kindP==="today"){stP.draft.from=todayISO();stP.draft.to=todayISO();}
+    else if(kindP==="7d"){stP.draft.from=isoDays(-6);stP.draft.to=todayISO();}
+    else if(kindP==="30d"){stP.draft.from=isoDays(-29);stP.draft.to=todayISO();}
+    else if(kindP==="month"){stP.draft.from=todayISO().slice(0,8)+"01";
+      stP.draft.to=todayISO();}
+    else{stP.draft.from="";stP.draft.to="";}
+    executeMb51();return;}
+  var mb51SortBtn=e.target.closest("[data-mb51-sort]");
+  if(mb51SortBtn){
+    var stS=mb51State(),keyS=mb51SortBtn.dataset.mb51Sort;
+    if(stS.sortKey===keyS)stS.sortDir=-stS.sortDir;
+    else{stS.sortKey=keyS;stS.sortDir=keyS==="date"||keyS==="qty"?-1:1;}
+    render();return;}
   var gotoBtn=e.target.closest("[data-goto]");
   if(gotoBtn){
     if(gotoBtn.dataset.q!==undefined)ui.q[gotoBtn.dataset.goto]=gotoBtn.dataset.q;
+    if(gotoBtn.dataset.mb51Movement!==undefined)
+      presetMb51(gotoBtn.dataset.mb51Movement);
     gotoScreen(gotoBtn.dataset.goto);return;}
   var add=e.target.closest("[data-add]");
   if(add){addRow(add.dataset.add);return;}
@@ -5957,6 +6089,7 @@ $("content").addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(!me)return;
   if(e.key==="F3"||(e.altKey&&e.key==="ArrowLeft")){e.preventDefault();goBack();}
+  if(e.key==="F8"&&page==="mb51"){e.preventDefault();executeMb51();}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){
     e.preventDefault();
     setStatus("Perubahan tersimpan di sesi ini. Gunakan Export PDF/Excel untuk salinan file.");
@@ -6096,6 +6229,7 @@ $("cmdForm").addEventListener("submit",function(e){
     return;
   }
   $("cmdInput").value="";
+  if(code==="GR"||code==="GI")presetMb51(code);
   gotoScreen(sc.id);
 });
 function scrHead(sc){
@@ -6107,7 +6241,8 @@ function scrHead(sc){
     +(sc.edit&&sc.edit.length
       ?'<span class="mode-badge '+(mode==="Change"?"chg":"disp")+'">Mode '+mode
         +" · pemilik: "+esc(sc.edit.join(", "))+"</span>"
-      :'<span class="mode-badge disp">Otomatis dari transaksi lain</span>')
+      :'<span class="mode-badge disp">'+(sc.id==="mb51"
+        ?"Display — laporan GR/GI":"Otomatis dari transaksi lain")+"</span>")
     +"</div><p style=\"color:var(--muted);margin:0 0 6px;font-size:14.5px\">"
     +esc(sc.desc)+"</p>";
 }
@@ -6801,6 +6936,7 @@ function deptSection(dept,m){
       +"</div>";
     sec.links=[["materialIn","INCOMING · MIGO Material Masuk"],
       ["delivery","OUTGOING · VL02N Delivery & Material Keluar"],
+      ["mb51","MB51 · Tarik GR/GI per Periode"],
       ["stock","MB52 · Stok Material & Barang Jadi"]];
     sec.attn=["materialIn","delivery","stock"];
   }
@@ -7400,6 +7536,10 @@ function ioCardsHtml(){
     +(out?kpi("navy","OUTGOING — Material ke Produksi",kg(mk.today),
       "hari ini · bulan ini "+kg(mk.month)+" · total "+kg(mk.total)
       +", stok material berkurang","delivery"):"")
+    +(canViewId("mb51")?kpi("blue","MB51 — Tarik GR / GI per Periode",
+      num(materialDocuments().length)+" dokumen",
+      "101 GR · 261 GI produksi · 601 GI delivery, Posting Date dari–sampai seperti SAP",
+      "mb51"):"")
     +"</div>";
 }
 function pageIncoming(){
@@ -7413,7 +7553,12 @@ function pageIncoming(){
     +kpi("amber","Stok Material Sekarang",kg(t.stokAkhir),
       "saldo awal + INCOMING − material terpakai produksi","stock")
     +"</div>";
-  return scrHead(sc)+exportBarHtml("materialIn")+kpis
+  return scrHead(sc)+exportBarHtml("materialIn")
+    +(canViewId("mb51")?'<div class="toolbar2"><button type="button" class="btn small" '
+      +'data-goto="mb51" data-mb51-movement="GR">MB51 · Tarik GR per Periode</button>'
+      +'<span class="list-meta" style="margin:0">Seperti SAP: Posting Date dari–sampai, '
+      +"Movement Type 101, lalu Execute.</span></div>":"")
+    +kpis
     +'<h3 class="sec-title" style="margin-top:16px">Riwayat INCOMING — Penerimaan Material dari Supplier</h3>'
     +'<p class="hint" style="color:var(--muted);font-size:13.5px;margin:0 0 10px">'
     +"Tambah baris untuk mencatat material yang datang; stok material di MB52 "
@@ -7442,7 +7587,12 @@ function pageOutgoing(){
       +" · stok material berkurang "+kg(r.kgKeluar)+"</div></div>";
   }).join(""):'<div class="empty">Belum ada material keluar ke produksi. '
     +"Input hasil produksi di CO11N, material keluar terhitung dari BOM.</div>";
-  return scrHead(sc)+exportBarHtml("delivery")+kpis
+  return scrHead(sc)+exportBarHtml("delivery")
+    +(canViewId("mb51")?'<div class="toolbar2"><button type="button" class="btn small" '
+      +'data-goto="mb51" data-mb51-movement="GI">MB51 · Tarik GI per Periode</button>'
+      +'<span class="list-meta" style="margin:0">Seperti SAP: Posting Date dari–sampai, '
+      +"Movement Type 261/601, lalu Execute.</span></div>":"")
+    +kpis
     +'<h3 class="sec-title" style="margin-top:16px">Riwayat OUTGOING — Delivery Barang Jadi ke Customer</h3>'
     +'<p class="hint" style="color:var(--muted);font-size:13.5px;margin:0 0 10px">'
     +"Input delivery oleh Sales per PO yang sudah Approved; Gudang melihat "
@@ -7454,6 +7604,291 @@ function pageOutgoing(){
     +"Otomatis dari hasil produksi CO11N dikali gram/pcs BOM. Total material "
     +"keluar tercatat "+kg(mk.total)+" dari "+keluar.length+" baris produksi.</p>"
     +'<div class="card">'+keluarHtml+"</div>"+srcNote();
+}
+/* ================= MB51 MATERIAL DOCUMENT LIST (SAP) =================
+   Tarik GR/GI berdasarkan periode seperti SAP MB51. Dokumen material
+   dibentuk otomatis dari transaksi yang sudah ada:
+   101 GR  = INCOMING material dari supplier (MIGO, Kg, SLoc RM01)
+             + hasil produksi barang jadi (CO11N, pcs, SLoc FG01)
+   261 GI  = material keluar ke produksi (CO11N x gram/pcs BOM, Kg)
+   601 GI  = delivery barang jadi ke customer (VL02N, pcs, SLoc FG01)
+   102/262/602 = reversal, muncul bila qty sumber negatif (pembatalan).
+   Qty GR positif, qty GI negatif seperti daftar dokumen SAP.
+   Tanpa harga/nilai Rp untuk semua akun. */
+var MB51_MOVEMENTS={
+  "101":"GR — Goods Receipt","102":"Reversal GR",
+  "261":"GI — Material ke Produksi","262":"Reversal GI Produksi",
+  "601":"GI — Delivery ke Customer","602":"Reversal GI Delivery"};
+function mb51DefaultSel(){
+  return{material:"",plant:"",sloc:"",movement:"",
+    from:isoDays(-29),to:todayISO(),partner:"",po:""};
+}
+function mb51State(){
+  if(!ui.mb51)ui.mb51={draft:mb51DefaultSel(),applied:mb51DefaultSel(),
+    sortKey:"date",sortDir:-1,q:""};
+  return ui.mb51;
+}
+function presetMb51(movement){
+  var st=mb51State();
+  st.draft.movement=movement||"";
+  st.applied.movement=movement||"";
+}
+function materialDocuments(){
+  var docs=[],seq=0;
+  function push(d){d.seq=seq++;d.plant="1000";docs.push(d);}
+  S.materialIn.forEach(function(m){
+    var qty=parseNum(m.qty)||0;
+    if(!m.date||!m.material||!qty)return;
+    push({date:m.date,movement:qty<0?"102":"101",material:m.material,
+      desc:m.material+" — bahan baku",qty:qty,unit:"Kg",sloc:"RM01",
+      partner:m.supplier||"-",po:"-",ref:m.doc||"-",user:"GUDANG",
+      source:"MIGO · INCOMING"});
+  });
+  S.produksi.forEach(function(x){
+    var part=partById(x.partId),qty=parseNum(x.qty)||0;
+    if(!x.date||!part||!qty)return;
+    var gram=parseNum(part.gram)||0,kgOut=qty*gram/1000;
+    var ref="CO11N Shift "+(x.shift||"-");
+    if(kgOut)push({date:x.date,movement:qty<0?"262":"261",
+      material:part.material||"-",
+      desc:"Material untuk "+part.id+" · "+part.name,
+      qty:-kgOut,unit:"Kg",sloc:"RM01",partner:"-",po:"-",
+      ref:ref,user:"PRODUKSI",source:"CO11N · Produksi"});
+    push({date:x.date,movement:qty<0?"102":"101",material:part.id,
+      desc:part.name,qty:qty,unit:"pcs",sloc:"FG01",
+      partner:part.customer||"-",po:"-",ref:ref,user:"PRODUKSI",
+      source:"CO11N · Produksi"});
+  });
+  S.delivery.forEach(function(d){
+    var po=poById(d.poId),part=po?partById(po.partId):null;
+    var qty=parseNum(d.qty)||0;
+    if(!d.date||!qty)return;
+    push({date:d.date,movement:qty<0?"602":"601",
+      material:part?part.id:"-",desc:part?part.name:"-",
+      qty:-qty,unit:"pcs",sloc:"FG01",
+      partner:part?part.customer:"-",po:po?po.po:"-",
+      ref:d.sj||"-",user:"SALES",source:"VL02N · OUTGOING"});
+  });
+  docs.sort(function(a,b){
+    return String(a.date).localeCompare(String(b.date))||a.seq-b.seq;});
+  docs.forEach(function(d,i){
+    d.docNo=String(5000000001+i);d.item="0001";});
+  return docs;
+}
+function mb51IsGr(d){return d.movement==="101"||d.movement==="102";}
+function mb51Match(d,sel){
+  function has(text,q){
+    return !q||String(text||"").toLowerCase()
+      .indexOf(String(q).trim().toLowerCase())>-1;}
+  if(!has(d.material+" "+d.desc,sel.material))return false;
+  if(sel.plant&&d.plant!==sel.plant)return false;
+  if(sel.sloc&&d.sloc!==sel.sloc)return false;
+  if(sel.movement==="GR"&&!mb51IsGr(d))return false;
+  if(sel.movement==="GI"&&mb51IsGr(d))return false;
+  if(sel.movement&&sel.movement!=="GR"&&sel.movement!=="GI"
+      &&d.movement!==sel.movement)return false;
+  if(sel.from&&String(d.date)<sel.from)return false;
+  if(sel.to&&String(d.date)>sel.to)return false;
+  if(!has(d.partner,sel.partner))return false;
+  if(!has(d.po,sel.po))return false;
+  return true;
+}
+function mb51Filtered(){
+  var st=mb51State(),q=(st.q||"").trim().toLowerCase();
+  var rows=materialDocuments().filter(function(d){
+    if(!mb51Match(d,st.applied))return false;
+    if(!q)return true;
+    return (d.docNo+" "+d.date+" "+tgl(d.date)+" "+d.movement+" "
+      +MB51_MOVEMENTS[d.movement]+" "+d.material+" "+d.desc+" "
+      +d.partner+" "+d.po+" "+d.ref+" "+d.user+" "+d.sloc+" "+d.source)
+      .toLowerCase().indexOf(q)>-1;
+  });
+  var key=st.sortKey,dir=st.sortDir;
+  rows.sort(function(a,b){
+    var va,vb;
+    if(key==="qty"){va=a.qty;vb=b.qty;}
+    else if(key==="movement"){va=a.movement+" "+a.date;vb=b.movement+" "+b.date;}
+    else if(key==="material"){va=a.material+" "+a.date;vb=b.material+" "+b.date;}
+    else if(key==="partner"){va=a.partner+" "+a.date;vb=b.partner+" "+b.date;}
+    else if(key==="doc"){va=a.docNo;vb=b.docNo;}
+    else{va=a.date+" "+a.docNo;vb=b.date+" "+b.docNo;}
+    if(va<vb)return -dir;
+    if(va>vb)return dir;
+    return a.seq-b.seq;
+  });
+  return rows;
+}
+function mb51Totals(rows){
+  var t={docs:rows.length,grDocs:0,giDocs:0,
+    grKg:0,grPcs:0,giKg:0,giPcs:0};
+  rows.forEach(function(d){
+    if(mb51IsGr(d)){t.grDocs++;
+      if(d.unit==="Kg")t.grKg+=d.qty;else t.grPcs+=d.qty;}
+    else{t.giDocs++;
+      if(d.unit==="Kg")t.giKg+=-d.qty;else t.giPcs+=-d.qty;}
+  });
+  t.grKg=Math.round(t.grKg*100)/100;t.giKg=Math.round(t.giKg*100)/100;
+  return t;
+}
+function mb51QtyLabel(d){
+  var v=Math.round(d.qty*100)/100;
+  return (v>0?"+":"")+fmtIn(v);
+}
+function mb51PeriodLabel(sel){
+  return (sel.from?tgl(sel.from):"awal")+" s.d. "+(sel.to?tgl(sel.to):"akhir");
+}
+function executeMb51(){
+  var st=mb51State(),d=st.draft;
+  if(d.from&&d.to&&d.from>d.to){
+    setStatus("Posting Date dari ("+tgl(d.from)+") sesudah sampai ("
+      +tgl(d.to)+"). Perbaiki periode, lalu Execute lagi.","err");
+    popup("error","Periode tidak valid",
+      "Posting Date dari "+tgl(d.from)+" sesudah tanggal sampai "
+      +tgl(d.to)+". Tukar atau perbaiki periodenya, lalu klik Execute (F8) lagi.");
+    return;
+  }
+  st.applied=Object.assign({},d);
+  var rows=mb51Filtered(),t=mb51Totals(rows);
+  render();
+  var msg="MB51 Execute: "+rows.length+" dokumen material periode "
+    +mb51PeriodLabel(st.applied)+". Total GR "+kg(t.grKg)+" / "
+    +pcs(t.grPcs)+", total GI "+kg(t.giKg)+" / "+pcs(t.giPcs)+".";
+  setStatus(msg);
+  popup(rows.length?"success":"warn",
+    rows.length?"Execute selesai":"Tidak ada dokumen",msg
+    +(rows.length?" Export PDF/Excel berkop ada di tombol di atas tabel."
+      :" Coba lebarkan Posting Date atau kosongkan filter Movement Type/Material."));
+}
+function pageMb51(){
+  var sc=screenById("mb51"),st=mb51State(),d=st.draft;
+  var rows=mb51Filtered(),t=mb51Totals(rows);
+  function fld(label,inner,wide){
+    var m=/id="([^"]+)"/.exec(inner);
+    return '<div class="field'+(wide?" wide":"")+'"><label'
+      +(m?' for="'+m[1]+'"':"")+">"+label+"</label>"+inner+"</div>";
+  }
+  function selOpts(opts,val){
+    return opts.map(function(o){
+      return '<option value="'+esc(o[0])+'"'
+        +(o[0]===val?" selected":"")+">"+esc(o[1])+"</option>";}).join("");
+  }
+  var moveOpts=[["","Semua GR + GI"],["GR","GR saja (101 / 102)"],
+    ["GI","GI saja (261 / 262 / 601 / 602)"]]
+    .concat(Object.keys(MB51_MOVEMENTS).map(function(k){
+      return[k,k+" — "+MB51_MOVEMENTS[k]];}));
+  var selection='<div class="mb51-sel"><h3>Selection — Layar Seleksi SAP MB51</h3>'
+    +'<p class="hint">Isi seleksi seperti di SAP, lalu klik <b>Execute (F8)</b>. '
+    +"Kosongkan Material/Vendor/Customer/PO untuk semua. "
+    +"<b>101</b> GR material masuk &amp; hasil produksi, "
+    +"<b>261</b> GI material ke produksi, "
+    +"<b>601</b> GI delivery ke customer, "
+    +"<b>102/262/602</b> reversal (pembatalan). "
+    +"Qty GR positif, qty GI negatif.</p>"
+    +'<div class="mb51-grid">'
+    +fld("Material",'<input id="mbMaterial" data-mb51-field="material" '
+      +'list="dl-mb51-material" placeholder="Semua material / part" value="'
+      +esc(d.material)+'">',true)
+    +fld("Plant",'<select id="mbPlant" data-mb51-field="plant">'
+      +selOpts([["","Semua Plant"],["1000","1000 — CV. Anugrah Jaya Mandiri"]],d.plant)
+      +"</select>")
+    +fld("Storage Location (SLoc)",'<select id="mbSloc" data-mb51-field="sloc">'
+      +selOpts([["","Semua SLoc"],["RM01","RM01 — Gudang Material"],
+        ["FG01","FG01 — Gudang Barang Jadi"]],d.sloc)+"</select>")
+    +fld("Movement Type",'<select id="mbMovement" data-mb51-field="movement">'
+      +selOpts(moveOpts,d.movement)+"</select>",true)
+    +fld("Posting Date dari",'<input id="mbFrom" type="date" data-mb51-field="from" value="'
+      +esc(d.from)+'">')
+    +fld("Posting Date sampai",'<input id="mbTo" type="date" data-mb51-field="to" value="'
+      +esc(d.to)+'">')
+    +fld("Vendor / Customer",'<input id="mbPartner" data-mb51-field="partner" '
+      +'list="dl-mb51-partner" placeholder="Semua vendor / customer" value="'
+      +esc(d.partner)+'">',true)
+    +fld("PO",'<input id="mbPo" data-mb51-field="po" list="dl-mb51-po" '
+      +'placeholder="Semua PO" value="'+esc(d.po)+'">')
+    +"</div>"
+    +'<div class="mb51-presets"><span>Periode cepat:</span>'
+    +'<button type="button" data-mb51-preset="today">Hari ini</button>'
+    +'<button type="button" data-mb51-preset="7d">7 hari terakhir</button>'
+    +'<button type="button" data-mb51-preset="30d">30 hari terakhir</button>'
+    +'<button type="button" data-mb51-preset="month">Bulan ini</button>'
+    +'<button type="button" data-mb51-preset="all">Semua periode</button></div>'
+    +'<div class="mb51-actions">'
+    +'<button type="button" class="btn" data-mb51-execute="1">▶ Execute (F8)</button>'
+    +'<button type="button" class="btn ghost" data-mb51-reset="1">Reset Seleksi</button>'
+    +'<span class="list-meta" style="margin:0">Hasil di bawah mengikuti seleksi '
+    +"terakhir yang di-Execute: <b>"+esc(mb51PeriodLabel(st.applied))+"</b>"
+    +(st.applied.movement?" · Movement "+esc(st.applied.movement):" · semua movement")
+    +".</span></div></div>";
+  var chips='<div class="dash-kpis" style="margin:12px 0 4px">'
+    +kpi("navy","Dokumen Material",num(t.docs),
+      t.grDocs+" dokumen GR · "+t.giDocs+" dokumen GI","mb51")
+    +kpi("green","Total GR — Material",kg(t.grKg),
+      "101 masuk dari supplier, periode terpilih","materialIn")
+    +kpi("green","Total GR — Barang Jadi",pcs(t.grPcs),
+      "101 hasil produksi CO11N, periode terpilih","produksi")
+    +kpi("amber","Total GI — Material",kg(t.giKg),
+      "261 material keluar ke produksi","delivery")
+    +kpi("amber","Total GI — Delivery",pcs(t.giPcs),
+      "601 delivery ke customer VL02N","delivery")
+    +kpi("blue","Net Periode",kg(Math.round((t.grKg-t.giKg)*100)/100),
+      "GR − GI material · FG net "+pcs(t.grPcs-t.giPcs),"stock")
+    +"</div>";
+  var sortVal=st.sortKey+":"+st.sortDir;
+  var toolbar='<div class="toolbar2">'
+    +'<input class="search" data-mb51-q="1" placeholder="Filter hasil: dokumen, material, vendor/customer, PO, SJ…" value="'
+    +esc(st.q)+'" aria-label="Filter hasil MB51">'
+    +'<select data-mb51-sortsel="1" aria-label="Sortir hasil MB51" '
+    +'style="min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface)">'
+    +selOpts([["date:-1","Sort: Posting Date terbaru"],["date:1","Sort: Posting Date terlama"],
+      ["doc:1","Sort: Material Document"],["movement:1","Sort: Movement Type"],
+      ["material:1","Sort: Material"],["qty:-1","Sort: Qty terbesar"],
+      ["partner:1","Sort: Vendor / Customer"]],sortVal)+"</select>"
+    +exportButtonsHtml("screen:mb51")
+    +'<span class="list-meta" data-mb51-count="1" style="margin:0">Menampilkan '
+    +rows.length+" dokumen</span></div>";
+  function thSort(key,label){
+    var arrow=st.sortKey===key?(st.sortDir>0?" ▲":" ▼"):"";
+    return '<th><button type="button" data-mb51-sort="'+key
+      +'" title="Klik untuk sortir">'+label+arrow+"</button></th>";
+  }
+  var head="<thead><tr>"
+    +thSort("doc","Material Document")+"<th>Item</th>"
+    +thSort("date","Posting Date")+thSort("movement","Movement Type")
+    +thSort("material","Material")+"<th>Material Description</th>"
+    +thSort("qty","Qty")+"<th>Unit</th><th>Plant</th><th>SLoc</th>"
+    +thSort("partner","Vendor / Customer")+"<th>PO</th><th>Reference</th><th>User</th>"
+    +"</tr></thead>";
+  var body=rows.length?rows.map(function(r){
+    var rev=["102","262","602"].indexOf(r.movement)>-1;
+    return '<tr data-mb51-row="1"><td class="doc">'+esc(r.docNo)+"</td>"
+      +"<td>"+esc(r.item)+"</td><td style=\"white-space:nowrap\">"+tgl(r.date)+"</td>"
+      +'<td><span class="mov-pill '+(rev?"rev":mb51IsGr(r)?"gr":"gi")+'">'
+      +esc(r.movement)+'</span><span class="mov-text">'
+      +esc(MB51_MOVEMENTS[r.movement])+"</span></td>"
+      +"<td><b>"+esc(r.material)+"</b></td><td>"+esc(r.desc)+"</td>"
+      +'<td class="qty '+(r.qty>=0?"pos":"neg")+'">'+mb51QtyLabel(r)+"</td>"
+      +"<td>"+esc(r.unit)+"</td><td>"+esc(r.plant)+"</td><td>"+esc(r.sloc)+"</td>"
+      +"<td>"+esc(r.partner)+"</td><td>"+esc(r.po)+"</td><td>"+esc(r.ref)+"</td>"
+      +"<td>"+esc(r.user)+"</td></tr>";
+  }).join("")
+    :'<tr><td colspan="14" style="padding:28px;text-align:center;color:var(--muted)">'
+      +"Tidak ada dokumen material untuk seleksi ini. Lebarkan Posting Date "
+      +"atau kosongkan filter Material/Movement Type, lalu Execute lagi.</td></tr>";
+  var foot='<tfoot><tr><td colspan="6">TOTAL GR '+kg(t.grKg)+" / "+pcs(t.grPcs)
+    +" · TOTAL GI "+kg(t.giKg)+" / "+pcs(t.giPcs)+"</td>"
+    +'<td style="text-align:right">Net '+kg(Math.round((t.grKg-t.giKg)*100)/100)
+    +"</td><td colspan=\"7\">"+rows.length+" dokumen · periode "
+    +esc(mb51PeriodLabel(st.applied))+"</td></tr></tfoot>";
+  return scrHead(sc)+selection+chips
+    +'<h3 class="sec-title" style="margin-top:16px">Material Document List — Hasil Execute</h3>'
+    +toolbar
+    +'<div class="mb51-wrap"><table class="mb51-table">'+head
+    +"<tbody>"+body+"</tbody>"+foot+"</table></div>"
+    +'<p class="sheet-note">Dokumen terbentuk otomatis dari INCOMING MIGO (101), '
+    +"produksi CO11N (261 material keluar + 101 barang jadi), dan OUTGOING "
+    +"VL02N (601 delivery). Reversal 102/262/602 tampil bila ada qty pembatalan. "
+    +"Export Excel/PDF mengikuti seleksi + filter hasil, berkop perusahaan.</p>"
+    +srcNote();
 }
 function pageBalance(){
   var t=totals();
@@ -7786,6 +8221,14 @@ function pageHelp(){
     +"delivery barang jadi ke customer + material keluar ke produksi — "
     +"riwayat pengeluaran, stok berkurang. Keduanya ada di menu utama "
     +"dan dashboard sesuai hak departemen (Gudang melihat keduanya).<br>"
+    +(canViewId("mb51")?"• <b>Tarik GR/GI per periode (MB51)</b>: seperti SAP, "
+    +"isi Material, Plant, Storage Location, Movement Type "
+    +"(<b>101</b> GR, <b>261</b> GI material ke produksi, <b>601</b> GI delivery, "
+    +"<b>102/262/602</b> reversal), <b>Posting Date dari–sampai</b>, "
+    +"Vendor/Customer, dan PO, lalu klik <b>Execute (F8)</b>. Hasilnya daftar "
+    +"dokumen material dengan total GR dan GI, bisa difilter, disortir, dan "
+    +"di-export PDF/Excel berkop. Ketik <b>GR</b> atau <b>GI</b> di command "
+    +"field untuk membuka MB51 dengan movement itu terpilih.<br>":"")
     +"• <b>QC NG/Scrap (QA32)</b>: QC menginput qty diperiksa, OK, NG, Scrap, "
     +"defect, penyebab, disposisi, dan PIC. NG ratio dan yield otomatis; "
     +"Scrap dan NG selain Repair mengurangi stok barang jadi.<br>"
@@ -8423,6 +8866,7 @@ function render(){
   else if(page==="balance")html=pageBalance();
   else if(page==="materialIn")html=pageIncoming();
   else if(page==="delivery")html=pageOutgoing();
+  else if(page==="mb51")html=pageMb51();
   else if(page==="admin")html=pageAdmin();
   else if(page==="tcode")html=pageTcode();
   else if(page==="help")html=pageHelp();

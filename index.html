@@ -103,9 +103,10 @@ button{cursor:pointer}
 .forgot{background:none;border:0;padding:0;color:var(--blue);
   font-size:13px;font-weight:600;cursor:pointer}
 .forgot:hover{text-decoration:underline}
-.field input,.field select{width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--line);
-  border-radius:10px;background:var(--surface)}
-.field input:focus,.field select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.field textarea{min-height:76px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
   padding:11px 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700}
 .btn:hover{filter:brightness(1.08)}
@@ -465,6 +466,17 @@ table.sheet td.cek{text-align:center;padding:6px 8px;white-space:nowrap}
 .cek-pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
 .cek-pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
 .cek-pill.bad{background:var(--red-soft);color:var(--red)}
+table.sheet td.appr-cell{background:var(--surface);padding:6px 8px;text-align:center}
+table.sheet tr.subtotal-row td{background:var(--brand-soft,#e8eef7);font-weight:800}
+table.sheet tr.subtotal-row td.calc{background:var(--brand-soft,#e8eef7)}
+.load-bar-row{display:grid;grid-template-columns:190px 1fr 150px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.load-bar-track{height:20px;background:var(--cell-calc);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.load-bar-fill{height:100%;min-width:2px}
+.load-bar-fill.aman{background:#2e9e5b}.load-bar-fill.padat{background:#e8a13a}
+.load-bar-fill.overload{background:#d64545}
+@media(max-width:640px){.load-bar-row{grid-template-columns:110px 1fr 96px;font-size:12px}}
+.appr-actions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.appr-actions .btn.small{min-height:36px;padding:6px 11px;font-size:13px}
 .cell-in{width:100%;min-width:0;min-height:36px;border:0;outline:0;background:var(--cell-in);color:var(--cell-ink);
   padding:8px 10px;font-size:13.5px}
 .cell-in:focus{box-shadow:inset 0 0 0 2px var(--sap);background:var(--cell-in)}
@@ -813,6 +825,10 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
 .pwa-card h4{margin:18px 0 2px;font-size:14.5px}
 .pwa-card .pwa-steps{margin-top:6px}
 .pwa-card .btn{width:100%;margin-top:20px}
+.appr-summary{background:var(--surface2);border:1px solid var(--line);
+  border-radius:10px;padding:11px 13px;margin:14px 0;font-size:13.5px;line-height:1.6}
+.appr-modal-actions{display:flex;gap:10px;margin-top:6px}
+.pwa-card .appr-modal-actions .btn{width:auto;flex:1;margin-top:0}
 @media (min-width:640px){.pwa-modal{align-items:center}}
 </style>
 </head>
@@ -927,7 +943,8 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
       </form>
       <p class="note">Versi demo dengan data contoh. Akun departemen:
         <b>ppic</b>, <b>purchasing</b>, <b>gudang</b>, <b>qc</b>, <b>produksi</b>,
-        <b>sales</b>, <b>finance</b>, <b>owner</b>, <b>admin</b> —
+        <b>sales</b>, <b>finance</b>, <b>atasan</b> (atasan contoh, bisa
+        approve PO), <b>owner</b>, <b>admin</b> —
         password <b>simajm123</b>. Setiap departemen hanya melihat bagiannya.</p>
       <div class="pwa-box" id="pwaBox">
         <div class="pwa-head">
@@ -1014,6 +1031,30 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
   </div>
 </div>
 
+<div class="pwa-modal" id="approvalModal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="approvalModalTitle">
+  <div class="pwa-card">
+    <h3 id="approvalModalTitle">Konfirmasi Approval PO</h3>
+    <p class="pwa-sub" id="approvalModalSub">Periksa PO di bawah, lalu
+      konfirmasi keputusan Anda sebagai atasan.</p>
+    <div class="appr-summary" id="approvalSummary"></div>
+    <div class="field"><label for="apprName">Nama atasan yang approve/reject</label>
+      <input id="apprName" autocomplete="off" placeholder="Nama atasan"></div>
+    <div class="field"><label for="apprChecked">Diperiksa oleh (opsional)</label>
+      <input id="apprChecked" autocomplete="off"
+        placeholder="Nama pemeriksa, mis. Sales / PPIC"></div>
+    <div class="field"><label for="apprNote">Catatan approval</label>
+      <textarea id="apprNote"
+        placeholder="Catatan untuk PO ini, mis. disetujui, lanjut delivery"></textarea></div>
+    <p class="pwa-sub">Tanggal/jam keputusan dicatat otomatis saat Anda
+      menekan tombol konfirmasi.</p>
+    <div class="appr-modal-actions">
+      <button class="btn ghost" id="approvalCancel" type="button">Batal</button>
+      <button class="btn green" id="approvalConfirm" type="button">✓ Approve PO</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 /* ================= AKUN ================= */
@@ -1025,12 +1066,18 @@ var ACCOUNTS = [
   {user:"produksi",   dept:"Produksi",   label:"Produksi",        pass:"simajm123"},
   {user:"sales",      dept:"Sales",      label:"Sales",           pass:"simajm123"},
   {user:"finance",    dept:"Finance",    label:"Finance",         pass:"simajm123"},
-  {user:"owner",      dept:"Owner",      label:"Owner",           pass:"simajm123"},
-  {user:"admin",      dept:"Admin",      label:"Admin",           pass:"simajm123"}
+  {user:"atasan",     dept:"PPIC",       label:"Atasan PPIC Contoh", pass:"simajm123", canApprove:true},
+  {user:"owner",      dept:"Owner",      label:"Owner",           pass:"simajm123", canApprove:true},
+  {user:"admin",      dept:"Admin",      label:"Admin",           pass:"simajm123", canApprove:true}
 ];
 var DEPTS = ["PPIC","Purchasing","Gudang","QC","Produksi","Sales","Finance"];
 var ALL_DEPTS = DEPTS.concat(["Owner","Admin"]);
-ACCOUNTS.forEach(function(a){a.name=a.label;a.active=true;});
+ACCOUNTS.forEach(function(a){a.name=a.label;a.active=true;
+  /* Hak Approve PO per user (diatur Admin di SU01): hanya akun atasan
+     contoh, Owner, dan Admin yang diberi hak ini. Akun departemen
+     biasa tidak bisa approve dan tidak melihat tombolnya. */
+  a.canApprove=a.canApprove===true;
+  a.role=a.canApprove?"Atasan":"Staff";});
 var DEPT_DESC = {
   PPIC:"Planning: PO customer, master part/BOM, dan kebutuhan material.",
   Purchasing:"Pembelian dan material masuk dari supplier.",
@@ -1081,9 +1128,20 @@ function seed(){
   var parts=DATA.parts.map(function(p){return{id:p[0],customer:p[1],
     customerCode:custCode[p[1]]||"",name:p[2],code:p[3]||"",
     material:p[4]||"",length:p[5],gram:p[6]};});
+  /* Approval PO contoh: PO yang sudah berjalan Approved oleh atasan contoh;
+     dua PO terakhir masih Menunggu Approval supaya alurnya terlihat. */
   var pos=DATA.pos.map(function(p){
+    var menunggu=p[0]==="PO-DEMO-013"||p[0]==="PO-DEMO-014";
     return{id:uid("po"),po:p[0],partId:p[1],total:p[2],
-      terkirimAwal:p[3],due:isoDays(p[4])};
+      terkirimAwal:p[3],due:isoDays(p[4]),
+      approval:menunggu?"Menunggu Approval":"Approved",
+      createdBy:"PPIC Contoh",createdAt:isoDays(menunggu?-1:-14)+" 09:15",
+      checkedBy:menunggu?"":"Sales Contoh",
+      checkedAt:menunggu?"":isoDays(-13)+" 10:30",
+      approvedBy:menunggu?"":"Owner Contoh",
+      approvedAt:menunggu?"":isoDays(-13)+" 13:45",
+      approvalNote:menunggu?"":"Disetujui, lanjut produksi dan delivery.",
+      unapprovedBy:"",unapprovedAt:""};
   });
   var stock=DATA.stock.map(function(st){
     var m=String(st[0]).split(" Ø");
@@ -1092,8 +1150,10 @@ function seed(){
   });
   var materialIn=DATA.materialIn.map(function(m){return{id:uid("mi"),date:isoDays(m[0]),
     material:m[1],qty:m[2],supplier:m[3]||"",doc:m[4]||"",note:"",qcId:null};});
-  var produksi=DATA.produksi.map(function(x){return{id:uid("pr"),date:isoDays(x[0]),
-    partId:x[1],qty:x[2],note:x[3]||""};});
+  var produksi=DATA.produksi.map(function(x){
+    var shift=/shift\s*2/i.test(x[3]||"")?2:1;
+    return{id:uid("pr"),date:isoDays(x[0]),
+      partId:x[1],qty:x[2],shift:shift,note:x[3]||""};});
   var delivery=DATA.delivery.map(function(d){
     var po=pos.filter(function(p){return p.po===d[1]&&p.partId===d[2];})[0];
     return{id:uid("dl"),date:isoDays(d[0]),poId:po?po.id:"",qty:d[3],
@@ -1123,8 +1183,47 @@ function seed(){
     currency:"IDR",unit:"pcs",
     periodFrom:tahun+"-01-01",periodTo:tahun+"-12-31",
     status:"Aktif",note:""};});
+  /* Plan produksi PPIC contoh periode bulan berjalan per part:
+     Plan = Prod Act bulan ini + sisa PO Approved, sehingga Balance
+     (Plan − Prod Act) sama dengan sisa PO yang belum diproduksi dan
+     menjadi dasar kebutuhan material MRP. */
+  var periodNow=todayISO().slice(0,7);
+  var plans=parts.map(function(pt){
+    var act=sum(produksi.filter(function(x){
+        return x.partId===pt.id&&String(x.date).slice(0,7)===periodNow;}),
+      function(x){return x.qty||0;});
+    var sisaApproved=sum(pos.filter(function(p){
+        return p.partId===pt.id&&p.approval==="Approved";}),
+      function(p){
+        var del=sum(delivery.filter(function(d){return d.poId===p.id;}),
+          function(d){return d.qty||0;});
+        return Math.max(0,(p.total||0)-(p.terkirimAwal||0)-del);});
+    return{id:uid("plan"),period:periodNow,partId:pt.id,
+      planPcs:act+sisaApproved};
+  }).filter(function(p){return p.planPcs>0;});
+  /* Contoh PO pembelian material hasil rekomendasi MRP untuk Purchasing. */
+  var purchaseOrders=[{id:uid("pb"),poNo:"PO-BELI-DEMO-001",date:isoDays(-2),
+    material:"SS400 Ø7,0",qtyKg:50,supplier:"PT SAMPEL STEEL SUPPLY",
+    due:isoDays(5),status:"Diterima",
+    note:"Contoh rekomendasi MRP PPIC yang sudah diterima Purchasing. "
+      +"Rekomendasi baru diteruskan dari menu MRP MD01.",
+    source:"MRP MD01",createdBy:"PPIC Contoh"}];
+  var machines=[
+    {id:"mc-1",namaMesin:"Line Wire Forming 1",customer:"PT CONTOH OTOMOTIF",
+      part:"",outputPerJam:120,jamPerShift:7.5,jumlahShift:2,hariKerja:22},
+    {id:"mc-2",namaMesin:"Mesin Press 1",customer:"PT DEMO PLASTIK INDUSTRI",
+      part:"",outputPerJam:70,jamPerShift:7.5,jumlahShift:2,hariKerja:22},
+    {id:"mc-3",namaMesin:"Line Bending 1",customer:"PT SAMPEL METAL WORKS",
+      part:"",outputPerJam:70,jamPerShift:7,jumlahShift:1,hariKerja:22},
+    {id:"mc-4",namaMesin:"Mesin Cutting 1",customer:"PT UJI KOMPONEN JAYA",
+      part:"",outputPerJam:150,jamPerShift:7.5,jumlahShift:2,hariKerja:22},
+    {id:"mc-5",namaMesin:"Line Forming 2",customer:"PT CONTOH ELEKTRIK",
+      part:"",outputPerJam:60,jamPerShift:7,jumlahShift:1,hariKerja:22},
+    {id:"mc-6",namaMesin:"Mesin Press 2",customer:"PT DEMO PRESISI TEKNIK",
+      part:"",outputPerJam:80,jamPerShift:7.5,jumlahShift:1,hariKerja:22}];
   return{parts:parts,pos:pos,stock:stock,materialIn:materialIn,
     produksi:produksi,delivery:delivery,qc:qc,customers:customers,
+    purchaseOrders:purchaseOrders,plans:plans,machines:machines,
     priceRecords:priceRecords,
     priceMat:Object.assign({},DATA.priceMat),
     pricePart:Object.assign({},DATA.pricePart),
@@ -1135,7 +1234,7 @@ var me=null;
 var page="home";
 var detailCustomer="";
 var dashDept=null;
-var ui={q:{},closedMods:{},showPriceForm:false};
+var ui={q:{},closedMods:{},showPriceForm:false,planPeriod:"",planCustomer:""};
 var statusText="Siap.",statusKind="ok";
 
 /* ================= BANTUAN ================= */
@@ -1250,6 +1349,442 @@ function poLabel(p){
 function deliveryOfPo(poId){return sum(S.delivery,function(d){return d.poId===poId?(parseNum(d.qty)||0):0;});}
 function poTerkirim(p){return (parseNum(p.terkirimAwal)||0)+deliveryOfPo(p.id);}
 function poSisa(p){return (parseNum(p.total)||0)-poTerkirim(p);}
+/* ---- Approval PO oleh atasan ----
+   PO baru statusnya Menunggu Approval. Atasan (Owner/Admin, atau akun
+   departemen berperan Atasan) Approve/Reject per No. PO dengan nama,
+   tanggal/jam, dan catatan. PO belum Approved tidak bisa delivery. */
+function canApprovePO(){
+  /* Hanya akun yang diberi hak Approve PO di SU01. */
+  return !!me&&me.canApprove===true;
+}
+function nowStamp(){
+  var d=new Date();
+  function p2(n){return String(n).padStart(2,"0");}
+  return todayISO()+" "+p2(d.getHours())+":"+p2(d.getMinutes());
+}
+function stampLabel(s){
+  if(!s)return "-";
+  var p=String(s).split(" ");
+  return tgl(p[0])+(p[1]?" · "+p[1].replace(":", ".")+" WIB":"");
+}
+function poApproval(p){return (p&&p.approval)||"Menunggu Approval";}
+function poApproved(p){return poApproval(p)==="Approved";}
+function poNumbersByApproval(status){
+  var seen={},out=[];
+  S.pos.forEach(function(p){
+    if(p.po&&poApproval(p)===status&&!seen[p.po]){seen[p.po]=1;out.push(p.po);}
+  });
+  return out;
+}
+/* ---- Plan Produksi PPIC per periode bulan ----
+   Per part: Plan pcs (input PPIC seperti Excel), Prod Act Shift 1 dan
+   Shift 2 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total
+   Prod Act, dan persen pencapaian. Balance bulan berjalan menjadi
+   dasar kebutuhan material MRP. */
+function planPeriod(){
+  return ui.planPeriod||todayISO().slice(0,7);
+}
+function periodLabel(period){
+  var p=String(period||"").split("-");
+  if(p.length!==2)return period||"-";
+  return BULAN_PANJANG[Number(p[1])-1]+" "+p[0];
+}
+function planPeriodOptions(){
+  var seen={},out=[],now=new Date();
+  for(var i=-2;i<=3;i++){
+    var d=new Date(now.getFullYear(),now.getMonth()+i,1);
+    var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    if(!seen[key]){seen[key]=1;out.push(key);}
+  }
+  (S.plans||[]).forEach(function(p){
+    if(p.period&&!seen[p.period]){seen[p.period]=1;out.push(p.period);}
+  });
+  return out.sort();
+}
+function planRows(period){
+  return S.parts.slice().sort(function(a,b){
+      return String(a.customer).localeCompare(String(b.customer))
+        ||String(a.id).localeCompare(String(b.id));})
+    .map(function(part){
+      var plan=(S.plans||[]).filter(function(p){
+        return p.period===period&&p.partId===part.id;})[0];
+      var act=S.produksi.filter(function(x){
+        return x.partId===part.id&&String(x.date).slice(0,7)===period;});
+      var shift1=sum(act.filter(function(x){return Number(x.shift)!==2;}),
+        function(x){return parseNum(x.qty)||0;});
+      var shift2=sum(act.filter(function(x){return Number(x.shift)===2;}),
+        function(x){return parseNum(x.qty)||0;});
+      var planPcs=plan?(parseNum(plan.planPcs)||0):0;
+      var totalAct=shift1+shift2;
+      /* Stok awal barang jadi (diisi PPIC/Gudang, sama dengan saldo FG
+         MB52), material yang digunakan dari CO11N periode ini
+         (gram/pcs x qty), delivery periode ini, dan stok akhir FG. */
+      var stokAwalFg=S.fgSaldo[part.id]==null?0:(parseNum(S.fgSaldo[part.id])||0);
+      var gram=parseNum(part.gram);
+      var materialDigunakan=gram>0?totalAct*gram/1000:0;
+      var deliveryPcs=sum(S.delivery.filter(function(d){
+          var po=poById(d.poId);
+          return po&&po.partId===part.id
+            &&String(d.date).slice(0,7)===period;}),
+        function(d){return parseNum(d.qty)||0;});
+      var stokAkhirFg=stokAwalFg+totalAct-deliveryPcs;
+      function toKg(pcsVal){return gram>0?pcsVal*gram/1000:null;}
+      return{id:"plan-"+period+"-"+part.id,period:period,partId:part.id,
+        partLabel:partLabel(part),customer:part.customer,gram:gram,
+        stokAwalFg:stokAwalFg,stokAwalKg:toKg(stokAwalFg),
+        planPcs:planPcs,shift1:shift1,shift2:shift2,totalAct:totalAct,
+        shift1Kg:toKg(shift1),shift2Kg:toKg(shift2),
+        totalActKg:toKg(totalAct),balanceKg:toKg(planPcs-totalAct),
+        deliveryKg:toKg(deliveryPcs),stokAkhirKg:toKg(stokAkhirFg),
+        balance:planPcs-totalAct,
+        materialDigunakan:materialDigunakan,deliveryPcs:deliveryPcs,
+        stokAkhirFg:stokAkhirFg};
+    });
+}
+/* Baris plan dikelompokkan per customer dengan baris subtotal tiap
+   customer. Filter customer kosong = semua customer. */
+function planGroupedRows(period,customerFilter){
+  var rows=planRows(period).filter(function(r){
+    return !customerFilter||r.customer===customerFilter;});
+  var out=[],current=null,group=[];
+  function flush(){
+    if(!current)return;
+    out=out.concat(group);
+    function total(key){return sum(group,function(r){return r[key]||0;});}
+    var subAct=total("totalAct"),subMat=total("materialDigunakan");
+    out.push({id:"subtotal-"+period+"-"+current,isSubtotal:true,
+      period:period,partId:"",partLabel:"Subtotal "+current,
+      customer:current,
+      gram:subAct>0&&subMat>0?subMat*1000/subAct:null,
+      stokAwalFg:total("stokAwalFg"),stokAwalKg:total("stokAwalKg"),
+      planPcs:total("planPcs"),shift1:total("shift1"),
+      shift2:total("shift2"),totalAct:total("totalAct"),
+      shift1Kg:total("shift1Kg"),shift2Kg:total("shift2Kg"),
+      totalActKg:total("totalActKg"),balanceKg:total("balanceKg"),
+      deliveryKg:total("deliveryKg"),stokAkhirKg:total("stokAkhirKg"),
+      balance:total("balance"),
+      materialDigunakan:total("materialDigunakan"),
+      deliveryPcs:total("deliveryPcs"),
+      stokAkhirFg:total("stokAkhirFg")});
+    group=[];
+  }
+  rows.forEach(function(r){
+    if(r.customer!==current){flush();current=r.customer;}
+    group.push(r);
+  });
+  flush();
+  return out;
+}
+function planCustomerTotals(period){
+  var byCust={};
+  planRows(period).forEach(function(r){
+    var c=byCust[r.customer]||(byCust[r.customer]={customer:r.customer,
+      stokAwalFg:0,planPcs:0,shift1:0,shift2:0,totalAct:0,balance:0,
+      materialDigunakan:0,deliveryPcs:0,stokAkhirFg:0});
+    ["stokAwalFg","planPcs","shift1","shift2","totalAct","balance",
+     "materialDigunakan","deliveryPcs","stokAkhirFg"].forEach(function(k){
+      c[k]+=r[k]||0;});
+  });
+  return Object.keys(byCust).sort().map(function(k){return byCust[k];});
+}
+/* Konversi dua satuan berdampingan:
+   material Kg -> pcs = Kg x 1000 / gram per pcs;
+   hasil produksi pcs -> Kg = pcs x gram/pcs / 1000. */
+function kgPcsLabel(kgVal,gram){
+  if(kgVal==null)return "-";
+  var pcsEq=gram>0?Math.round(kgVal*1000/gram):null;
+  return fmtIn(kgVal)+" Kg"+(pcsEq==null?"":" ≈ "+num(pcsEq)+" pcs");
+}
+function pcsKgLabel(pcsVal,gram){
+  if(pcsVal==null)return "-";
+  return num(pcsVal)+" pcs"+(gram>0
+    ?" ≈ "+fmtIn(pcsVal*gram/1000)+" Kg":"");
+}
+function pcsKgLabel2(pcsVal,kgVal){
+  if(pcsVal==null)return "-";
+  return num(pcsVal)+" pcs"+(kgVal==null?""
+    :" ≈ "+fmtIn(kgVal)+" Kg");
+}
+/* Loading Capacity PPIC: kapasitas = hari kerja x shift x jam x
+   output/jam; beban = Plan PPIC periode terpilih per customer/part. */
+function loadingRows(period){
+  var plans=planRows(period);
+  return S.machines.map(function(m){
+    var kapasitas=(parseNum(m.hariKerja)||0)*(parseNum(m.jumlahShift)||0)
+      *(parseNum(m.jamPerShift)||0)*(parseNum(m.outputPerJam)||0);
+    var beban=sum(plans.filter(function(r){
+      if(m.part)return r.partId===m.part
+        ||r.partLabel.toLowerCase().indexOf(
+          String(m.part).toLowerCase())>=0;
+      return !m.customer||r.customer===m.customer;}),function(r){
+      return r.planPcs;});
+    var pct=kapasitas>0?beban/kapasitas*100:null;
+    var status=pct==null?"Kapasitas belum diisi"
+      :pct>100?"Overload":pct>=85?"Padat":"Aman";
+    return Object.assign({},m,{kapasitas:kapasitas,beban:beban,
+      loadingPct:pct,sisaKapasitas:kapasitas-beban,status:status});
+  });
+}
+function planDualTotal(field){
+  var kgField={shift1:"shift1Kg",shift2:"shift2Kg",totalAct:"totalActKg",
+    balance:"balanceKg",deliveryPcs:"deliveryKg",
+    stokAkhirFg:"stokAkhirKg"}[field];
+  var rows=planRows(planPeriod());
+  var pcsTotal=sum(rows,function(r){return r[field]||0;});
+  var kgTotal=sum(rows,function(r){return r[kgField]||0;});
+  return num(pcsTotal)+" pcs ≈ "+fmtIn(kgTotal)+" Kg";
+}
+function planBalanceByPart(){
+  var out={};
+  planRows(todayISO().slice(0,7)).forEach(function(r){
+    out[r.partId]=Math.max(0,r.balance);});
+  return out;
+}
+/* ---- MRP PPIC (MD01/MD02) ----
+   Dari PO customer yang Approved dan sisa PO-nya: kebutuhan produksi
+   pcs, kebutuhan material Kg (gram/pcs x qty), stok material tersedia,
+   kekurangan, rekomendasi pembelian Kg, dan jadwal kebutuhan per
+   tanggal delivery (jatuh tempo PO). Stok dialokasikan per material
+   urut tanggal delivery terdekat untuk menentukan PO yang belum
+   ter-cover material. */
+function mrpData(){
+  var approved=S.pos.filter(function(p){
+      return poApproved(p)&&poSisa(p)>0&&partById(p.partId);})
+    .sort(function(a,b){
+      return String(a.due||"9999-12-31").localeCompare(String(b.due||"9999-12-31"))
+        ||String(a.po).localeCompare(String(b.po));});
+  var stokByMat={};
+  S.stock.forEach(function(st){stokByMat[stockKey(st)]=stokAkhirOf(st);});
+  var cumulative={},schedule=[];
+  approved.forEach(function(p){
+    var part=partById(p.partId),sisa=poSisa(p);
+    var gram=parseNum(part.gram);
+    var kebutuhanKg=gram>0?sisa*gram/1000:null;
+    var stok=part.material in stokByMat?stokByMat[part.material]:null;
+    var covered=false,statusCover;
+    if(kebutuhanKg==null)statusCover="BOM belum lengkap";
+    else if(stok==null)statusCover="Stok belum diketahui";
+    else{
+      cumulative[part.material]=(cumulative[part.material]||0)+kebutuhanKg;
+      covered=cumulative[part.material]<=stok+1e-9;
+      statusCover=covered?"Ter-cover stok":"Belum ter-cover material";
+    }
+    schedule.push({id:"mrpj-"+p.id,due:p.due||"",po:p.po,
+      customer:part.customer,part:part.id+" · "+part.name,
+      qtyPcs:sisa,material:part.material||"-",gram:gram,
+      kebutuhanKg:kebutuhanKg,covered:covered,statusCover:statusCover});
+  });
+  var mats={};
+  S.stock.forEach(function(st){mats[stockKey(st)]=st;});
+  S.parts.forEach(function(p){
+    if(p.material&&!(p.material in mats))mats[p.material]=null;});
+  /* Kebutuhan material dari balance plan bulan berjalan yang belum
+     diproduksi (Plan − Prod Act Shift 1/2), per material. Jadwal dan
+     cover PO tetap dari PO Approved + sisa PO per tanggal delivery. */
+  var balanceByPart=planBalanceByPart();
+  var materials=Object.keys(mats).sort().map(function(mat){
+    var rows=schedule.filter(function(r){return r.material===mat;});
+    var partsMat=S.parts.filter(function(p){return p.material===mat;});
+    var prodPcs=sum(partsMat,function(p){return balanceByPart[p.id]||0;});
+    var kebutuhan=sum(partsMat,function(p){
+      var gram=parseNum(p.gram);
+      return gram>0?(balanceByPart[p.id]||0)*gram/1000:0;});
+    var tanpaGram=partsMat.filter(function(p){
+      return (balanceByPart[p.id]||0)>0&&!(parseNum(p.gram)>0);}).length;
+    var st=mats[mat],stok=st?stokAkhirOf(st):null;
+    var stokAwal=st&&st.saldoAwal!=null&&st.saldoAwal!==""
+      ?parseNum(st.saldoAwal):null;
+    var periodNow=todayISO().slice(0,7);
+    var prodMat=S.produksi.filter(function(x){
+        var part=partById(x.partId);
+        return part&&part.material===mat
+          &&String(x.date).slice(0,7)===periodNow;});
+    var materialDigunakan=sum(prodMat,function(x){return prodKg(x);});
+    var materialDigunakanPcs=sum(prodMat,function(x){
+      return parseNum(x.qty)||0;});
+    /* Gram acuan konversi Kg<->pcs per material: tertimbang dari
+       kebutuhan balance plan; bila tidak ada, rata-rata gram part. */
+    var gramRef=prodPcs>0&&kebutuhan>0?kebutuhan*1000/prodPcs:null;
+    if(gramRef==null){
+      var grams=partsMat.map(function(p){return parseNum(p.gram);})
+        .filter(function(g){return g>0;});
+      gramRef=grams.length?sum(grams,function(g){return g;})/grams.length:null;
+    }
+    var kekurangan=stok==null?null:Math.max(0,kebutuhan-stok);
+    var rekomendasi=stok==null?Math.ceil(kebutuhan)
+      :Math.ceil(kekurangan);
+    var jadwalRows=rows.filter(function(r){return r.due;});
+    var status=tanpaGram?"BOM belum lengkap"
+      :stok==null?"Stok belum diketahui"
+      :kekurangan>0?"Kurang":"Cukup";
+    return{id:"mrp-"+mat,material:mat,prodPcs:prodPcs,
+      kebutuhan:kebutuhan,stok:stok,stokAwal:stokAwal,gramRef:gramRef,
+      materialDigunakan:materialDigunakan,
+      materialDigunakanPcs:materialDigunakanPcs,
+      selisih:stok==null?null:stok-kebutuhan,
+      kekurangan:kekurangan,rekomendasi:rekomendasi,
+      jadwal:jadwalRows.length?jadwalRows[0].due:"",
+      jadwalPo:rows.length,tanpaGram:tanpaGram,status:status};
+  });
+  var belumCover={},belumCoverList=[];
+  schedule.forEach(function(r){
+    if(!r.covered&&r.po&&!belumCover[r.po]){
+      belumCover[r.po]=1;belumCoverList.push(r.po);}
+  });
+  return{materials:materials,schedule:schedule,
+    summary:{
+      totalProdPcs:sum(materials,function(r){return r.prodPcs;}),
+      totalKebutuhanKg:sum(materials,function(r){return r.kebutuhan;}),
+      materialKurang:materials.filter(function(r){
+        return r.kekurangan!=null&&r.kekurangan>0;}).length,
+      totalKekuranganKg:sum(materials,function(r){
+        return r.kekurangan||0;}),
+      totalRekomendasiKg:sum(materials,function(r){
+        return r.kekurangan!=null&&r.kekurangan>0?r.rekomendasi:0;}),
+      poBelumCover:belumCoverList,
+      poApproved:poNumbersByApproval("Approved").length
+    }};
+}
+var pendingApproval=null;
+function lockedPoPopup(row){
+  popup("error","PO sudah Approved, terkunci",
+    (row&&row.po?row.po:"PO ini")+" sudah Approved"
+    +(row&&row.approvedBy?" oleh "+row.approvedBy
+      +" pada "+stampLabel(row.approvedAt):"")
+    +", jadi tidak bisa diedit atau dihapus. Atasan yang punya hak "
+    +"Approve PO harus klik Unapprove dulu di kolom Approval Atasan. "
+    +"Setelah di-unapprove dan diedit, PO wajib di-approve ulang "
+    +"sebelum delivery.");
+  setStatus("PO sudah Approved dan terkunci. Minta atasan berhak approve "
+    +"untuk Unapprove dulu sebelum diedit.","err");
+}
+function openApprovalModal(rowId,decision){
+  var row=poById(rowId);
+  if(!canApprovePO()){
+    popup("error","Tidak ada otorisasi approve",
+      "Hanya atasan yang diberi hak Approve PO di SU01 yang bisa "
+      +"approve/reject PO. Akun Anda ("+(me?me.user+" · "+me.dept:"-")
+      +") tidak punya hak approve.");
+    setStatus("Approve PO khusus atasan berhak approve. Akun Anda tidak punya hak itu.","err");
+    return;
+  }
+  if(!row||!row.po){
+    popup("warn","PO belum lengkap",
+      "Isi No. PO, part, dan qty dulu sebelum PO diajukan ke atasan.");
+    return;
+  }
+  pendingApproval={po:row.po,decision:decision};
+  var items=S.pos.filter(function(p){return p.po===row.po;});
+  var totalQty=sum(items,function(p){return parseNum(p.total)||0;});
+  var part=partById(row.partId);
+  $("approvalModalTitle").textContent=decision==="Approved"
+    ?"Konfirmasi Approve PO":decision==="Unapprove"
+      ?"Konfirmasi Unapprove PO":"Konfirmasi Reject PO";
+  $("approvalModalSub").textContent=decision==="Approved"
+    ?"PO yang di-approve bisa lanjut delivery di VL02N. Nama, tanggal/jam, dan catatan Anda tercatat sebagai tanda tangan atasan."
+    :decision==="Unapprove"
+      ?"PO yang sudah Approved terkunci tidak bisa diedit. Unapprove membuka kuncinya dan mengembalikan status ke Menunggu Approval; siapa dan kapan unapprove tercatat. Setelah diedit, PO wajib di-approve ulang sebelum delivery."
+      :"PO yang di-reject tidak bisa delivery sampai direvisi dan di-approve ulang. Nama, tanggal/jam, dan catatan Anda tercatat.";
+  $("approvalSummary").innerHTML="<b>"+esc(row.po)+"</b> · "
+    +items.length+" item · total "+esc(pcs(totalQty))
+    +(part?"<br>"+esc(part.customer)+" · "+esc(part.name):"")
+    +"<br>Status sekarang: <b>"+esc(poApproval(row))+"</b>"
+    +(row.createdBy?"<br>Dibuat oleh: "+esc(row.createdBy)
+      +" · "+esc(stampLabel(row.createdAt)):"")
+    +(row.due?"<br>Jatuh tempo: "+esc(tgl(row.due)):"");
+  $("apprName").value=me.name||me.label||me.user;
+  $("apprChecked").value=row.checkedBy||"";
+  $("apprNote").value=decision==="Approved"
+    ?"Disetujui, lanjut produksi dan delivery.":"";
+  $("apprNote").placeholder=decision==="Unapprove"
+    ?"Alasan unapprove, mis. revisi qty / jatuh tempo"
+    :"Catatan untuk PO ini, mis. disetujui, lanjut delivery";
+  var confirmBtn=$("approvalConfirm");
+  confirmBtn.textContent=decision==="Approved"?"✓ Approve PO"
+    :decision==="Unapprove"?"Unapprove PO":"✕ Reject PO";
+  confirmBtn.className="btn "+(decision==="Approved"?"green"
+    :decision==="Unapprove"?"":"red");
+  $("approvalModal").hidden=false;
+  $("apprName").focus();
+}
+function closeApprovalModal(){
+  pendingApproval=null;
+  var modal=$("approvalModal");
+  if(modal)modal.hidden=true;
+}
+function confirmApproval(){
+  if(!pendingApproval)return;
+  if(!canApprovePO()){
+    closeApprovalModal();
+    popup("error","Tidak ada otorisasi approve",
+      "Hanya atasan yang diberi hak Approve PO di SU01 yang bisa "
+      +"approve/reject PO. Akun Anda tidak punya hak approve.");
+    return;
+  }
+  var name=$("apprName").value.trim();
+  if(!name){
+    popup("warn","Nama atasan masih kosong",
+      "Isi nama atasan yang approve/reject supaya tanda tangannya tercatat.");
+    $("apprName").focus();
+    return;
+  }
+  var checked=$("apprChecked").value.trim();
+  var note=$("apprNote").value.trim();
+  var stamp=nowStamp(),decision=pendingApproval.decision,poNo=pendingApproval.po;
+  var count=0;
+  S.pos.forEach(function(p){
+    if(p.po!==poNo)return;
+    if(decision==="Unapprove"){
+      /* Buka kunci edit: kembali Menunggu Approval, catat siapa/kapan
+         unapprove. Tanda tangan approval lama dikosongkan supaya PO
+         wajib di-approve ulang sebelum delivery. */
+      p.prevApprovedBy=p.approvedBy||"";
+      p.prevApprovedAt=p.approvedAt||"";
+      p.approval="Menunggu Approval";
+      p.approvedBy="";p.approvedAt="";
+      p.unapprovedBy=name;p.unapprovedAt=stamp;
+      p.approvalNote=note||"Di-unapprove untuk revisi, wajib approve ulang.";
+    }else{
+      p.approval=decision;
+      p.approvedBy=name;
+      p.approvedAt=stamp;
+      p.approvalNote=note;
+      if(checked){p.checkedBy=checked;p.checkedAt=stamp;}
+    }
+    count++;
+  });
+  closeApprovalModal();
+  render();
+  if(decision==="Unapprove"){
+    setStatus("PO "+poNo+" di-unapprove oleh "+name+" · "+stampLabel(stamp)
+      +". Status kembali Menunggu Approval.");
+    popup("warn","PO di-unapprove",
+      poNo+" ("+count+" item) di-unapprove oleh "+name+" pada "
+      +stampLabel(stamp)+(note?". Alasan: "+note:"")
+      +". PO sekarang bisa diedit, statusnya kembali Menunggu Approval, "
+      +"dan wajib di-approve ulang oleh atasan sebelum delivery.");
+  }else if(decision==="Approved"){
+    setStatus("PO "+poNo+" Approved oleh "+name+" · "+stampLabel(stamp)+".");
+    popup("success","PO Approved",
+      poNo+" ("+count+" item) disetujui oleh "+name+" pada "
+      +stampLabel(stamp)+(note?". Catatan: "+note:"")
+      +". PO ini sekarang bisa delivery di VL02N.");
+  }else{
+    setStatus("PO "+poNo+" Rejected oleh "+name+" · "+stampLabel(stamp)+".","err");
+    popup("warn","PO Rejected",
+      poNo+" ("+count+" item) ditolak oleh "+name+" pada "
+      +stampLabel(stamp)+(note?". Catatan: "+note:"")
+      +". PO ini tidak bisa delivery sampai direvisi dan di-approve ulang.");
+  }
+}
+$("approvalCancel").addEventListener("click",closeApprovalModal);
+$("approvalConfirm").addEventListener("click",confirmApproval);
+$("approvalModal").addEventListener("click",function(e){
+  if(e.target===$("approvalModal"))closeApprovalModal();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&pendingApproval)closeApprovalModal();
+});
 function prodKg(x){
   var part=partById(x.partId);
   if(!part||part.gram==null)return 0;
@@ -1458,6 +1993,14 @@ function totals(){
 }
 function alerts(){
   var t=totals(),out=[];
+  var menungguPo=poNumbersByApproval("Menunggu Approval");
+  if(menungguPo.length)out.push({c:"amber",goto:"po",
+    t:menungguPo.length+" PO menunggu approval atasan ("+menungguPo.join(", ")
+    +"). PO belum Approved tidak bisa delivery."});
+  var rejectedPo=poNumbersByApproval("Rejected");
+  if(rejectedPo.length)out.push({c:"red",goto:"po",
+    t:rejectedPo.length+" PO ditolak atasan ("+rejectedPo.join(", ")
+    +"). Revisi lalu minta approve ulang, delivery ditahan."});
   if(t.saldoBelum)out.push({c:"amber",goto:"stock",t:t.saldoBelum+" dari "+S.stock.length
     +" material saldo awalnya belum diisi di MB52, stok akhirnya belum bisa dihitung."});
   if(t.bomBelum)out.push({c:"amber",goto:"part",t:t.bomBelum+" part BOM-nya belum lengkap di MM02 (material / gram per pcs belum ada)."});
@@ -1611,19 +2154,22 @@ var SCREENS=[
   desc:"Grafik pencapaian departemen Anda: gauge persen besar, grafik batang dan donat yang simpel dan mudah dibaca. Owner dan Admin bisa melihat semua departemen."},
  {id:"po",tcode:"VA02",aliases:["VA01","VA05","VA03"],title:"PO Tracker — Sales Order Customer",
   module:"SD · Sales & Distribution",modCode:"SD",edit:["PPIC"],view:["PPIC","Sales"],
-  desc:"PO customer per part. Sisa PO, status, dan % terkirim terhitung otomatis dari delivery tercatat."},
+  desc:"PO customer per part dengan approval atasan: PO baru Menunggu Approval, hanya atasan berhak Approve PO (diatur di SU01) yang bisa Approve/Reject/Unapprove. PO Approved terkunci tidak bisa diedit dan baru bisa delivery. Sisa PO, status, dan % terkirim terhitung otomatis."},
  {id:"delivery",tcode:"VL02N",aliases:["VL01N","VL03N"],title:"Delivery — Outbound Delivery",
   module:"SD · Sales & Distribution",modCode:"SD",edit:["Sales"],view:["Sales"],
-  desc:"Pengiriman ke customer per PO. Sisa PO berkurang otomatis."},
+  desc:"Pengiriman ke customer per PO yang sudah Approved atasan. PO Menunggu Approval/Rejected tidak bisa delivery. Sisa PO berkurang otomatis."},
  {id:"customer",tcode:"BP",aliases:["XD03","VD03"],title:"Rekap Customer — Business Partner",
   module:"SD · Sales & Distribution",modCode:"SD",edit:[],view:["PPIC","Sales"],
   desc:"Rekap otomatis per customer dari master part dan PO tracker."},
  {id:"customerDetail",tcode:"BP",aliases:[],title:"Detail Customer",
   module:"SD · Sales & Distribution",modCode:"SD",edit:[],view:["PPIC","Sales"],hidden:true,
   desc:"Detail pencapaian satu customer sesuai bagian Anda."},
- {id:"materialIn",tcode:"MIGO",aliases:["ME21N","MB01"],title:"Material Masuk — Goods Receipt",
+ {id:"materialIn",tcode:"MIGO",aliases:["MB01"],title:"Material Masuk — Goods Receipt",
   module:"MM · Materials Management",modCode:"MM",edit:["Purchasing","Gudang"],view:["Purchasing","Gudang"],
   desc:"Penerimaan material dari supplier: qty Kg, supplier, dan No. dokumen."},
+ {id:"purchase",tcode:"ME21N",aliases:["ME22N","ME23N"],title:"PO Pembelian Material — Purchase Order",
+  module:"MM · Materials Management",modCode:"MM",edit:["Purchasing"],view:["Purchasing","PPIC"],
+  desc:"PO pembelian material ke supplier untuk Purchasing, termasuk rekomendasi pembelian dari MRP PPIC (MD01). Purchasing mengisi supplier, qty Kg, tanggal kebutuhan, dan status pesan; PPIC bisa melihat statusnya."},
  {id:"stock",tcode:"MB52",aliases:["MMBE","MI01"],title:"Stok Material — Warehouse Stocks",
   module:"MM · Materials Management",modCode:"MM",edit:["Gudang"],view:["Gudang"],
   desc:"Saldo awal diisi Gudang; masuk, terpakai, dan stok akhir terhitung otomatis."},
@@ -1632,10 +2178,16 @@ var SCREENS=[
   desc:"Master part: material, panjang, dan gram/pcs (BOM) untuk menghitung material terpakai."},
  {id:"produksi",tcode:"CO11N",aliases:["CO01","CO15"],title:"Produksi — Confirmation",
   module:"PP · Production Planning",modCode:"PP",edit:["Produksi"],view:["Produksi"],
-  desc:"Hasil produksi per part. Material terpakai (Kg) terhitung dari gram/pcs BOM."},
- {id:"mrp",tcode:"MD04",aliases:["MD01","MD02"],title:"Kebutuhan Material — MRP List",
+  desc:"Hasil produksi per part per shift (Shift 1 / Shift 2). Material terpakai (Kg) terhitung dari gram/pcs BOM, dan Prod Act per shift masuk ke Plan Produksi PPIC."},
+ {id:"plan",tcode:"MD61",aliases:["PLAN","PPICPLAN"],title:"Plan Produksi PPIC — Plan / Prod Act / Balance",
+  module:"PP · Production Planning",modCode:"PP",edit:["PPIC","Gudang"],view:["PPIC","Produksi","Gudang"],
+  desc:"Struktur PPIC per periode bulan per part: Plan produksi pcs (input seperti Excel), Prod Act Shift 1 dan Shift 2 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total Prod Act, dan persen pencapaian. Ada pilihan periode bulan/tahun, total per customer dan grand total, export PDF/Excel berkop lengkap. Balance bulan berjalan menjadi dasar kebutuhan material MRP MD01."},
+ {id:"mrp",tcode:"MD01",aliases:["MD02","MD04"],title:"MRP — Kebutuhan Material & Rekomendasi Pembelian",
   module:"PP · Production Planning",modCode:"PP",edit:[],view:["PPIC"],
-  desc:"Kebutuhan material dari sisa PO dibandingkan stok material. Kekurangan ditandai oranye."},
+  desc:"MRP PPIC dari PO customer yang Approved dan sisa PO: kebutuhan produksi pcs, kebutuhan material Kg per material (gram/pcs x qty), stok tersedia, kekurangan, rekomendasi pembelian Kg, jadwal kebutuhan per tanggal delivery, dan status cukup/kurang. Rekomendasi bisa diteruskan jadi PO pembelian material untuk Purchasing (ME21N) dan di-export PDF/Excel berkop lengkap."},
+ {id:"loading",tcode:"CM01",aliases:["ZLOAD","CR05"],title:"Loading Capacity PPIC — Kapasitas Mesin / Line",
+  module:"PP · Production Planning",modCode:"PP",edit:["PPIC"],view:["PPIC","Produksi"],
+  desc:"Loading Capacity PPIC per periode bulan terhubung Plan PPIC MD61: per mesin/line dan per customer/part, kapasitas tersedia (hari kerja x shift x jam x output per jam pcs), beban plan pcs, loading % = beban/kapasitas, status Aman/Padat/Overload berwarna, sisa kapasitas pcs, grafik loading per mesin, dan export PDF/Excel berkop lengkap. Input kapasitas mesin/line seperti Excel: nama mesin, output/jam, jam per shift, jumlah shift, hari kerja."},
  {id:"qc",tcode:"QA32",aliases:["QA01","QE51N"],title:"Pemeriksaan QC NG/Scrap — Inspection Lots",
   module:"QM · Quality Management",modCode:"QM",edit:["QC"],view:["QC"],
   desc:"Input QC seperti Excel: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat, penyebab, disposisi (repair/scrap/retur/sortasi), dan PIC. NG ratio dan yield terhitung otomatis."},
@@ -1647,7 +2199,7 @@ var SCREENS=[
   desc:"Balance material Kg dan Rp serta gap pembelian vs penjualan."},
  {id:"admin",tcode:"SU01",aliases:["SU10","PFCG"],title:"Admin — User Maintenance",
   module:"BC · Basis / Admin",modCode:"BC",edit:[],view:["Admin","Owner"],
-  desc:"Pembuatan user baru, ubah nama/departemen/password, nonaktifkan/aktifkan user, daftar user dan hak transaksinya. Khusus Admin dan Owner."},
+  desc:"Pembuatan user baru, ubah nama/departemen/password, setting hak Approve PO per user (hanya atasan yang bisa approve), nonaktifkan/aktifkan user, daftar user dan hak transaksinya. Khusus Admin dan Owner."},
  {id:"help",tcode:"HELP",aliases:["BANTUAN"],title:"Bantuan — Daftar T-code & Cara Input",view:DEPTS,
   module:"Bantuan",modCode:"?",desc:"Daftar transaksi bagian Anda, pemilik departemen, dan cara input seperti Excel."}
 ];
@@ -1674,8 +2226,8 @@ function screenMode(sc){
 var TCODE_DEPT={
   home:"Departemen Anda (Owner/Admin: semua)",tcode:"Departemen Anda (Owner/Admin: semua)",
   deptDash:"Departemen Anda (Owner/Admin: semua)",po:"PPIC / Sales",delivery:"Sales",
-  customer:"PPIC / Sales",materialIn:"Purchasing / Gudang",stock:"Gudang",part:"PPIC / Produksi",
-  produksi:"Produksi",mrp:"PPIC",qc:"QC",harga:"Finance",
+  customer:"PPIC / Sales",materialIn:"Purchasing / Gudang",purchase:"Purchasing / PPIC",stock:"Gudang",part:"PPIC / Produksi",
+  produksi:"Produksi",plan:"PPIC / Produksi",mrp:"PPIC",loading:"PPIC / Produksi",qc:"QC",harga:"Finance",
   balance:"Finance / Owner",admin:"Admin / Owner",help:"Departemen Anda (Owner/Admin: semua)"
 };
 /* Nama & kegunaan khusus per kode. Kode yang tidak ada di sini memakai
@@ -1693,7 +2245,7 @@ var TCODE_INFO={
   ZDASH:{name:"Dashboard Pencapaian Departemen",use:"Grafik pencapaian departemen Anda: gauge persen, batang, dan donat. Owner/Admin bisa memilih semua departemen."},
   DASH:{name:"Dashboard Departemen (alias ZDASH)",use:"Membuka Dashboard Pencapaian Departemen ZDASH."},
   KPI:{name:"KPI Departemen (alias ZDASH)",use:"Membuka Dashboard Pencapaian Departemen ZDASH: persen pencapaian dan grafik tiap departemen."},
-  VA02:{name:"PO Tracker — Sales Order Customer",use:"Input dan ubah PO customer per part: No. PO, part, total PO pcs, sudah terkirim, jatuh tempo. Sisa PO, % terkirim, dan status Open/Closed terhitung otomatis dari delivery tercatat."},
+  VA02:{name:"PO Tracker — Sales Order Customer",use:"Input PO customer per part: No. PO, part, total PO pcs, sudah terkirim, jatuh tempo. PO baru Menunggu Approval atasan berhak Approve PO; PO Approved terkunci (unapprove dulu untuk edit) dan baru bisa delivery. Sisa PO, % terkirim, status Open/Closed, dan status approval terhitung/tampil otomatis."},
   VA01:{name:"Buat Sales Order (alias VA02)",use:"Di SAP membuat sales order baru. Di SIMAJM membuka PO Tracker VA02 — tambah baris PO di sana."},
   VA05:{name:"Daftar Sales Order (alias VA02)",use:"Di SAP menampilkan daftar sales order. Di SIMAJM membuka PO Tracker VA02, bisa dicari per PO/customer/part."},
   VA03:{name:"Lihat Sales Order (alias VA02)",use:"Di SAP menampilkan sales order tanpa mengubah. Di SIMAJM membuka PO Tracker VA02 (mode Display bila bukan PPIC)."},
@@ -1704,7 +2256,9 @@ var TCODE_INFO={
   XD03:{name:"Lihat Customer (alias BP)",use:"Di SAP menampilkan data customer. Di SIMAJM membuka Rekap Customer BP."},
   VD03:{name:"Lihat Customer Sales (alias BP)",use:"Di SAP menampilkan data customer area sales. Di SIMAJM membuka Rekap Customer BP."},
   MIGO:{name:"Material Masuk — Goods Receipt",use:"Input penerimaan material dari supplier: tanggal, material, qty Kg, supplier, No. dokumen/SJ. Qty material tercatat bertambah otomatis."},
-  ME21N:{name:"Buat Purchase Order (alias MIGO)",use:"Di SAP membuat PO pembelian ke supplier. Di SIMAJM membuka Material Masuk MIGO untuk mencatat material yang datang."},
+  ME21N:{name:"PO Pembelian Material — Purchase Order",use:"PO pembelian material ke supplier untuk Purchasing, termasuk rekomendasi pembelian dari MRP PPIC (MD01). Isi supplier, qty Kg, tanggal kebutuhan, dan status pesan."},
+  ME22N:{name:"Ubah PO Pembelian (alias ME21N)",use:"Mengubah PO pembelian material yang sama dengan ME21N."},
+  ME23N:{name:"Lihat PO Pembelian (alias ME21N)",use:"Melihat PO pembelian material yang sama dengan ME21N."},
   MB01:{name:"Goods Receipt (alias MIGO)",use:"Kode lama SAP untuk penerimaan barang. Di SIMAJM membuka Material Masuk MIGO."},
   MB52:{name:"Stok Material — Warehouse Stocks",use:"Lihat stok material Kg dan stok barang jadi pcs. Gudang mengisi saldo awal; masuk, terpakai, dan stok akhir terhitung otomatis. Stok minus/kritis ditandai."},
   MMBE:{name:"Stock Overview (alias MB52)",use:"Di SAP ringkasan stok per material. Di SIMAJM membuka Stok Material MB52."},
@@ -1713,12 +2267,16 @@ var TCODE_INFO={
   MM01:{name:"Buat Material Master (alias MM02)",use:"Di SAP membuat master material baru. Di SIMAJM membuka Master Part MM02 — tambah baris part di sana."},
   MM03:{name:"Lihat Material Master (alias MM02)",use:"Di SAP menampilkan master material tanpa mengubah. Di SIMAJM membuka Master Part MM02 (mode Display bila bukan PPIC)."},
   CS02:{name:"Ubah BOM (alias MM02)",use:"Di SAP mengubah Bill of Material. Di SIMAJM BOM adalah kolom material + gram/pcs di Master Part MM02."},
-  CO11N:{name:"Produksi — Confirmation",use:"Input hasil produksi per part: tanggal, part, qty pcs. Material terpakai Kg terhitung dari gram/pcs BOM."},
+  CO11N:{name:"Produksi — Confirmation",use:"Input hasil produksi per part per shift (Shift 1 / Shift 2): tanggal, part, qty pcs, shift. Material terpakai Kg terhitung dari gram/pcs BOM, Prod Act per shift masuk Plan Produksi PPIC."},
+  MD61:{name:"Plan Produksi PPIC — Plan / Prod Act / Balance",use:"Plan produksi per customer per part per periode bulan: Stok Awal barang jadi, Plan pcs, Prod Act Shift 1/2 otomatis dari CO11N, Balance = Plan − Total Prod Act, persen pencapaian, Material yang Digunakan Kg, Stok Akhir = Stok Awal + Prod Act − Delivery. Subtotal per customer dan grand total, satuan pcs dan Kg berdampingan. Balance bulan berjalan dasar kebutuhan material MRP dan beban Loading Capacity."},
+  CM01:{name:"Loading Capacity PPIC — Kapasitas Mesin / Line",use:"Loading Capacity per periode bulan terhubung Plan PPIC: per mesin/line dan per customer/part, kapasitas = hari kerja x shift x jam x output per jam, beban plan pcs, loading % = beban/kapasitas, status Aman/Padat/Overload berwarna, sisa kapasitas, grafik loading per mesin."},
+  ZLOAD:{name:"Loading Capacity (alias CM01)",use:"Membuka Loading Capacity PPIC yang sama dengan CM01."},
+  CR05:{name:"Kapasitas Mesin / Line (alias CM01)",use:"Membuka Loading Capacity PPIC yang sama dengan CM01."},
   CO01:{name:"Buat Production Order (alias CO11N)",use:"Di SAP membuat order produksi. Di SIMAJM membuka Produksi CO11N untuk mencatat hasil produksi."},
   CO15:{name:"Confirmation Produksi (alias CO11N)",use:"Di SAP konfirmasi hasil order produksi. Di SIMAJM membuka Produksi CO11N."},
-  MD04:{name:"Kebutuhan Material — MRP List",use:"Otomatis: kebutuhan material dari sisa PO (sisa pcs × gram/pcs) dibandingkan stok material. Material yang kurang ditandai oranye lengkap dengan kekurangan Kg-nya, untuk dasar pembelian."},
-  MD01:{name:"MRP Run (alias MD04)",use:"Di SAP menjalankan perhitungan kebutuhan material. Di SIMAJM kebutuhan selalu terhitung otomatis, hasilnya dilihat di MD04."},
-  MD02:{name:"MRP per Material (alias MD04)",use:"Di SAP MRP satu material. Di SIMAJM membuka Kebutuhan Material MD04, cari nama materialnya."},
+  MD01:{name:"MRP — Kebutuhan Material & Rekomendasi Pembelian",use:"MRP PPIC dari PO customer Approved dan sisa PO: kebutuhan produksi pcs, kebutuhan material Kg per material (gram/pcs x qty), stok tersedia, kekurangan, rekomendasi pembelian Kg, jadwal per tanggal delivery, status cukup/kurang. Rekomendasi diteruskan jadi PO pembelian ME21N untuk Purchasing."},
+  MD02:{name:"MRP Jadwal Kebutuhan (alias MD01)",use:"Jadwal kebutuhan MRP per tanggal delivery: PO approved, qty produksi pcs, material, kebutuhan Kg, dan status ter-cover stok. Membuka menu MRP yang sama dengan MD01."},
+  MD04:{name:"MRP List (alias MD01)",use:"Daftar kebutuhan material MRP yang sama dengan MD01."},
   QA32:{name:"Pemeriksaan QC NG/Scrap — Inspection Lots",use:"Input QC: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat/defect, penyebab, disposisi (repair, scrap, retur, sortasi), PIC, dan catatan. NG ratio % dan yield terhitung otomatis; NG/Scrap mengurangi stok barang jadi yang bisa dikirim. Khusus QC, Owner, dan Admin."},
   QA01:{name:"Buat Inspection Lot (alias QA32)",use:"Di SAP membuat lot pemeriksaan manual. Di SIMAJM lot terbentuk sendiri dari MIGO, hasilnya diisi di QA32."},
   QE51N:{name:"Catat Hasil Pemeriksaan NG/Scrap (alias QA32)",use:"Di SAP mencatat hasil inspeksi QC. Di SIMAJM membuka Pemeriksaan QC NG/Scrap QA32."},
@@ -1766,10 +2324,14 @@ function cekBad(t){return{text:"✕ "+t,cls:"bad"};}
 var SHEETS={
 po:{
   screen:"po",addLabel:"+ Tambah Baris PO",allowAdd:true,allowDelete:true,
-  searchPh:"Cari No. PO, part, customer, Open/Closed…",
-  note:"Kolom kuning diisi seperti Excel (bisa paste dari Excel). Kolom Delivery & Sisa PO berubah sendiri mengikuti delivery tercatat.",
+  searchPh:"Cari No. PO, part, customer, Open/Closed, approval…",
+  note:"Kolom kuning diisi seperti Excel (bisa paste dari Excel). PO baru statusnya Menunggu Approval: hanya atasan yang diberi hak Approve PO di SU01 yang melihat tombol Approve/Reject di kolom Approval Atasan. PO yang belum Approved tidak bisa delivery di VL02N. PO yang sudah Approved terkunci tidak bisa diedit/dihapus: atasan berhak approve harus klik Unapprove dulu (tercatat siapa dan kapannya), setelah diedit PO wajib di-approve ulang sebelum delivery.",
   rows:function(){return S.pos;},
-  newRow:function(){return{id:uid("po"),po:"",partId:"",total:"",terkirimAwal:0,due:""};},
+  newRow:function(){return{id:uid("po"),po:"",partId:"",total:"",terkirimAwal:0,due:"",
+    approval:"Menunggu Approval",
+    createdBy:me?(me.name||me.label)+" ("+me.dept+")":"",createdAt:nowStamp(),
+    checkedBy:"",checkedAt:"",approvedBy:"",approvedAt:"",approvalNote:"",
+    unapprovedBy:"",unapprovedAt:""};},
   columns:[
     {key:"po",label:"No. PO",type:"text",w:170},
     {key:"item",label:"Item",calc:true,w:64,r:true},
@@ -1782,18 +2344,29 @@ po:{
     {key:"pctv",label:"% Terkirim",calc:true,w:100,r:true},
     {key:"due",label:"Jatuh Tempo",type:"date",w:140},
     {key:"status",label:"Status",calc:true,w:96},
-    {key:"cek",label:"Cek",cek:true,w:150}
+    {key:"approval",label:"Status Approval",sub:"approval atasan",calc:true,w:175},
+    {key:"approvalInfo",label:"Disetujui Oleh / Tanggal",sub:"nama atasan · tanggal/jam",calc:true,w:230},
+    {key:"cek",label:"Cek",cek:true,w:190}
   ],
   compute:function(p){
     var part=partById(p.partId),sisa=poSisa(p),total=parseNum(p.total)||0;
+    var appr=poApproval(p);
     var cek;
     if(!p.po||!part||!(total>0))cek=cekWarn("Lengkapi PO/part/qty");
     else if(sisa<0)cek=cekBad("Terkirim melebihi PO");
+    else if(appr==="Rejected")cek=cekBad("Ditolak atasan — revisi PO");
+    else if(appr!=="Approved")cek=cekWarn("Menunggu approval atasan");
     else cek=cekOk();
     return{values:{item:String(itemOf(p)).padStart(4,"0"),
       customer:part?part.customer:"-",delivery:num(deliveryOfPo(p.id)),
       sisa:num(sisa),pctv:pct(total?poTerkirim(p)/total:null),
-      status:sisa>0?"Open":"Closed"},cek:cek};
+      status:sisa>0?"Open":"Closed",
+      approval:appr,
+      approvalInfo:p.approvedBy
+        ?p.approvedBy+" · "+stampLabel(p.approvedAt)
+        :p.unapprovedBy
+          ?"Di-unapprove oleh "+p.unapprovedBy+" · "+stampLabel(p.unapprovedAt)
+          :"-"},cek:cek};
   },
   footer:{total:function(){return num(totals().totalPO);},
     terkirimAwal:function(){return num(sum(S.pos,function(p){return parseNum(p.terkirimAwal)||0;}));},
@@ -1802,12 +2375,14 @@ po:{
   chips:function(){var t=totals();return[
     {lab:"Total PO",val:pcs(t.totalPO)},{lab:"Sisa PO",val:pcs(t.sisaPO)},
     {lab:"PO Open / Closed",val:t.openPO+" / "+t.closedPO},
+    {lab:"Menunggu Approval",val:num(poNumbersByApproval("Menunggu Approval").length)+" PO"},
+    {lab:"Approved",val:num(poNumbersByApproval("Approved").length)+" PO"},
     {lab:"Baris PO",val:num(S.pos.length)}];}
 },
 delivery:{
   screen:"delivery",addLabel:"+ Tambah Baris Delivery",allowAdd:true,allowDelete:true,
   searchPh:"Cari PO, part, customer, No. Surat Jalan…",
-  note:"Pilih PO dari dropdown, isi qty dan No. Surat Jalan. Sisa PO langsung berkurang; qty melebihi sisa ditandai merah di kolom Cek.",
+  note:"Pilih PO dari dropdown (hanya PO Approved yang muncul), isi qty dan No. Surat Jalan. PO yang masih Menunggu Approval atau Rejected tidak bisa delivery. Sisa PO langsung berkurang; qty melebihi sisa ditandai merah di kolom Cek.",
   rows:function(){return S.delivery;},
   newRow:function(){return{id:uid("dl"),date:todayISO(),poId:"",qty:"",sj:"",note:""};},
   columns:[
@@ -1836,6 +2411,10 @@ delivery:{
     }
     var cek;
     if(!d.date||!po||!(qty>0))cek=cekWarn("Lengkapi tanggal/PO/qty");
+    else if(poApproval(po)==="Rejected")
+      cek=cekBad("PO ditolak atasan — delivery ditahan");
+    else if(!poApproved(po))
+      cek=cekBad("PO belum approved — delivery ditahan");
     else if(qty>sisaSebelum)cek=cekBad("Melebihi sisa PO "+num(sisaSebelum));
     else if(!d.sj)cek=cekWarn("No. SJ belum diisi");
     else if(part&&fgOf(part.id).akhir<0)cek=cekWarn("Stok barang jadi minus");
@@ -1992,16 +2571,17 @@ part:{
 },
 produksi:{
   screen:"produksi",addLabel:"+ Tambah Baris Produksi",allowAdd:true,allowDelete:true,
-  searchPh:"Cari part, material, catatan…",
-  note:"Part dipilih dari dropdown master part. Material Terpakai = Qty × Gram/pcs ÷ 1.000.",
+  searchPh:"Cari part, material, shift, catatan…",
+  note:"Part dipilih dari dropdown master part, isi qty dan Shift 1 atau Shift 2. Material Terpakai = Qty × Gram/pcs ÷ 1.000. Prod Act Shift 1/2 otomatis masuk Plan Produksi PPIC per periode bulan.",
   rows:function(){return S.produksi;},
-  newRow:function(){return{id:uid("pr"),date:todayISO(),partId:"",qty:"",note:""};},
+  newRow:function(){return{id:uid("pr"),date:todayISO(),partId:"",qty:"",shift:1,note:""};},
   columns:[
     {key:"date",label:"Tanggal",type:"date",w:140},
     {key:"partId",label:"Part",sub:"dropdown master",type:"part",w:330},
     {key:"material",label:"Material",calc:true,w:150},
     {key:"gram",label:"Gram / pcs",calc:true,w:105,r:true},
     {key:"qty",label:"Qty Produksi",sub:"pcs",type:"int",w:125,r:true},
+    {key:"shift",label:"Shift",sub:"1 / 2",type:"shift",w:90,r:true},
     {key:"kgPakai",label:"Material Terpakai",sub:"Kg",calc:true,w:145,r:true},
     {key:"stokFG",label:"Stok Barang Jadi",sub:"pcs, part ini",calc:true,w:140,r:true},
     {key:"note",label:"Catatan",sub:"mesin / shift / operator",type:"text",w:230},
@@ -2035,51 +2615,292 @@ produksi:{
 },
 mrp:{
   screen:"mrp",allowAdd:false,allowDelete:false,
-  searchPh:"Cari material…",
-  note:"Kebutuhan = Σ sisa PO × gram/pcs part. Selisih negatif berarti material kurang untuk memenuhi sisa PO.",
-  rows:function(){
-    var mats={},out=[];
-    S.stock.forEach(function(st){mats[stockKey(st)]=st;});
-    S.parts.forEach(function(p){if(p.material&&!mats[p.material])mats[p.material]=null;});
-    Object.keys(mats).sort().forEach(function(mat){
-      var kebutuhan=0,tanpaGram=0;
-      S.pos.forEach(function(po){
-        var part=partById(po.partId),sisa=poSisa(po);
-        if(part&&part.material===mat&&sisa>0){
-          if(parseNum(part.gram)>0)kebutuhan+=sisa*part.gram/1000;
-          else tanpaGram++;
-        }
-      });
-      var st=mats[mat],akhir=st?stokAkhirOf(st):null;
-      out.push({id:"mrp-"+mat,material:mat,kebutuhan:kebutuhan,
-        stok:akhir,selisih:akhir==null?null:akhir-kebutuhan,tanpaGram:tanpaGram});
-    });
-    return out;
-  },
+  searchPh:"Cari material, cukup/kurang…",
+  note:"MRP PPIC (MD01) dari PO customer yang Approved dan sisa PO: kebutuhan produksi pcs adalah balance plan bulan berjalan yang belum diproduksi (Plan − Prod Act Shift 1/2 di menu Plan Produksi), kebutuhan material Kg = gram/pcs × qty balance. Stok Awal material Kg (diisi Gudang di MB52) menjadi dasar stok tersedia untuk hitung kekurangan, rekomendasi pembelian Kg (dibulatkan ke atas), jadwal kebutuhan per tanggal delivery, dan status cukup/kurang. Material yang Digunakan adalah total pemakaian CO11N bulan berjalan per material. Rekomendasi diteruskan jadi PO pembelian material untuk Purchasing lewat tombol di atas tabel.",
+  rows:function(){return mrpData().materials;},
   columns:[
     {key:"material",label:"Material",type:"text",w:180},
-    {key:"kebutuhan",label:"Kebutuhan Sisa PO",sub:"Kg",calc:true,w:165,r:true},
-    {key:"stok",label:"Stok Akhir",sub:"Kg material",calc:true,w:150,r:true},
-    {key:"selisih",label:"Selisih",sub:"Kg",calc:true,w:130,r:true},
-    {key:"cek",label:"Cek",cek:true,w:220}
+    {key:"prodPcs",label:"Kebutuhan Produksi",sub:"pcs balance plan",calc:true,w:150,r:true},
+    {key:"kebutuhan",label:"Kebutuhan Material",sub:"Kg ≈ pcs",calc:true,w:190,r:true},
+    {key:"stokAwal",label:"Stok Awal Material",sub:"Kg ≈ pcs saldo awal MB52",calc:true,w:200,r:true},
+    {key:"materialDigunakan",label:"Material yang Digunakan",sub:"Kg ≈ pcs CO11N bulan ini",calc:true,w:215,r:true},
+    {key:"stok",label:"Stok Tersedia",sub:"Kg ≈ pcs material",calc:true,w:185,r:true},
+    {key:"kekurangan",label:"Kekurangan",sub:"Kg ≈ pcs",calc:true,w:170,r:true},
+    {key:"rekomendasi",label:"Rekomendasi Pembelian",sub:"Kg ≈ pcs harus dibeli",calc:true,w:210,r:true},
+    {key:"jadwal",label:"Jadwal Kebutuhan",sub:"delivery terdekat",calc:true,w:175},
+    {key:"status",label:"Status",sub:"cukup / kurang",calc:true,w:175},
+    {key:"cek",label:"Cek",cek:true,w:210}
   ],
   compute:function(r){
     var cek;
-    if(r.stok==null)cek=cekWarn("Saldo awal belum diisi");
-    else if(r.selisih<0)cek=cekWarn("Kurang "+kg(-r.selisih));
-    else cek=cekOk();
     if(r.tanpaGram)cek=cekWarn(r.tanpaGram+" PO part tanpa gram/pcs");
-    return{values:{kebutuhan:fmtIn(r.kebutuhan),
-      stok:r.stok==null?"-":fmtIn(r.stok),
-      selisih:r.selisih==null?"-":fmtIn(r.selisih)},cek:cek};
+    else if(r.stok==null)cek=cekWarn("Saldo awal belum diisi");
+    else if(r.kekurangan>0)cek=cekWarn("Kurang "+kg(r.kekurangan)
+      +" — beli "+kg(r.rekomendasi));
+    else cek=cekOk();
+    return{values:{prodPcs:pcsKgLabel(r.prodPcs,r.gramRef),
+      kebutuhan:kgPcsLabel(r.kebutuhan,r.gramRef),
+      stokAwal:kgPcsLabel(r.stokAwal,r.gramRef),
+      materialDigunakan:fmtIn(r.materialDigunakan)+" Kg ≈ "
+        +num(r.materialDigunakanPcs)+" pcs",
+      stok:kgPcsLabel(r.stok,r.gramRef),
+      kekurangan:kgPcsLabel(r.kekurangan,r.gramRef),
+      rekomendasi:r.kekurangan!=null&&r.kekurangan>0
+        ?kgPcsLabel(r.rekomendasi,r.gramRef):"0 Kg ≈ 0 pcs",
+      jadwal:r.jadwal?tgl(r.jadwal)+" ("+r.jadwalPo+" PO)":"-",
+      status:r.status},cek:cek};
   },
-  footer:{kebutuhan:function(){return fmtIn(sum(SHEETS.mrp.rows(),function(r){return r.kebutuhan;}));}},
+  footer:{
+    prodPcs:function(){var s=mrpData().summary;
+      return num(s.totalProdPcs)+" pcs ≈ "+fmtIn(s.totalKebutuhanKg)+" Kg";},
+    kebutuhan:function(){var d=mrpData();
+      return fmtIn(d.summary.totalKebutuhanKg)+" Kg ≈ "
+        +num(d.summary.totalProdPcs)+" pcs";},
+    stokAwal:function(){var ms=mrpData().materials;
+      return fmtIn(sum(ms,function(r){return r.stokAwal||0;}))+" Kg ≈ "
+        +num(sum(ms,function(r){
+          return r.gramRef>0&&r.stokAwal!=null
+            ?Math.round(r.stokAwal*1000/r.gramRef):0;}))+" pcs";},
+    materialDigunakan:function(){var ms=mrpData().materials;
+      return fmtIn(sum(ms,function(r){return r.materialDigunakan||0;}))
+        +" Kg ≈ "+num(sum(ms,function(r){
+          return r.materialDigunakanPcs||0;}))+" pcs";},
+    stok:function(){var ms=mrpData().materials;
+      return fmtIn(sum(ms,function(r){return r.stok||0;}))+" Kg ≈ "
+        +num(sum(ms,function(r){
+          return r.gramRef>0&&r.stok!=null
+            ?Math.round(r.stok*1000/r.gramRef):0;}))+" pcs";},
+    kekurangan:function(){var ms=mrpData().materials;
+      return fmtIn(mrpData().summary.totalKekuranganKg)+" Kg ≈ "
+        +num(sum(ms,function(r){
+          return r.gramRef>0&&r.kekurangan
+            ?Math.round(r.kekurangan*1000/r.gramRef):0;}))+" pcs";},
+    rekomendasi:function(){var ms=mrpData().materials;
+      return fmtIn(mrpData().summary.totalRekomendasiKg)+" Kg ≈ "
+        +num(sum(ms,function(r){
+          return r.gramRef>0&&r.kekurangan>0
+            ?Math.round(r.rekomendasi*1000/r.gramRef):0;}))+" pcs";}
+  },
   chips:function(){
-    var rows=SHEETS.mrp.rows();
-    return[{lab:"Total kebutuhan sisa PO",val:kg(sum(rows,function(r){return r.kebutuhan;}))},
-      {lab:"Material kurang",val:num(rows.filter(function(r){
-        return r.selisih!=null&&r.selisih<0;}).length)+" material"},
-      {lab:"Stok akhir terhitung",val:kg(totals().stokAkhir)}];
+    var s=mrpData().summary;
+    return[{lab:"Material kurang",val:num(s.materialKurang)+" material"},
+      {lab:"Total kebutuhan material",val:kg(s.totalKebutuhanKg)},
+      {lab:"PO belum ter-cover material",val:num(s.poBelumCover.length)+" PO"},
+      {lab:"Rekomendasi pembelian",val:kg(s.totalRekomendasiKg)},
+      {lab:"Kebutuhan produksi",val:pcs(s.totalProdPcs)}];
+  }
+},
+mrpJadwal:{
+  screen:"mrp",allowAdd:false,allowDelete:false,
+  searchPh:"Cari PO, customer, part, material…",
+  note:"Jadwal kebutuhan MRP (MD02) per tanggal delivery dari PO customer yang Approved dan masih ada sisa: qty produksi pcs, material, kebutuhan Kg, dan status ter-cover stok (stok dialokasikan urut tanggal delivery terdekat).",
+  rows:function(){return mrpData().schedule;},
+  columns:[
+    {key:"due",label:"Tanggal Delivery",sub:"jatuh tempo PO",calc:true,w:150},
+    {key:"po",label:"No. PO",calc:true,w:160},
+    {key:"customer",label:"Customer",calc:true,w:230},
+    {key:"part",label:"Part",calc:true,w:300},
+    {key:"qtyPcs",label:"Kebutuhan Produksi",sub:"pcs ≈ Kg sisa PO",calc:true,w:200,r:true},
+    {key:"material",label:"Material",calc:true,w:170},
+    {key:"kebutuhanKg",label:"Kebutuhan Material",sub:"Kg ≈ pcs",calc:true,w:195,r:true},
+    {key:"statusCover",label:"Status Cover Material",calc:true,w:220},
+    {key:"cek",label:"Cek",cek:true,w:210}
+  ],
+  compute:function(r){
+    var cek=r.covered?cekOk()
+      :/BOM|Stok belum/.test(r.statusCover)
+        ?cekWarn(r.statusCover):cekBad(r.statusCover);
+    return{values:{due:r.due?tgl(r.due):"-",po:r.po,customer:r.customer,
+      part:r.part,
+      qtyPcs:num(r.qtyPcs)+(r.kebutuhanKg==null?""
+        :" ≈ "+fmtIn(r.kebutuhanKg)+" Kg"),
+      material:r.material,
+      kebutuhanKg:r.kebutuhanKg==null?"-"
+        :fmtIn(r.kebutuhanKg)+" Kg ≈ "+num(r.qtyPcs)+" pcs",
+      statusCover:r.statusCover},cek:cek};
+  },
+  footer:{
+    qtyPcs:function(){var s=mrpData().schedule;
+      return num(sum(s,function(r){return r.qtyPcs;}))+" pcs ≈ "
+        +fmtIn(sum(s,function(r){return r.kebutuhanKg||0;}))+" Kg";},
+    kebutuhanKg:function(){var s=mrpData().schedule;
+      return fmtIn(sum(s,function(r){return r.kebutuhanKg||0;}))+" Kg ≈ "
+        +num(sum(s,function(r){return r.qtyPcs;}))+" pcs";}
+  },
+  chips:function(){return[];}
+},
+purchase:{
+  screen:"purchase",addLabel:"+ Tambah PO Pembelian",allowAdd:true,allowDelete:true,
+  searchPh:"Cari No. PO pembelian, material, supplier, status…",
+  note:"PO pembelian material untuk Purchasing. Baris dari rekomendasi MRP PPIC (MD01) masuk dengan status Menunggu Purchasing: Purchasing mengisi supplier, memeriksa qty Kg dan tanggal kebutuhan, lalu mengubah status jadi Dipesan/Diterima. Material yang datang dicatat di MIGO.",
+  rows:function(){return S.purchaseOrders;},
+  newRow:function(){
+    var max=0;
+    S.purchaseOrders.forEach(function(p){
+      var m=/(\d+)$/.exec(p.poNo||"");
+      if(m)max=Math.max(max,Number(m[1]));});
+    return{id:uid("pb"),poNo:"PO-BELI-"+String(max+1).padStart(3,"0"),
+      date:todayISO(),material:"",qtyKg:"",supplier:"",due:"",
+      status:"Menunggu Purchasing",note:"",source:"Manual Purchasing",
+      createdBy:me?(me.name||me.label)+" ("+me.dept+")":""};
+  },
+  columns:[
+    {key:"poNo",label:"No. PO Pembelian",type:"text",w:185},
+    {key:"date",label:"Tanggal PO",type:"date",w:140},
+    {key:"material",label:"Material",type:"material",w:180},
+    {key:"qtyKg",label:"Qty Pembelian",sub:"Kg",type:"num",w:140,r:true},
+    {key:"supplier",label:"Supplier",type:"text",w:240},
+    {key:"due",label:"Tanggal Kebutuhan",sub:"material harus datang",type:"date",w:170},
+    {key:"status",label:"Status",sub:"Menunggu Purchasing / Dipesan / Diterima",type:"purchaseStatus",w:210},
+    {key:"source",label:"Sumber",calc:true,w:150},
+    {key:"note",label:"Catatan",type:"text",w:280},
+    {key:"cek",label:"Cek",cek:true,w:200}
+  ],
+  compute:function(r){
+    var cek;
+    if(!r.poNo||!r.material||!(parseNum(r.qtyKg)>0))
+      cek=cekWarn("Lengkapi No. PO/material/qty");
+    else if(!r.supplier)cek=cekWarn("Supplier belum diisi Purchasing");
+    else if(!r.due)cek=cekWarn("Tanggal kebutuhan belum diisi");
+    else cek=cekOk();
+    return{values:{source:r.source||"-"},cek:cek};
+  },
+  footer:{qtyKg:function(){
+    return fmtIn(sum(S.purchaseOrders,function(p){return parseNum(p.qtyKg)||0;}));}},
+  chips:function(){
+    var menunggu=S.purchaseOrders.filter(function(p){
+      return p.status==="Menunggu Purchasing";}).length;
+    return[{lab:"PO pembelian",val:num(S.purchaseOrders.length)+" baris"},
+      {lab:"Menunggu Purchasing",val:num(menunggu)+" baris"},
+      {lab:"Total qty pembelian",val:kg(sum(S.purchaseOrders,function(p){
+        return parseNum(p.qtyKg)||0;}))}];
+  }
+},
+planProd:{
+  screen:"plan",allowAdd:false,allowDelete:false,
+  searchPh:"Cari part, customer…",
+  note:"Plan produksi PPIC per customer per part per periode bulan: isi Stok Awal barang jadi dan Plan pcs di sel kuning seperti Excel (Stok Awal oleh PPIC/Gudang, Plan oleh PPIC). Prod Act Shift 1 dan Shift 2 otomatis dari input produksi CO11N pada periode yang dipilih. Balance = Plan − Total Prod Act (sisa yang belum diproduksi), persen pencapaian = Total Prod Act / Plan, Material yang Digunakan Kg otomatis dari CO11N (gram/pcs x qty), Stok Akhir = Stok Awal + Prod Act − Delivery. Tiap customer ada baris subtotal, baris TOTAL di bawah adalah grand total semua customer. Balance plan bulan berjalan menjadi dasar kebutuhan material MRP MD01.",
+  rows:function(){return planGroupedRows(planPeriod(),ui.planCustomer);},
+  columns:[
+    {key:"partLabel",label:"Part",calc:true,w:320},
+    {key:"customer",label:"Customer",calc:true,w:240},
+    {key:"stokAwalFg",label:"Stok Awal Barang Jadi",sub:"pcs input PPIC/Gudang",type:"int",w:185,r:true},
+    {key:"stokAwalKg",label:"Stok Awal Setara Material",sub:"Kg = pcs x gram/pcs / 1000",calc:true,w:205,r:true},
+    {key:"planPcs",label:"Plan Produksi",sub:"pcs / bulan input PPIC",type:"int",w:175,r:true},
+    {key:"shift1",label:"Prod Act Shift 1",sub:"pcs ≈ Kg CO11N",calc:true,w:200,r:true},
+    {key:"shift2",label:"Prod Act Shift 2",sub:"pcs ≈ Kg CO11N",calc:true,w:200,r:true},
+    {key:"totalAct",label:"Total Prod Act",sub:"pcs ≈ Kg Shift 1 + Shift 2",calc:true,w:215,r:true},
+    {key:"balance",label:"Balance",sub:"pcs ≈ Kg Plan − Prod Act",calc:true,w:210,r:true},
+    {key:"pctPlan",label:"Pencapaian Plan",sub:"%",calc:true,w:145,r:true},
+    {key:"materialDigunakan",label:"Material yang Digunakan",sub:"Kg ≈ pcs CO11N",calc:true,w:210,r:true},
+    {key:"deliveryPcs",label:"Delivery",sub:"pcs ≈ Kg periode ini",calc:true,w:195,r:true},
+    {key:"stokAkhirFg",label:"Stok Akhir Barang Jadi",sub:"pcs ≈ Kg Awal + Act − Delivery",calc:true,w:235,r:true},
+    {key:"cek",label:"Cek",cek:true,w:210}
+  ],
+  compute:function(r){
+    var cek;
+    if(r.isSubtotal)cek=r.balance>0
+      ?cekWarn("Subtotal balance "+pcs(r.balance)):cekOk();
+    else if(!(r.planPcs>0)&&r.totalAct>0)cek=cekWarn("Produksi tanpa plan");
+    else if(!(r.planPcs>0))cek=cekWarn("Plan belum diisi");
+    else if(r.balance<0)cek=cekWarn("Produksi melebihi plan");
+    else if(r.balance===0)cek=cekOk();
+    else cek=cekWarn("Sisa balance "+pcs(r.balance));
+    return{values:{partLabel:r.partLabel,customer:r.customer,
+      stokAwalKg:r.stokAwalKg==null?"-":fmtIn(r.stokAwalKg)+" Kg",
+      shift1:pcsKgLabel2(r.shift1,r.shift1Kg),
+      shift2:pcsKgLabel2(r.shift2,r.shift2Kg),
+      totalAct:pcsKgLabel2(r.totalAct,r.totalActKg),
+      balance:pcsKgLabel2(r.balance,r.balanceKg),
+      pctPlan:r.planPcs>0?pct(r.totalAct/r.planPcs):"-",
+      materialDigunakan:fmtIn(r.materialDigunakan)+" Kg ≈ "
+        +num(r.totalAct)+" pcs",
+      deliveryPcs:pcsKgLabel2(r.deliveryPcs,r.deliveryKg),
+      stokAkhirFg:pcsKgLabel2(r.stokAkhirFg,r.stokAkhirKg)},cek:cek};
+  },
+  footer:{
+    stokAwalFg:function(){return num(sum(planRows(planPeriod()),function(r){return r.stokAwalFg;}));},
+    stokAwalKg:function(){return fmtIn(sum(planRows(planPeriod()),function(r){
+      return r.gram>0?r.stokAwalFg*r.gram/1000:0;}))+" Kg";},
+    planPcs:function(){return num(sum(planRows(planPeriod()),function(r){return r.planPcs;}));},
+    shift1:function(){return planDualTotal("shift1");},
+    shift2:function(){return planDualTotal("shift2");},
+    totalAct:function(){return planDualTotal("totalAct");},
+    balance:function(){return planDualTotal("balance");},
+    materialDigunakan:function(){
+      var rows=planRows(planPeriod());
+      return fmtIn(sum(rows,function(r){return r.materialDigunakan;}))
+        +" Kg ≈ "+num(sum(rows,function(r){return r.totalAct;}))+" pcs";},
+    deliveryPcs:function(){return planDualTotal("deliveryPcs");},
+    stokAkhirFg:function(){return planDualTotal("stokAkhirFg");}
+  },
+  chips:function(){
+    var rows=planRows(planPeriod());
+    var plan=sum(rows,function(r){return r.planPcs;});
+    var act=sum(rows,function(r){return r.totalAct;});
+    return[{lab:"Periode",val:periodLabel(planPeriod())},
+      {lab:"Grand Total Plan (semua customer)",val:pcs(plan)},
+      {lab:"Grand Total Prod Act",val:pcs(act)},
+      {lab:"Balance belum diproduksi",val:pcs(plan-act)},
+      {lab:"Pencapaian plan",val:plan>0?pct(act/plan):"-"},
+      {lab:"Material yang digunakan",val:kg(sum(rows,function(r){
+        return r.materialDigunakan;}))}];
+  }
+},
+loading:{
+  screen:"loading",addLabel:"+ Tambah Mesin / Line",allowAdd:true,allowDelete:true,
+  searchPh:"Cari mesin, customer, part, status…",
+  note:"Loading Capacity PPIC per periode bulan terhubung Plan PPIC MD61: isi nama mesin/line, customer (atau part tertentu), output per jam pcs, jam per shift, jumlah shift, dan hari kerja di sel kuning seperti Excel. Kapasitas tersedia = hari kerja x jumlah shift x jam per shift x output per jam. Beban = Plan produksi periode terpilih untuk customer/part mesin itu. Loading % = Beban / Kapasitas: di bawah 85% Aman (hijau), 85-100% Padat (kuning), di atas 100% Overload (merah). Sisa kapasitas = Kapasitas − Beban. Ganti periode di pilihan bulan di atas tabel.",
+  rows:function(){return loadingRows(planPeriod());},
+  newRow:function(){return{id:uid("mc"),namaMesin:"",customer:"",part:"",
+    outputPerJam:"",jamPerShift:7.5,jumlahShift:1,hariKerja:22};},
+  columns:[
+    {key:"namaMesin",label:"Mesin / Line",type:"text",w:220},
+    {key:"customer",label:"Customer",sub:"beban plan customer ini",type:"customerName",w:240},
+    {key:"part",label:"Part Tertentu",sub:"opsional, kosong = semua part customer",type:"text",w:230},
+    {key:"outputPerJam",label:"Output per Jam",sub:"pcs/jam",type:"num",w:140,r:true},
+    {key:"jamPerShift",label:"Jam per Shift",sub:"jam",type:"num",w:130,r:true},
+    {key:"jumlahShift",label:"Jumlah Shift",sub:"shift/hari",type:"int",w:125,r:true},
+    {key:"hariKerja",label:"Hari Kerja",sub:"hari/periode",type:"int",w:125,r:true},
+    {key:"kapasitas",label:"Kapasitas Tersedia",sub:"pcs hari x shift x jam x output",calc:true,w:220,r:true},
+    {key:"beban",label:"Beban Plan",sub:"pcs Plan PPIC periode ini",calc:true,w:195,r:true},
+    {key:"loadingPct",label:"Loading",sub:"% Beban / Kapasitas",calc:true,w:175,r:true},
+    {key:"sisaKapasitas",label:"Sisa Kapasitas",sub:"pcs Kapasitas − Beban",calc:true,w:185,r:true},
+    {key:"status",label:"Status",sub:"Aman / Padat / Overload",calc:true,w:170},
+    {key:"cek",label:"Cek",cek:true,w:260}
+  ],
+  compute:function(r){
+    var cek=r.status==="Overload"
+      ?cekBad("Overload "+fmtIn(r.loadingPct)+"% — tambah shift/lembur/alih line")
+      :r.status==="Padat"?cekWarn("Padat "+fmtIn(r.loadingPct)+"% — pantau ketat")
+      :r.status==="Aman"?cekOk():cekWarn("Kapasitas mesin belum diisi");
+    return{values:{kapasitas:num(Math.round(r.kapasitas))+" pcs",
+      beban:num(r.beban)+" pcs",
+      loadingPct:r.loadingPct==null?"-":fmtIn(r.loadingPct)+"%",
+      sisaKapasitas:num(Math.round(r.sisaKapasitas))+" pcs",
+      status:r.status},cek:cek};
+  },
+  footer:{
+    kapasitas:function(){return num(Math.round(sum(
+      loadingRows(planPeriod()),function(r){return r.kapasitas;})))+" pcs";},
+    beban:function(){return num(sum(loadingRows(planPeriod()),
+      function(r){return r.beban;}))+" pcs";},
+    sisaKapasitas:function(){return num(Math.round(sum(
+      loadingRows(planPeriod()),function(r){return r.sisaKapasitas;})))+" pcs";}
+  },
+  chips:function(){
+    var rows=loadingRows(planPeriod());
+    var kap=sum(rows,function(r){return r.kapasitas;});
+    var beban=sum(rows,function(r){return r.beban;});
+    return[{lab:"Periode",val:periodLabel(planPeriod())},
+      {lab:"Mesin / line",val:num(rows.length)},
+      {lab:"Total kapasitas",val:pcs(Math.round(kap))},
+      {lab:"Total beban plan",val:pcs(beban)},
+      {lab:"Loading keseluruhan",val:kap>0?fmtIn(beban/kap*100)+"%":"-"},
+      {lab:"Overload",val:num(rows.filter(function(r){
+        return r.status==="Overload";}).length)+" mesin"},
+      {lab:"Padat",val:num(rows.filter(function(r){
+        return r.status==="Padat";}).length)+" mesin"}];
   }
 },
 qc:{
@@ -2316,9 +3137,20 @@ function datalistsHtml(){
   if(page==="po"||page==="produksi"||page==="qc")
     out+='<datalist id="dl-parts">'+S.parts.map(function(p){
       return '<option value="'+esc(partLabel(p))+'"></option>';}).join("")+"</datalist>";
-  if(page==="materialIn"||page==="part")
+  if(page==="materialIn"||page==="part"||page==="purchase")
     out+='<datalist id="dl-materials">'+S.stock.map(function(st){
       return '<option value="'+esc(stockKey(st))+'"></option>';}).join("")+"</datalist>";
+  if(page==="produksi")
+    out+='<datalist id="dl-shift"><option value="1">Shift 1</option>'
+      +'<option value="2">Shift 2</option></datalist>';
+  if(page==="purchase")
+    out+='<datalist id="dl-purchase-status">'
+      +'<option value="Menunggu Purchasing"></option>'
+      +'<option value="Dipesan"></option>'
+      +'<option value="Diterima"></option></datalist>';
+  if(page==="loading")
+    out+='<datalist id="dl-customers">'+customerList().map(function(c){
+      return '<option value="'+esc(c)+'"></option>';}).join("")+"</datalist>";
   if((page==="part"&&canViewId("customer"))||page==="harga"){
     out+='<datalist id="dl-customers">'+customerList().map(function(c){
       return '<option value="'+esc(c)+'"></option>';}).join("")+"</datalist>"
@@ -2342,7 +3174,8 @@ function datalistsHtml(){
       +'<option value="Tidak Aktif"></option></datalist>';
   }
   if(page==="delivery")
-    out+='<datalist id="dl-pos">'+S.pos.filter(function(p){return poSisa(p)>0;})
+    out+='<datalist id="dl-pos">'+S.pos.filter(function(p){
+        return poSisa(p)>0&&poApproved(p);})
       .map(function(p){
         return '<option value="'+esc(poLabel(p)+" · sisa "+num(poSisa(p))+" pcs")
           +'"></option>';}).join("")+"</datalist>";
@@ -2379,11 +3212,13 @@ function cellInputHtml(sheetId,col,row,editable){
   if(col.type==="part"){var p=partById(v);val=p?partLabel(p):"";list=' list="dl-parts"';}
   else if(col.type==="po"){var po=poById(v);val=po?poLabel(po):"";list=' list="dl-pos"';}
   else if(col.type==="material"){val=v||"";list=' list="dl-materials"';}
-  else if(col.type==="customer"){val=v||"";list=' list="dl-customers"';}
+  else if(col.type==="customer"||col.type==="customerName"){val=v||"";list=' list="dl-customers"';}
   else if(col.type==="custcode"){val=v||"";list=' list="dl-cust-codes"';}
   else if(col.type==="currency"){val=v||"";list=' list="dl-currency"';}
   else if(col.type==="unitHarga"){val=v||"";list=' list="dl-unit-harga"';}
   else if(col.type==="statusAktif"){val=v||"";list=' list="dl-status-aktif"';}
+  else if(col.type==="shift"){val=v==null?"":String(v);list=' list="dl-shift"';}
+  else if(col.type==="purchaseStatus"){val=v||"";list=' list="dl-purchase-status"';}
   else if(sheetId==="pricePart"&&col.key==="partId"){val=v||"";list=' list="dl-part-ids"';}
   else if(col.type==="result"){val=v||"";list=' list="dl-result"';}
   else if(col.type==="source"){val=v||"";list=' list="dl-source"';}
@@ -2430,46 +3265,113 @@ function sheetHtml(sheetId,opts){
       +", Owner, atau Admin.</span>")
     +"</div>";
   var cols=visibleCols(sheetId);
+  /* Kolom aksi approval khusus PO Tracker. Tombol Approve/Reject hanya
+     tampil untuk akun yang diberi hak Approve PO di SU01. */
+  var showApproval=sheetId==="po";
   var totalW=44+sum(cols,function(c){return c.w||130;})
+    +(showApproval?205:0)
     +(editable&&sh.allowDelete?52:0);
   html+='<div class="sheet-wrap"><table class="sheet" data-table="'+sheetId
     +'" style="width:'+totalW+'px"><colgroup><col style="width:44px">'
     +cols.map(function(c){return '<col style="width:'+(c.w||130)+'px">';}).join("")
+    +(showApproval?'<col style="width:205px">':"")
     +(editable&&sh.allowDelete?'<col style="width:52px">':"")
     +"</colgroup><thead>"
     +'<tr class="col-letter"><th class="rownum"></th>'
     +cols.map(function(c,i){return "<th>"+colLetter(i)+"</th>";}).join("")
+    +(showApproval?"<th></th>":"")
     +(editable&&sh.allowDelete?"<th></th>":"")+"</tr>"
     +'<tr class="col-head"><th class="rownum">No</th>'
     +cols.map(function(c){return '<th>'+esc(c.label)
       +(c.sub?'<span class="sub">'+esc(c.sub)+"</span>":"")+"</th>";}).join("")
+    +(showApproval?'<th>Approval Atasan<span class="sub">'
+      +(canApprovePO()?"klik Approve / Reject":"khusus atasan berhak approve")
+      +"</span></th>":"")
     +(editable&&sh.allowDelete?"<th></th>":"")+"</tr></thead><tbody>";
   if(!rows.length){
-    html+='<tr><td class="rownum">-</td><td colspan="'+cols.length
+    html+='<tr><td class="rownum">-</td><td colspan="'
+      +(cols.length+(showApproval?1:0))
       +'" style="padding:26px;text-align:center;color:var(--muted)">Belum ada baris. '
       +(editable&&sh.allowAdd?"Klik "+esc(sh.addLabel||"Tambah Baris")+" untuk mulai input.":"")
       +"</td></tr>";
   }
+  var seenApprovalPo={};
   rows.forEach(function(row,idx){
     var comp=sh.compute(row,idx);
-    html+='<tr data-rowid="'+esc(row.id)+'"><td class="rownum">'+(idx+1)+"</td>";
+    /* PO yang sudah Approved terkunci: tidak bisa diedit siapa pun
+       sampai atasan berhak approve meng-unapprove-nya. */
+    var lockedPo=sheetId==="po"&&poApproved(row);
+    html+='<tr data-rowid="'+esc(row.id)+'"'
+      +(row.isSubtotal?' class="subtotal-row"':"")
+      +'><td class="rownum">'+(idx+1)+"</td>";
     cols.forEach(function(col){
+      /* Plan: PPIC/Owner/Admin isi Plan + Stok Awal; Gudang hanya
+         Stok Awal; baris subtotal customer tidak bisa diedit. */
+      var cellEditable=editable&&!lockedPo&&!row.isSubtotal
+        &&!(sheetId==="planProd"&&col.key==="planPcs"
+          &&me.dept==="Gudang");
       if(col.cek){
         html+='<td class="cek" data-cek><span class="cek-pill '+comp.cek.cls+'">'
           +esc(comp.cek.text)+"</span></td>";
       }else if(col.calc){
-        html+='<td class="calc'+(col.r?" r":"")+'" data-calc="'+col.key+'">'
+        var loadStyle="";
+        if(sheetId==="loading"
+            &&(col.key==="status"||col.key==="loadingPct"))
+          loadStyle=row.status==="Overload"
+            ?' style="background:var(--red-soft);color:var(--red)"'
+            :row.status==="Padat"
+            ?' style="background:var(--warn-bg);color:var(--warn-ink)"'
+            :row.status==="Aman"
+            ?' style="background:var(--ok-bg);color:var(--ok-ink)"':"";
+        html+='<td class="calc'+(col.r?" r":"")+'" data-calc="'+col.key+'"'
+          +loadStyle+">"
           +esc(comp.values[col.key]==null?"-":comp.values[col.key])+"</td>";
-      }else if(editable){
+      }else if(cellEditable){
         html+="<td>"+cellInputHtml(sheetId,col,row,editable)+"</td>";
       }else{
-        html+='<td class="disp-cell'+(col.r?" r":"")+'">'
-          +esc(cellDisplay(sheetId,col,row))+"</td>";
+        html+='<td class="disp-cell'+(col.r?" r":"")+'"'
+          +(lockedPo&&editable?' data-locked-po="'+esc(row.id)
+            +'" title="PO sudah Approved, terkunci. Klik untuk info unapprove."':"")
+          +">"+esc(cellDisplay(sheetId,col,row))+"</td>";
       }
     });
+    if(showApproval){
+      /* Satu tombol per No. PO (baris item pertama); approval berlaku
+         untuk semua item PO itu. Akun tanpa hak approve tidak melihat
+         tombolnya, hanya statusnya. */
+      var appr=poApproval(row),firstOfPo=row.po&&!seenApprovalPo[row.po];
+      if(row.po)seenApprovalPo[row.po]=1;
+      html+='<td class="appr-cell">';
+      if(!row.po)html+='<span class="pill amber">Isi No. PO dulu</span>';
+      else if(!firstOfPo)html+='<span style="color:var(--muted)">'
+        +esc(appr)+" (satu PO)</span>";
+      else if(appr==="Approved"){
+        html+='<span class="pill green">✓ Approved</span>';
+        if(canApprovePO())
+          html+='<div class="appr-actions" style="margin-top:6px">'
+            +'<button type="button" class="btn ghost small" data-approve-po="'
+            +esc(row.id)+'" data-decision="Unapprove">Unapprove</button></div>';
+      }
+      else if(canApprovePO()){
+        html+='<div class="appr-actions">'
+          +'<button type="button" class="btn green small" data-approve-po="'
+          +esc(row.id)+'" data-decision="Approved">✓ Approve</button>'
+          +(appr==="Menunggu Approval"
+            ?'<button type="button" class="btn red small" data-approve-po="'
+              +esc(row.id)+'" data-decision="Rejected">✕ Reject</button>':"")
+          +"</div>";
+      }
+      else if(appr==="Rejected")
+        html+='<span class="pill red">✕ Rejected</span>';
+      else html+='<span class="pill amber">Menunggu atasan</span>';
+      html+="</td>";
+    }
     if(editable&&sh.allowDelete)
-      html+='<td><button class="row-del" data-del="'+sheetId+'" data-row="'+esc(row.id)
-        +'" title="Hapus baris">✕</button></td>';
+      html+=lockedPo
+        ?'<td><button class="row-del" data-locked-po="'+esc(row.id)
+          +'" title="PO sudah Approved, terkunci">🔒</button></td>'
+        :'<td><button class="row-del" data-del="'+sheetId+'" data-row="'+esc(row.id)
+          +'" title="Hapus baris">✕</button></td>';
     html+="</tr>";
   });
   html+="</tbody>";
@@ -2480,6 +3382,7 @@ function sheetHtml(sheetId,opts){
         return '<td class="'+(col.r?"r":"")+'" data-foot="'+col.key+'">'
           +(f?esc(f()):(col===cols[0]?"TOTAL":""))+"</td>";
       }).join("")
+      +(showApproval?"<td></td>":"")
       +(editable&&sh.allowDelete?"<td></td>":"")+"</tr></tfoot>";
   }
   html+="</table></div>";
@@ -2541,7 +3444,8 @@ function applyFilter(sheetId){
 
 /* ================= INPUT GRID (seperti Excel) ================= */
 var ROWS_OF={po:"pos",delivery:"delivery",materialIn:"materialIn",stock:"stock",
-  part:"parts",produksi:"produksi",qc:"qc",pricePart:"priceRecords"};
+  part:"parts",produksi:"produksi",qc:"qc",pricePart:"priceRecords",
+  purchase:"purchaseOrders",loading:"machines"};
 function parsePartId(raw){
   var s=String(raw||"").trim();
   if(!s)return"";
@@ -2603,10 +3507,40 @@ function setCell(sheetId,rowId,field,type,raw){
         r.hargaBeli=harga==null?"":harga;});
     return true;
   }
+  /* Plan PPIC: baris per part per periode; Plan disimpan di S.plans,
+     Stok Awal barang jadi di S.fgSaldo. Subtotal tidak bisa diedit. */
+  if(sheetId==="planProd"){
+    var prow=planRows(planPeriod()).filter(function(r){
+      return r.id===rowId;})[0];
+    if(!prow||prow.isSubtotal)return false;
+    var pv=parseNum(raw);
+    if(field==="planPcs"){
+      if(me.dept==="Gudang"){
+        popup("warning","Plan khusus PPIC",
+          "Kolom Plan Produksi hanya bisa diisi PPIC (atau Owner/Admin). "
+          +"Gudang mengisi Stok Awal barang jadi.");
+        return false;
+      }
+      var ex=S.plans.filter(function(p){
+        return p.period===planPeriod()&&p.partId===prow.partId;})[0];
+      if(ex)ex.planPcs=pv==null?0:Math.max(0,Math.round(pv));
+      else S.plans.push({id:uid("plan"),period:planPeriod(),
+        partId:prow.partId,planPcs:pv==null?0:Math.max(0,Math.round(pv))});
+      return true;
+    }
+    if(field==="stokAwalFg"){
+      if(pv==null)delete S.fgSaldo[prow.partId];
+      else S.fgSaldo[prow.partId]=Math.max(0,Math.round(pv));
+      return true;
+    }
+    return false;
+  }
   var arr=S[ROWS_OF[sheetId]]||[];
   var row=null,i;
   for(i=0;i<arr.length;i++)if(arr[i].id===rowId)row=arr[i];
   if(!row)return false;
+  /* PO Approved terkunci: edit/paste ditolak sampai di-unapprove atasan. */
+  if(sheetId==="po"&&poApproved(row)){lockedPoPopup(row);return false;}
   var oldStockKey=sheetId==="stock"?stockKey(row):null;
   var oldPartId=sheetId==="part"?row.id:null;
   var value,valid=true;
@@ -2617,6 +3551,18 @@ function setCell(sheetId,rowId,field,type,raw){
   else if(type==="result"){
     value=String(raw||"").trim().toUpperCase();
     if(value&&value!=="OK"&&value!=="NG")valid=false;
+  }
+  else if(type==="shift"){
+    value=parseNum(raw);
+    if(value!=null)value=Math.round(value);
+    if(value!==1&&value!==2)valid=false;
+  }
+  else if(type==="purchaseStatus"){
+    value=String(raw||"").trim();
+    var psMap={"menunggu purchasing":"Menunggu Purchasing",
+      "dipesan":"Dipesan","diterima":"Diterima"};
+    if(psMap[value.toLowerCase()])value=psMap[value.toLowerCase()];
+    else if(value)valid=false;
   }
   else value=String(raw==null?"":raw).trim();
   if(!valid)return false;
@@ -2757,6 +3703,7 @@ function deleteRow(sheetId,rowId){
   if(!canEditSheet(sheetId))return;
   var arr=S[ROWS_OF[sheetId]]||[];
   var row=arr.filter(function(r){return r.id===rowId;})[0];
+  if(sheetId==="po"&&row&&poApproved(row)){lockedPoPopup(row);return;}
   S[ROWS_OF[sheetId]]=arr.filter(function(r){return r.id!==rowId;});
   if(sheetId==="materialIn"&&row&&row.qcId)
     S.qc=S.qc.filter(function(q){return q.id!==row.qcId||qcDone(q);});
@@ -2780,7 +3727,12 @@ function deleteRow(sheetId,rowId){
    tabel, dan total. Excel berupa .xlsx asli dengan logo tertanam. */
 var SHEET_TITLES={po:"PO Tracker",delivery:"Delivery",customer:"Rekap Customer",
   materialIn:"Material Masuk",stock:"Stok Material",fgStock:"Stok Barang Jadi",
-  part:"Master Part & BOM",produksi:"Produksi",mrp:"Kebutuhan Material",
+  part:"Master Part & BOM",produksi:"Produksi",
+  mrp:"MRP — Kebutuhan Material per Material",
+  mrpJadwal:"MRP — Jadwal Kebutuhan per Tanggal Delivery",
+  purchase:"PO Pembelian Material",
+  planProd:"Plan Produksi PPIC per Customer — Plan / Prod Act / Balance",
+  loading:"Loading Capacity PPIC — Kapasitas Mesin / Line",
   qc:"Pemeriksaan QC NG/Scrap",priceMat:"Harga Beli Material (MEK1)",
   pricePart:"Master Input Harga Jual Part (VK11)"};
 function exportStamp(){
@@ -2804,11 +3756,50 @@ var NO_TOTAL_KEYS={id:1,po:1,item:1,code:1,doc:1,sj:1,date:1,due:1,length:1,
   gram:1,diameter:1,min:1,harga:1,hargaBeli:1,pctv:1,status:1,cek:1,result:1,unit:1,
   customerCode:1,currency:1,statusPeriode:1,periodFrom:1,periodTo:1,
   source:1,material:1,customer:1,name:1,partId:1,supplier:1,note:1,jenis:1,
+  approval:1,approvalInfo:1,jadwal:1,cover:1,pctPlan:1,loadingPct:1,
+  outputPerJam:1,jamPerShift:1,jumlahShift:1,hariKerja:1,namaMesin:1,part:1,
   ngRatio:1,yieldQc:1,resultCalc:1,defect:1,cause:1,disposition:1,pic:1};
+/* Blok tanda tangan export PO: Dibuat oleh, Diperiksa, Disetujui atasan.
+   Diambil dari PO yang ikut ter-export (mengikuti filter pencarian). */
+function poSignature(rawRows){
+  function uniq(vals){
+    var seen={},out=[];
+    vals.forEach(function(v){
+      v=String(v||"").trim();
+      if(v&&!seen[v]){seen[v]=1;out.push(v);}
+    });
+    return out;
+  }
+  function latest(vals){
+    return uniq(vals).sort().slice(-1)[0]||"";
+  }
+  var poNos=uniq(rawRows.map(function(p){return p.po;}));
+  var byStatus={"Approved":0,"Menunggu Approval":0,"Rejected":0},seenPo={};
+  rawRows.forEach(function(p){
+    if(!p.po||seenPo[p.po])return;
+    seenPo[p.po]=1;
+    byStatus[poApproval(p)]=(byStatus[poApproval(p)]||0)+1;
+  });
+  var statusLine=poNos.length+" PO: "+byStatus["Approved"]+" Approved"
+    +(byStatus["Menunggu Approval"]
+      ?", "+byStatus["Menunggu Approval"]+" Menunggu Approval":"")
+    +(byStatus["Rejected"]?", "+byStatus["Rejected"]+" Rejected":"");
+  return{
+    createdBy:uniq(rawRows.map(function(p){return p.createdBy;})).join(", "),
+    createdAt:stampLabel(latest(rawRows.map(function(p){return p.createdAt;}))),
+    checkedBy:uniq(rawRows.map(function(p){return p.checkedBy;})).join(", "),
+    checkedAt:stampLabel(latest(rawRows.map(function(p){return p.checkedAt;}))),
+    approvedBy:uniq(rawRows.map(function(p){return p.approvedBy;})).join(", "),
+    approvedAt:stampLabel(latest(rawRows.map(function(p){return p.approvedAt;}))),
+    note:uniq(rawRows.map(function(p){
+      return poApproved(p)?p.approvalNote:"";})).join(" "),
+    statusLine:statusLine
+  };
+}
 function sheetExportData(sheetId){
   var sh=SHEETS[sheetId],sc=screenById(sh.screen),cols=visibleCols(sheetId);
   var q=(ui.q[sheetId]||"").trim().toLowerCase();
-  var rows=[];
+  var rows=[],rawRows=[];
   sh.rows().forEach(function(row,idx){
     var comp=sh.compute(row,idx);
     var vals=cols.map(function(col){
@@ -2817,7 +3808,7 @@ function sheetExportData(sheetId){
       return cellDisplay(sheetId,col,row);
     });
     if(q&&vals.join(" ").toLowerCase().indexOf(q)<0)return;
-    rows.push(vals);
+    rows.push(vals);rawRows.push(row);
   });
   var totals=cols.map(function(col,ci){
     if(ci===0)return "TOTAL ("+rows.length+" baris)";
@@ -2845,11 +3836,25 @@ function sheetExportData(sheetId){
       if(col.key==="yieldQc")totals[ci]=pct(tqc.qcInspected?tqc.qcOkQty/tqc.qcInspected:null);
     });
   }
-  return{title:(sc?sc.tcode+" · ":"")+(SHEET_TITLES[sheetId]||sheetId),
+  /* Sheet PPIC/MRP/Loading: total export dari footer tabel (grand total
+     semua customer / total material), bukan jumlah baris tampil, agar
+     baris subtotal per customer tidak terhitung dobel. */
+  if(sh.footer&&["planProd","loading","mrp","mrpJadwal","purchase"]
+      .indexOf(sheetId)>-1)
+    cols.forEach(function(col,ci){
+      if(ci===0)return;
+      totals[ci]=sh.footer[col.key]?String(sh.footer[col.key]()):"";
+    });
+  /* MEK1 & VK11 satu layar "harga": judul export pakai T-code tabelnya */
+  var tcode=sheetId==="pricePart"?"VK11":sheetId==="priceMat"?"MEK1"
+    :sheetId==="mrpJadwal"?"MD02"
+    :(sc?sc.tcode:"");
+  return{title:(tcode?tcode+" · ":"")+(SHEET_TITLES[sheetId]||sheetId),
     dept:me.dept,columns:cols.map(function(c){
       return c.label+(c.sub?" ("+c.sub+")":"");}),
     widths:cols.map(function(c){return c.w||130;}),
-    rows:rows,totals:totals,slug:(sc?sc.tcode+"-":"")+sheetId};
+    rows:rows,totals:totals,slug:(tcode?tcode+"-":"")+sheetId,
+    signature:sheetId==="po"?poSignature(rawRows):null};
 }
 function deptExportRows(dept){
   var m=deptMetrics(),sec=deptSection(dept,m),rows=[];
@@ -3194,8 +4199,9 @@ function buildExcel(data,stamp){
       +">"+cs.join("")+"</row>");
     return r;
   }
-  /* Kop: logo AJM di baris 1, lalu nama, alamat, telepon perusahaan */
-  addRow([""],0,54,false);
+  /* Kop: logo AJM di baris 1 (kiri), lalu nama, alamat, telepon perusahaan,
+     garis kop, judul laporan, pengexport, dan tanggal/jam export */
+  addRow([""],0,65,false);
   addRow([COMPANY.name],1,20,true);
   addRow([COMPANY.address],2,15,true);
   addRow(["Telp. "+COMPANY.phone],2,15,true);
@@ -3210,6 +4216,52 @@ function buildExcel(data,stamp){
   var headerRow=addRow(data.columns,5,30,false);
   data.rows.forEach(function(row){addRow(row,[6,7],null,false);});
   if(data.totals)addRow(data.totals,[8,9],null,false);
+  /* Blok tanda tangan PO: Dibuat oleh | Diperiksa | Disetujui atasan,
+     dengan garis tanda tangan, nama, dan tanggal/jam approval. */
+  if(data.signature){
+    var sig=data.signature;
+    addRow([""],0,10,false);
+    addRow(["Tanda tangan — "+sig.statusLine],11,18,true);
+    var sigLabels=["Dibuat oleh,","Diperiksa,","Disetujui atasan,"];
+    var sigNames=[sig.createdBy||"(belum ada)",
+      sig.checkedBy||"(belum diperiksa)",
+      sig.approvedBy||"(belum disetujui atasan)"];
+    var sigDates=[sig.createdAt,sig.checkedAt,
+      sig.approvedBy?sig.approvedAt:"-"];
+    if(n>=3){
+      var g1=Math.floor(n/3),g2=Math.floor(2*n/3);
+      var groups=[[0,g1-1],[g1,g2-1],[g2,n-1]];
+      var sigRow=function(vals,style,height){
+        r++;
+        var cs=[];
+        groups.forEach(function(g,gi){
+          for(var i=g[0];i<=g[1];i++)
+            /* Baris garis tanda tangan: kolom terakhir tiap blok
+               dikosongkan supaya garisnya terpisah per penandatangan. */
+            cs.push(cellXml(i===g[0]?vals[gi]:"",i,
+              style===10&&i===g[1]&&g[1]>g[0]?0:style));
+          if(g[1]>g[0])merges.push(colName(g[0])+r+":"+colName(g[1])+r);
+        });
+        rows.push('<row r="'+r+'"'
+          +(height?' ht="'+height+'" customHeight="1"':"")
+          +">"+cs.join("")+"</row>");
+      };
+      sigRow(sigLabels,4,15);
+      sigRow(["","",""],0,42);
+      sigRow(["","",""],10,7);
+      sigRow(sigNames,11,16);
+      sigRow(sigDates,4,15);
+    }else{
+      for(var si=0;si<3;si++){
+        addRow([sigLabels[si]],4,15,true);
+        addRow([""],0,42,false);
+        addRow([""],10,7,false);
+        addRow([sigNames[si]],11,16,true);
+        addRow([sigDates[si]],4,15,true);
+      }
+    }
+    if(sig.note)addRow(["Catatan approval: "+sig.note],4,15,true);
+  }
   var lastRow=r;
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
@@ -3290,12 +4342,12 @@ function buildExcel(data,stamp){
     +'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
     +"<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff>"
     +"<xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>"
-    +'<xdr:ext cx="1714500" cy="683800"/>'
+    +'<xdr:ext cx="2057400" cy="820296"/>'
     +'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo AJM"/>'
     +'<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
     +'<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/>'
     +"<a:stretch><a:fillRect/></a:stretch></xdr:blipFill>"
-    +'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1714500" cy="683800"/></a:xfrm>'
+    +'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2057400" cy="820296"/></a:xfrm>'
     +'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'
     +"<xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>";
   function rels(items){
@@ -3357,9 +4409,9 @@ function buildExcel(data,stamp){
     {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
 function pdfText(s){
-  var map={"✓":"OK","⚠":"!","✕":"X","—":"-","–":"-","“":'"',"”":'"',
-    "‘":"'","’":"'","…":"...","›":">","←":"<-","→":"->","●":"-","○":"-",
-    "🔒":"","👋":""};
+  var map={"✓":"OK","⚠":"!","✕":"X","—":"-","–":"-","−":"-","×":"x",
+    "“":'"',"”":'"',"‘":"'","’":"'","…":"...","›":">","←":"<-","→":"->",
+    "●":"-","○":"-","≤":"<=","≥":">=","±":"+/-","≈":"~","🔒":"","👋":""};
   var out="";
   String(s==null?"":s).split("").forEach(function(ch){
     if(map[ch]!=null){out+=map[ch];return;}
@@ -3398,7 +4450,7 @@ function buildPdf(data,stamp){
   var font=n>8?7:n>5?7.5:8.5,lineH=font+2.5;
   function rowLines(cells){
     return cells.map(function(v,i){
-      var maxChars=Math.max(4,Math.floor((widths[i]-8)/(font*0.52)));
+      var maxChars=Math.max(4,Math.floor((widths[i]-8)/(font*0.60)));
       return wrapPdf(v,maxChars);
     });
   }
@@ -3437,7 +4489,7 @@ function buildPdf(data,stamp){
       +" Td ("+pdfText(line)+") Tj ET");
     cur.y-=13;
   }
-  function newPage(first){
+  function newPage(first,withHeader){
     cur={ops:[],y:H-margin};
     pages.push(cur);
     if(first){
@@ -3461,7 +4513,47 @@ function buildPdf(data,stamp){
       metaLine(exportByLine()+" · "+stamp.label,true);
       cur.y-=4;
     }
-    drawRow(data.columns,true,false);
+    if(withHeader!==false)drawRow(data.columns,true,false);
+  }
+  /* Blok tanda tangan PO: Dibuat oleh | Diperiksa | Disetujui atasan,
+     garis tanda tangan, nama, tanggal/jam approval, dan catatan. */
+  function drawSignature(sig){
+    if(cur.y<margin+185)newPage(false,false);
+    cur.y-=26;
+    cur.ops.push("BT /F2 10 Tf 0.043 0.165 0.290 rg "+margin+" "+cur.y
+      +" Td ("+pdfText("Tanda tangan — "+sig.statusLine)+") Tj ET");
+    cur.y-=18;
+    var labels=["Dibuat oleh,","Diperiksa,","Disetujui atasan,"];
+    var names=[sig.createdBy||"(belum ada)",
+      sig.checkedBy||"(belum diperiksa)",
+      sig.approvedBy||"(belum disetujui atasan)"];
+    var dates=[sig.createdAt,sig.checkedAt,
+      sig.approvedBy?sig.approvedAt:"-"];
+    var colW=avail/3,top=cur.y;
+    for(var i=0;i<3;i++){
+      var x=margin+i*colW;
+      cur.ops.push("BT /F1 9 Tf 0.35 0.42 0.51 rg "+x+" "+top
+        +" Td ("+pdfText(labels[i])+") Tj ET");
+      var lineY=top-52;
+      cur.ops.push("0.043 0.165 0.290 RG 0.8 w "+x+" "+lineY
+        +" m "+(x+colW-24)+" "+lineY+" l S");
+      wrapPdf(names[i],Math.max(12,Math.floor((colW-24)/4.7)))
+        .slice(0,2).forEach(function(line,li){
+          cur.ops.push("BT /F2 9 Tf 0 0 0 rg "+x+" "+(lineY-14-li*11)
+            +" Td ("+pdfText(line)+") Tj ET");
+        });
+      cur.ops.push("BT /F1 8.5 Tf 0.35 0.42 0.51 rg "+x+" "+(lineY-38)
+        +" Td ("+pdfText(dates[i])+") Tj ET");
+    }
+    cur.y=top-104;
+    if(sig.note){
+      wrapPdf("Catatan approval: "+sig.note,
+        Math.max(30,Math.floor(avail/4.7))).forEach(function(line){
+        cur.ops.push("BT /F1 8.5 Tf 0.35 0.42 0.51 rg "+margin+" "+cur.y
+          +" Td ("+pdfText(line)+") Tj ET");
+        cur.y-=12;
+      });
+    }
   }
   function drawRow(cells,isHead,isTotal){
     var lines=rowLines(cells),h=rowHeight(cells),top=cur.y;
@@ -3494,6 +4586,7 @@ function buildPdf(data,stamp){
     if(cur.y-rowHeight(data.totals)<margin+24)newPage(false);
     drawRow(data.totals,false,true);
   }
+  if(data.signature)drawSignature(data.signature);
   pages.forEach(function(pg,i){
     pg.ops.push("BT /F1 8 Tf 0.35 0.42 0.51 rg "+margin+" "+(margin-16)
       +" Td ("+pdfText(COMPANY.name+" · Telp. "+COMPANY.phone)+" ) Tj ET");
@@ -3590,7 +4683,8 @@ var REQUIRED_CELLS={
   materialIn:["date","material","qty","supplier"],
   stock:["jenis","diameter","saldoAwal"],
   part:["id","customer","name","material","gram"],
-  produksi:["date","partId","qty"],qc:["date","qty"],
+  produksi:["date","partId","qty","shift"],qc:["date","qty"],
+  purchase:["poNo","material","qtyKg"],
   fgStock:["saldoAwal"],priceMat:["harga"],
   pricePart:["customerCode","customer","code","name","periodFrom","periodTo","harga"]
 };
@@ -3668,7 +4762,11 @@ function validateCellPopup(inp){
   var cek=sh.compute(row).cek,cekText=cek.text.replace(/^[✓⚠✕]\s*/,"");
   if(cek.cls==="bad"){
     var title="Kesalahan input",guide="";
-    if(/melebihi sisa PO/i.test(cekText)){
+    if(/belum approved|ditolak atasan/i.test(cekText)){
+      title="PO belum Approved";
+      guide=" Delivery hanya untuk PO yang sudah Approved atasan. "
+        +"Minta atasan berhak approve untuk approve PO ini di VA02 dulu.";
+    }else if(/melebihi sisa PO/i.test(cekText)){
       title="Qty melebihi sisa PO";
       guide=" Kurangi qty delivery, atau periksa sisa PO di VA02.";
     }else if(/stok.*minus/i.test(cekText)){
@@ -3742,6 +4840,11 @@ function validateCellPopup(inp){
       wTitle="Dokumen belum lengkap";
       wMsg="No. Surat Jalan delivery ini belum diisi. Lengkapi supaya "
         +"pengiriman tercatat rapi.";
+    }else if(/Menunggu approval/i.test(cekText)){
+      wTitle="PO menunggu approval atasan";
+      wMsg="PO ini tersimpan dengan status Menunggu Approval. "
+        +"Atasan yang punya hak Approve PO harus klik Approve di kolom "
+        +"Approval Atasan sebelum PO bisa delivery.";
     }else if(/Menunggu hasil/i.test(cekText)){
       wTitle="Menunggu hasil QC";
       wMsg="Lot ini belum diisi hasil OK/NG di QA32.";
@@ -3823,6 +4926,13 @@ $("content").addEventListener("input",function(e){
   refreshAllCalcs();
 });
 $("content").addEventListener("change",function(e){
+  var periodSel=e.target.closest("[data-plan-period]");
+  if(periodSel){ui.planPeriod=periodSel.value;render();
+    setStatus("Periode PPIC: "+periodLabel(planPeriod())+".");return;}
+  var custSel=e.target.closest("[data-plan-customer]");
+  if(custSel){ui.planCustomer=custSel.value;render();
+    setStatus(custSel.value?"Plan customer "+custSel.value
+      :"Plan semua customer, grand total di baris TOTAL.");return;}
   var tfilter=e.target.closest("[data-tcode-filter]");
   if(tfilter){ui.q.tcodeModule=tfilter.value;filterTcodes();return;}
   var inp=e.target.closest("input[data-sheet]");
@@ -3917,6 +5027,13 @@ $("content").addEventListener("paste",function(e){
     applied+" sel dari Excel terisi dan kolom otomatis sudah dihitung ulang.");
 });
 $("content").addEventListener("click",function(e){
+  var apprBtn=e.target.closest("[data-approve-po]");
+  if(apprBtn){
+    openApprovalModal(apprBtn.dataset.approvePo,apprBtn.dataset.decision);
+    return;
+  }
+  var lockedBtn=e.target.closest("[data-locked-po]");
+  if(lockedBtn){lockedPoPopup(poById(lockedBtn.dataset.lockedPo));return;}
   var deptBtn=e.target.closest("[data-deptdash]");
   if(deptBtn){
     if(!canSeeDeptDash(deptBtn.dataset.deptdash)){
@@ -3964,14 +5081,17 @@ $("content").addEventListener("click",function(e){
     var result=null;
     if(userAct.dataset.userAct==="create"){
       result=createUser({user:$("nuUser").value,name:$("nuName").value,
-        dept:$("nuDept").value,pass:$("nuPass").value});
+        dept:$("nuDept").value,pass:$("nuPass").value,
+        canApprove:$("nuApprove")?$("nuApprove").value:"0"});
     }else if(userAct.dataset.userAct==="save"){
       var uname=userAct.dataset.user;
       var nameEl=document.querySelector('[data-u-name="'+uname+'"]');
       var deptEl=document.querySelector('[data-u-dept="'+uname+'"]');
       var passEl=document.querySelector('[data-u-pass="'+uname+'"]');
+      var apprEl=document.querySelector('[data-u-approve="'+uname+'"]');
       result=updateUser(uname,{name:nameEl?nameEl.value:"",
-        dept:deptEl?deptEl.value:"",pass:passEl?passEl.value:""});
+        dept:deptEl?deptEl.value:"",pass:passEl?passEl.value:"",
+        canApprove:apprEl?apprEl.value:null});
     }else if(userAct.dataset.userAct==="toggle"){
       var tname=userAct.dataset.user;
       var target=ACCOUNTS.filter(function(x){return x.user===tname;})[0];
@@ -3990,6 +5110,9 @@ $("content").addEventListener("click",function(e){
     return;
   }
   var act=e.target.closest("[data-act]");
+  if(act&&act.dataset.act==="mrp-to-purchase"){
+    createPurchaseFromMrp();return;
+  }
   if(act&&act.dataset.act==="toggle-price-form"){
     if(!canEditSheet("pricePart")){
       popup("error","Tidak ada otorisasi",
@@ -4152,8 +5275,14 @@ function tugasHtml(){
   if(t.openPO)add("PPIC / Sales",t.openPO+" PO masih open, sisa "+pcs(t.sisaPO),"po");
   if(t.bomBelum)add("PPIC",t.bomBelum+" part BOM belum lengkap","part");
   var kurang=SHEETS.mrp.rows().filter(function(r){
-    return r.selisih!=null&&r.selisih<0;}).length;
-  if(kurang)add("PPIC",kurang+" material kurang untuk sisa PO (MD04)","mrp");
+    return r.status==="Kurang";}).length;
+  if(kurang)add("PPIC",kurang+" material kurang untuk balance plan (MRP MD01)","mrp");
+  var overload=loadingRows(planPeriod()).filter(function(r){
+    return r.status==="Overload";});
+  if(overload.length)add("PPIC",overload.length
+    +" mesin/line overload: "+overload.map(function(r){
+      return r.namaMesin+" "+fmtIn(r.loadingPct)+"%";}).join(", ")
+    +" (CM01)","loading");
   if(t.saldoBelum)add("Gudang",t.saldoBelum+" material saldo awal belum diisi","stock");
   if(t.fgMinus)add("Gudang",t.fgMinus+" part stok barang jadi minus","stock");
   if(t.qcMenunggu)add("QC",t.qcMenunggu+" lot pemeriksaan menunggu hasil OK/NG/Scrap","qc");
@@ -4194,6 +5323,18 @@ function dashCustomers(){
 function abnormalityItems(){
   var t=totals(),items=[],today=todayISO();
   function add(sev,text,meta,goto){items.push({sev:sev,text:text,meta:meta,goto:goto});}
+  /* PO belum approved: menunggu approval atasan / ditolak atasan.
+     PO ini tidak bisa delivery sampai di-approve. */
+  var menungguPo=poNumbersByApproval("Menunggu Approval");
+  if(menungguPo.length)add("amber",
+    menungguPo.length+" PO menunggu approval atasan: "+menungguPo.join(", "),
+    "PO belum Approved tidak bisa delivery di VL02N. Atasan berhak approve "
+    +"klik Approve/Reject di VA02.","po");
+  var rejectedPo=poNumbersByApproval("Rejected");
+  if(rejectedPo.length)add("red",
+    rejectedPo.length+" PO ditolak atasan (Rejected): "+rejectedPo.join(", "),
+    "Revisi PO di VA02, lalu minta atasan approve ulang. "
+    +"Delivery ditahan selama statusnya Rejected.","po");
   /* PO lewat jatuh tempo */
   var overdue=S.pos.filter(function(p){
     return p.due&&p.due<today&&poSisa(p)>0;});
@@ -4230,10 +5371,22 @@ function abnormalityItems(){
     "Stok akhir material tersebut belum bisa dihitung di MB52.","stock");
   /* Kebutuhan material kurang (MRP) */
   var kurang=SHEETS.mrp.rows().filter(function(r){
-    return r.selisih!=null&&r.selisih<0;});
-  if(kurang.length)add("amber",kurang.length+" material kurang untuk memenuhi sisa PO: "
-    +kurang.map(function(r){return r.material+" kurang "+kg(-r.selisih);}).join(", "),
-    "Dari MD04: kebutuhan sisa PO dibandingkan stok akhir.","mrp");
+    return r.status==="Kurang";});
+  if(kurang.length)add("amber",kurang.length+" material kurang untuk balance plan: "
+    +kurang.map(function(r){return r.material+" kurang "
+      +kgPcsLabel(r.kekurangan,r.gramRef);}).join(", "),
+    "Dari MRP MD01: kebutuhan balance plan dibandingkan stok tersedia. "
+    +"Teruskan rekomendasi pembelian ke Purchasing (ME21N).","mrp");
+  var overloadMesin=loadingRows(planPeriod()).filter(function(r){
+    return r.status==="Overload";});
+  if(overloadMesin.length)add("red",overloadMesin.length
+    +" mesin/line overload loading capacity: "
+    +overloadMesin.map(function(r){return r.namaMesin+" "
+      +fmtIn(r.loadingPct)+"% (beban "+pcs(r.beban)+" / kapasitas "
+      +pcs(Math.round(r.kapasitas))+")";}).join(", "),
+    "Beban Plan PPIC melebihi kapasitas mesin/line periode "
+    +periodLabel(planPeriod())+". Tambah shift, lembur, atau alih line di CM01.",
+    "loading");
   /* BOM belum lengkap */
   if(t.bomBelum){
     var bomCust={};
@@ -4531,10 +5684,18 @@ function deptMetrics(){
     t:t,cust:cust,mrp:mrp,
     pctDel:t.totalPO?t.terkirimPO/t.totalPO:null,
     kebutuhan:sum(mrp,function(r){return r.kebutuhan;}),
-    kurangKg:sum(mrp,function(r){return r.selisih!=null&&r.selisih<0?-r.selisih:0;}),
-    kurangCnt:mrp.filter(function(r){return r.selisih!=null&&r.selisih<0;}).length,
-    cukupCnt:mrp.filter(function(r){return r.selisih!=null&&r.selisih>=0;}).length,
+    kurangKg:sum(mrp,function(r){return r.kekurangan||0;}),
+    kurangCnt:mrp.filter(function(r){return r.status==="Kurang";}).length,
+    cukupCnt:mrp.filter(function(r){return r.status==="Cukup";}).length,
     mrpBelumCnt:mrp.filter(function(r){return r.stok==null;}).length,
+    mrpPoBelumCover:mrpData().summary.poBelumCover.length,
+    mrpRekomendasiKg:mrpData().summary.totalRekomendasiKg,
+    planBalancePcs:sum(planRows(planPeriod()),function(r){
+      return Math.max(0,r.balance);}),
+    loadingOverload:loadingRows(planPeriod()).filter(function(r){
+      return r.status==="Overload";}).length,
+    loadingPadat:loadingRows(planPeriod()).filter(function(r){
+      return r.status==="Padat";}).length,
     bomOk:S.parts.length-t.bomBelum,
     saldoTerisi:S.stock.length-t.saldoBelum,
     stokAman:stokAman,stokKritis:stokKritis,stokMinus:stokMinus,
@@ -4645,8 +5806,16 @@ function deptSection(dept,m){
       ["amber","Sisa PO",pcs(t.sisaPO),t.openPO+" open · "+t.closedPO+" closed","po"],
       ["green","BOM Lengkap",m.bomOk+" / "+S.parts.length+" part",
         pct0(S.parts.length?m.bomOk/S.parts.length:null)+" · "+t.bomBelum+" belum","part"],
-      ["navy","Kebutuhan Material",kg(m.kebutuhan),
-        m.kurangCnt+" material kurang (MD04)","mrp"]];
+      ["navy","MRP · Kebutuhan Material",kg(m.kebutuhan),
+        m.kurangCnt+" material kurang · "+m.mrpPoBelumCover
+        +" PO belum ter-cover · rekomendasi beli "
+        +kg(m.mrpRekomendasiKg)+" (MD01)","mrp"],
+      ["amber","Balance Plan Belum Diproduksi",pcs(m.planBalancePcs),
+        "Plan − Prod Act Shift 1/2 periode "+periodLabel(planPeriod())
+        +" (MD61)","plan"],
+      [m.loadingOverload?"red":"green","Loading Capacity",
+        m.loadingOverload+" overload · "+m.loadingPadat+" padat",
+        "kapasitas mesin/line vs beban plan (CM01)","loading"]];
     sec.charts='<div class="chart-grid">'
       +chartCard("Pencapaian PO per Customer",
         "Delapan sisa PO terbesar. Panjang batang = % PO yang sudah terkirim. Ketuk customer untuk detail.",
@@ -4663,8 +5832,12 @@ function deptSection(dept,m){
           color:meta.color,goto:"po"}]))
       +"</div>";
     sec.links=[["po","VA02 · PO Tracker"],["part","MM02 · Master Part & BOM"],
-      ["mrp","MD04 · Kebutuhan Material"],["customer","BP · Rekap Customer"]];
-    sec.attn=["po","part","mrp"];
+      ["plan","MD61 · Plan / Prod Act / Balance"],
+      ["mrp","MD01 · MRP Kebutuhan Material"],
+      ["loading","CM01 · Loading Capacity"],
+      ["purchase","ME21N · PO Pembelian Material"],
+      ["customer","BP · Rekap Customer"]];
+    sec.attn=["po","part","mrp","plan","loading"];
   }
   else if(dept==="Purchasing"){
     var noDoc=S.materialIn.filter(function(x){return !x.doc;}).length;
@@ -5223,6 +6396,19 @@ function pageCustomerDetail(){
   /* Abnormality customer ini */
   var today=todayISO(),items=[];
   function addAbn(sev,text,meta,goto,q){items.push({sev:sev,text:text,meta:meta,goto:goto,q:q||""});}
+  var menungguCust=pos.filter(function(p){
+    return poApproval(p)==="Menunggu Approval";});
+  if(menungguCust.length)addAbn("amber",
+    menungguCust.length+" PO customer ini menunggu approval atasan",
+    menungguCust.map(function(p){return p.po;}).join(", ")
+    +" — PO belum Approved tidak bisa delivery.","po",menungguCust[0].po);
+  var rejectedCust=pos.filter(function(p){
+    return poApproval(p)==="Rejected";});
+  if(rejectedCust.length)addAbn("red",
+    rejectedCust.length+" PO customer ini ditolak atasan (Rejected)",
+    rejectedCust.map(function(p){return p.po;}).join(", ")
+    +" — revisi lalu minta approve ulang, delivery ditahan.",
+    "po",rejectedCust[0].po);
   var overdue=pos.filter(function(p){return p.due&&p.due<today&&poSisa(p)>0;});
   if(overdue.length)addAbn("red",overdue.length+" PO lewat jatuh tempo, sisa "
     +pcs(sum(overdue,function(p){return poSisa(p);})),
@@ -5371,11 +6557,14 @@ function createUser(input){
     return{ok:false,msg:"Departemen belum dipilih. Pilih departemen user baru."};
   if(!pass)return{ok:false,msg:"Password awal masih kosong. Isi password awal user baru."};
   if(pass.length<6)return{ok:false,msg:"Password awal minimal 6 karakter."};
-  var acct={user:user,name:name,dept:dept,label:name,pass:pass,active:true};
+  var canApprove=input.canApprove===true||input.canApprove==="1";
+  var acct={user:user,name:name,dept:dept,label:name,pass:pass,active:true,
+    canApprove:canApprove,role:canApprove?"Atasan":"Staff"};
   ACCOUNTS.push(acct);
   return{ok:true,acct:acct,
     msg:"User "+user+" ("+name+", "+dept+") berhasil dibuat dan langsung bisa login. "
-      +"Akun ini hanya melihat bagian "+dept+"."};
+      +"Akun ini hanya melihat bagian "+dept
+      +(canApprove?" dan punya hak Approve PO.":", tanpa hak Approve PO.")};
 }
 function updateUser(username,input){
   if(!canManageUsers())return{ok:false,msg:"Hanya Admin dan Owner yang bisa mengubah user."};
@@ -5393,8 +6582,13 @@ function updateUser(username,input){
     return{ok:false,msg:"Password baru user "+username+" minimal 6 karakter, atau kosongkan bila tidak diubah."};
   a.name=name;a.label=name;a.dept=dept;
   if(pass)a.pass=pass;
+  if(input.canApprove!=null){
+    a.canApprove=input.canApprove===true||input.canApprove==="1";
+    a.role=a.canApprove?"Atasan":"Staff";
+  }
   return{ok:true,acct:a,msg:"User "+username+" ("+name+", "+dept+") berhasil diubah"
-    +(pass?" termasuk passwordnya":"")+"."};
+    +(pass?" termasuk passwordnya":"")
+    +". Hak Approve PO: "+(a.canApprove?"bisa approve":"tidak bisa approve")+"."};
 }
 function setUserActive(username,active){
   if(!canManageUsers())return{ok:false,msg:"Hanya Admin dan Owner yang bisa menonaktifkan/mengaktifkan user."};
@@ -5410,6 +6604,12 @@ function deptOptions(selected){
   return ALL_DEPTS.map(function(d){
     return '<option value="'+d+'"'+(d===selected?" selected":"")+">"+d+"</option>";
   }).join("");
+}
+function approveOptions(canApprove){
+  return '<option value="0"'+(canApprove?"":" selected")
+    +'>Tidak bisa approve</option>'
+    +'<option value="1"'+(canApprove?" selected":"")
+    +">Bisa Approve PO (atasan)</option>";
 }
 function pageAdmin(){
   var t=totals();
@@ -5430,6 +6630,11 @@ function pageAdmin(){
       +esc(a.name||a.label)+'" aria-label="Nama '+esc(a.user)+'"></td>'
       +'<td><select class="user-in" data-u-dept="'+esc(a.user)
       +'" aria-label="Departemen '+esc(a.user)+'">'+deptOptions(a.dept)+"</select></td>"
+      +'<td><select class="user-in" data-u-approve="'+esc(a.user)
+      +'" aria-label="Hak Approve PO '+esc(a.user)+'">'
+      +approveOptions(a.canApprove)+"</select>"
+      +(a.canApprove?'<br><span class="pill green">Atasan · bisa approve</span>'
+        :'<br><span class="pill amber">Tanpa hak approve</span>')+"</td>"
       +'<td><input class="user-in" type="password" data-u-pass="'+esc(a.user)
       +'" placeholder="Password baru (kosong = tetap)" aria-label="Password baru '
       +esc(a.user)+'"></td>'
@@ -5445,7 +6650,9 @@ function pageAdmin(){
   return scrHead(screenById("admin"))
     +'<div class="card" style="margin-top:12px"><h3>Buat User Baru</h3>'
     +'<p class="hint">User baru langsung bisa login dan hanya melihat bagian '
-    +"departemennya. Username unik, password awal minimal 6 karakter.</p>"
+    +"departemennya. Username unik, password awal minimal 6 karakter. "
+    +"Hak Approve PO hanya untuk atasan: user tanpa hak ini tidak melihat "
+    +"tombol Approve/Reject/Unapprove di PO Tracker.</p>"
     +'<div class="user-form">'
     +'<div class="field"><label for="nuUser">Username</label>'
     +'<input id="nuUser" placeholder="mis. gudang2" autocomplete="off"></div>'
@@ -5456,14 +6663,19 @@ function pageAdmin(){
     +'<div class="field"><label for="nuPass">Password Awal</label>'
     +'<input id="nuPass" type="password" placeholder="Minimal 6 karakter" '
     +'autocomplete="new-password"></div>'
+    +'<div class="field"><label for="nuApprove">Hak Approve PO</label>'
+    +'<select id="nuApprove">'+approveOptions(false)+"</select></div>"
     +"</div>"
     +'<button type="button" class="btn" data-user-act="create">+ Buat User</button>'
     +"</div>"
     +'<div class="card" style="margin-top:14px"><h3>Daftar User ('+ACCOUNTS.length+')</h3>'
-    +'<p class="hint">Ubah nama, departemen, atau password (kosongkan password '
-    +"bila tidak diubah), lalu Simpan. Nonaktifkan untuk memblokir login user.</p>"
+    +'<p class="hint">Ubah nama, departemen, hak Approve PO, atau password '
+    +"(kosongkan password bila tidak diubah), lalu Simpan. "
+    +"Hanya user dengan hak Approve PO yang bisa approve/reject/unapprove PO. "
+    +"Nonaktifkan untuk memblokir login user.</p>"
     +'<div style="overflow:auto"><table class="help-table"><thead><tr>'
-    +"<th>Username</th><th>Nama</th><th>Departemen</th><th>Password Baru</th>"
+    +"<th>Username</th><th>Nama</th><th>Departemen</th><th>Hak Approve PO</th>"
+    +"<th>Password Baru</th>"
     +"<th>Bisa Dibuka / Change</th><th>Aksi</th></tr></thead><tbody>"
     +rows+"</tbody></table></div></div>"
     +'<div class="card" style="margin-top:14px"><h3>Data Contoh Demo</h3>'
@@ -5597,10 +6809,39 @@ function pageHelp(){
     +"• <b>QC NG/Scrap (QA32)</b>: QC menginput qty diperiksa, OK, NG, Scrap, "
     +"defect, penyebab, disposisi, dan PIC. NG ratio dan yield otomatis; "
     +"Scrap dan NG selain Repair mengurangi stok barang jadi.<br>"
+    +"• <b>Approval PO (VA02)</b>: PO baru statusnya <b>Menunggu Approval</b>. "
+    +"Hanya atasan yang diberi <b>hak Approve PO</b> di SU01 yang melihat tombol "
+    +"<b>Approve/Reject</b>; akun tanpa hak itu tidak melihat tombolnya dan "
+    +"ditolak pop-up bila mencoba. Approve/Reject mencatat nama atasan, "
+    +"tanggal/jam, dan catatan. PO belum Approved tidak bisa delivery di VL02N "
+    +"dan ditandai abnormality. PO yang sudah <b>Approved terkunci</b> tidak "
+    +"bisa diedit: atasan berhak approve harus <b>Unapprove</b> dulu (tercatat "
+    +"siapa dan kapannya), setelah diedit wajib approve ulang sebelum delivery. "
+    +"Akun demo atasan contoh: <b>atasan</b> (password simajm123).<br>"
+    +"• <b>Plan Produksi PPIC (MD61)</b>: pilih periode bulan dan filter "
+    +"customer. Tabel dikelompokkan <b>per customer</b> dengan subtotal dan "
+    +"grand total: Stok Awal barang jadi (PPIC/Gudang), Plan pcs (PPIC), "
+    +"Prod Act Shift 1/2 otomatis dari CO11N, Balance = Plan − Total Prod "
+    +"Act, persen pencapaian, Material yang Digunakan, dan Stok Akhir = "
+    +"Stok Awal + Prod Act − Delivery. Satuan <b>pcs dan Kg berdampingan</b> "
+    +"(pcs x gram/pcs / 1000 dan Kg x 1000 / gram per pcs).<br>"
+    +"• <b>MRP (MD01/MD02)</b>: kebutuhan produksi dari balance plan, "
+    +"kebutuhan material Kg ≈ pcs per material, Stok Awal material, "
+    +"Material yang Digunakan, stok tersedia, kekurangan, rekomendasi "
+    +"pembelian, jadwal per tanggal delivery PO Approved, status "
+    +"cukup/kurang. Tombol <b>Teruskan Rekomendasi Pembelian ke Purchasing</b> "
+    +"membuat PO pembelian material di ME21N status Menunggu Purchasing.<br>"
+    +"• <b>Loading Capacity (CM01)</b>: input mesin/line seperti Excel "
+    +"(nama mesin, customer/part, output/jam, jam per shift, jumlah shift, "
+    +"hari kerja). Kapasitas = hari x shift x jam x output/jam, beban = "
+    +"Plan PPIC periode terpilih, loading % = beban/kapasitas dengan status "
+    +"Aman hijau, Padat kuning, Overload merah, plus grafik per mesin.<br>"
     +"• <b>Export</b>: tombol <b>Export Excel</b> dan <b>Export PDF</b> ada di "
     +"tiap transaksi/laporan, isinya mengikuti filter dan hanya data bagian Anda. "
     +"Hasil export berkop logo AJM, alamat, dan telepon perusahaan, lengkap dengan "
-    +"nama yang export (akun login + departemen) serta tanggal/jam export.<br>"
+    +"nama yang export (akun login + departemen) serta tanggal/jam export. "
+    +"Export PO juga ada blok tanda tangan Dibuat oleh, Diperiksa, dan "
+    +"Disetujui atasan (nama + tanggal/jam approval).<br>"
     +"• <b>Hak akses</b>: setiap departemen hanya melihat bagiannya sendiri. "
     +"T-code departemen lain ditolak dengan pop-up tidak ada otorisasi.<br>"
     +"• <b>Command field</b> di atas: ketik T-code (MIGO, VA02, CO11N…) lalu Enter. "
@@ -5775,6 +7016,153 @@ function pageHarga(){
     +sheetHtml("priceMat",{title:"Harga Beli Material (MEK1) — Rp/Kg"})
     +srcNote();
 }
+/* ================= PPIC: PLAN / MRP / LOADING ================= */
+function periodSelectHtml(){
+  return '<label style="font-weight:700;font-size:13.5px">Periode '
+    +'<select data-plan-period="1" aria-label="Pilih periode bulan" '
+    +'style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;'
+    +'background:var(--surface);color:inherit;font:inherit">'
+    +planPeriodOptions().map(function(p){
+      return '<option value="'+p+'"'
+        +(p===planPeriod()?" selected":"")+">"+periodLabel(p)+"</option>";
+    }).join("")+"</select></label>";
+}
+function pagePlan(){
+  var sc=screenById("plan");
+  var custs=customerList();
+  return scrHead(sc)
+    +'<div class="toolbar2">'+periodSelectHtml()
+    +'<label style="font-weight:700;font-size:13.5px">Customer '
+    +'<select data-plan-customer="1" aria-label="Filter customer" '
+    +'style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;'
+    +'background:var(--surface);color:inherit;font:inherit">'
+    +'<option value="">Semua Customer</option>'
+    +custs.map(function(c){
+      return '<option value="'+esc(c)+'"'
+        +(ui.planCustomer===c?" selected":"")+">"+esc(c)+"</option>";
+    }).join("")+"</select></label>"
+    +'<span class="list-meta" style="margin:0">Dikelompokkan per customer '
+    +'dengan subtotal; baris TOTAL = grand total semua customer. '
+    +'Satuan pcs dan Kg tampil berdampingan.</span></div>'
+    +sheetHtml("planProd")+srcNote();
+}
+function createPurchaseFromMrp(){
+  if(!canViewId("mrp")){
+    popup("error","Tidak ada otorisasi",
+      "MRP khusus PPIC, Owner, dan Admin. Akun Anda: "+me.dept+".");
+    return;
+  }
+  var data=mrpData();
+  var need=data.materials.filter(function(r){
+    return r.kekurangan!=null&&r.kekurangan>0&&r.rekomendasi>0;});
+  if(!need.length){
+    popup("info","Tidak ada rekomendasi pembelian",
+      "Semua material cukup untuk balance plan bulan berjalan, "
+      +"jadi tidak ada PO pembelian material yang perlu diteruskan "
+      +"ke Purchasing.");
+    setStatus("MRP: tidak ada material kurang, tidak ada rekomendasi pembelian.");
+    return;
+  }
+  var maxNo=0;
+  S.purchaseOrders.forEach(function(p){
+    var m=/PO-BELI-(?:DEMO-)?(\d+)/.exec(p.poNo||"");
+    if(m)maxNo=Math.max(maxNo,Number(m[1]));
+  });
+  var poNo="PO-BELI-"+String(maxNo+1).padStart(3,"0");
+  var created=[],skipped=[];
+  need.forEach(function(r){
+    var open=S.purchaseOrders.filter(function(p){
+      return p.material===r.material&&p.source==="MRP MD01"
+        &&p.status!=="Diterima";})[0];
+    if(open){skipped.push(r.material+" (sudah ada di "+open.poNo+")");return;}
+    S.purchaseOrders.push({id:uid("pb"),poNo:poNo,date:todayISO(),
+      material:r.material,qtyKg:r.rekomendasi,supplier:"",
+      due:r.jadwal||"",status:"Menunggu Purchasing",
+      note:"Rekomendasi MRP MD01: kebutuhan "
+        +kgPcsLabel(r.kebutuhan,r.gramRef)+", stok tersedia "
+        +kgPcsLabel(r.stok,r.gramRef)+", kekurangan "
+        +kgPcsLabel(r.kekurangan,r.gramRef)
+        +" untuk balance plan / PO customer Approved.",
+      source:"MRP MD01",createdBy:me.label+" ("+me.dept+")"});
+    created.push(r.material+" "+kgPcsLabel(r.rekomendasi,r.gramRef));
+  });
+  render();
+  if(created.length){
+    popup("success","Rekomendasi diteruskan ke Purchasing",
+      poNo+" dibuat dengan status Menunggu Purchasing: "
+      +created.join(", ")+"."
+      +(skipped.length?" Dilewati karena sudah ada PO pembelian terbuka: "
+        +skipped.join(", ")+".":"")
+      +" Purchasing mengisi supplier dan mengubah status jadi Dipesan "
+      +"di ME21N.");
+    setStatus(poNo+" diteruskan ke Purchasing (ME21N): "+created.join(", ")+".");
+  }else{
+    popup("info","Sudah ada PO pembelian terbuka",
+      "Rekomendasi MRP untuk "+skipped.join(", ")
+      +" sudah diteruskan sebelumnya dan belum diterima, "
+      +"jadi tidak dibuat dobel. Cek di ME21N.");
+    setStatus("Rekomendasi MRP sudah ada di PO pembelian terbuka, tidak dibuat dobel.");
+  }
+}
+function pageMrp(){
+  var sc=screenById("mrp"),data=mrpData(),s=data.summary;
+  var kurang=data.materials.filter(function(r){return r.status==="Kurang";});
+  return scrHead(sc)
+    +'<div class="card" style="margin-bottom:14px"><h3>Ringkasan MRP '
+    +periodLabel(planPeriod())+'</h3><p class="hint">Kebutuhan material '
+    +'dihitung dari balance plan bulan berjalan yang belum diproduksi '
+    +'(Plan − Prod Act Shift 1/2) dan jadwal delivery PO customer '
+    +'yang Approved. Satuan Kg dan pcs tampil berdampingan '
+    +'(Kg x 1000 / gram per pcs).</p>'
+    +'<div class="sum-chips">'
+    +'<div class="sum-chip"><span>Material kurang</span><b class="num">'
+    +num(kurang.length)+" material</b></div>"
+    +'<div class="sum-chip"><span>Total kebutuhan material</span>'
+    +'<b class="num">'+kg(s.totalKebutuhanKg)+"</b></div>"
+    +'<div class="sum-chip"><span>PO belum ter-cover material</span>'
+    +'<b class="num">'+num(s.poBelumCover.length)+" PO</b></div>"
+    +'<div class="sum-chip"><span>Rekomendasi pembelian</span>'
+    +'<b class="num">'+kg(s.totalRekomendasiKg)+"</b></div>"
+    +'<div class="sum-chip"><span>Kebutuhan produksi</span>'
+    +'<b class="num">'+pcs(s.totalProdPcs)+"</b></div></div>"
+    +'<button type="button" class="btn" data-act="mrp-to-purchase">'
+    +'Teruskan Rekomendasi Pembelian ke Purchasing (ME21N)</button> '
+    +'<button type="button" class="btn ghost" data-goto="plan">'
+    +'Buka Plan Produksi (MD61)</button> '
+    +'<button type="button" class="btn ghost" data-goto="loading">'
+    +'Buka Loading Capacity (CM01)</button></div>'
+    +sheetHtml("mrp")
+    +sheetHtml("mrpJadwal",{title:"Jadwal Kebutuhan per Tanggal Delivery (MD02)"})
+    +srcNote();
+}
+function pageLoading(){
+  var sc=screenById("loading"),rows=loadingRows(planPeriod());
+  var graph=rows.length?rows.map(function(r){
+    var pctVal=r.loadingPct==null?0:r.loadingPct;
+    var cls=r.status==="Overload"?"overload"
+      :r.status==="Padat"?"padat":"aman";
+    return '<div class="load-bar-row"><span><b>'+esc(r.namaMesin||"-")
+      +'</b><br><small style="color:var(--muted)">'
+      +esc(r.part||r.customer||"Semua customer")+"</small></span>"
+      +'<span class="load-bar-track"><span class="load-bar-fill '+cls
+      +'" style="display:block;width:'
+      +Math.min(100,Math.max(0,pctVal)).toFixed(1)+'%"></span></span>'
+      +'<span class="num"><b>'+(r.loadingPct==null?"-":fmtIn(pctVal)+"%")
+      +"</b> "+esc(r.status)+"<br><small style=\"color:var(--muted)\">"
+      +"beban "+num(r.beban)+" / kap. "+num(Math.round(r.kapasitas))
+      +" pcs</small></span></div>";
+  }).join(""):'<div class="empty">Belum ada mesin/line. Tambah baris di tabel di bawah.</div>';
+  return scrHead(sc)
+    +'<div class="toolbar2">'+periodSelectHtml()
+    +'<span class="list-meta" style="margin:0">Beban mengikuti Plan '
+    +'Produksi PPIC periode terpilih. Hijau Aman (&lt;85%), kuning '
+    +'Padat (85-100%), merah Overload (&gt;100%).</span></div>'
+    +'<div class="card" style="margin-bottom:14px">'
+    +'<h3>Grafik Loading per Mesin / Line — '
+    +periodLabel(planPeriod())+'</h3><p class="hint">Panjang batang = '
+    +'loading % (beban plan / kapasitas tersedia).</p>'+graph+"</div>"
+    +sheetHtml("loading")+srcNote();
+}
 function render(){
   if(!me)return;
   if(!screenById(page)||!canView(screenById(page)))page="home";
@@ -5794,6 +7182,9 @@ function render(){
   else if(page==="tcode")html=pageTcode();
   else if(page==="help")html=pageHelp();
   else if(page==="harga")html=pageHarga();
+  else if(page==="plan")html=pagePlan();
+  else if(page==="mrp")html=pageMrp();
+  else if(page==="loading")html=pageLoading();
   else if(page==="stock")html=scrHead(sc)+sheetHtml("stock")
     +sheetHtml("fgStock",{title:"Stok Barang Jadi (MB52)"})+srcNote();
   else html=scrHead(sc)+sheetHtml(page)+srcNote();
@@ -5888,10 +7279,23 @@ function render(){
      Dicek dulu keberadaannya agar tidak error di pratinjau tanpa sw.js. */
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
+    /* Versi baru harus langsung dipakai: cek update tiap aplikasi dibuka,
+       lalu muat ulang sekali saat service worker baru mengambil alih,
+       agar pengguna tidak tertahan tampilan/export versi lama. */
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
     window.addEventListener("load", function(){
       fetch("sw.js", { method: "HEAD" }).then(function(res){
         if (!res.ok) return null;
         return navigator.serviceWorker.register("sw.js");
+      }).then(function(reg){
+        if (reg) return reg.update();
+        return null;
       }).catch(function(){ /* PWA tetap jalan tanpa offline cache */ });
     });
   }

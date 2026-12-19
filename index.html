@@ -1170,12 +1170,12 @@ var ACCOUNTS = [
   {user:"qc",         dept:"QC",         label:"QC",              pass:"simajm123"},
   {user:"produksi",   dept:"Produksi",   label:"Produksi",        pass:"simajm123"},
   {user:"sales",      dept:"Sales",      label:"Sales",           pass:"simajm123"},
-  {user:"finance",    dept:"Finance",    label:"Finance",         pass:"simajm123"},
+  {user:"accounting", dept:"Accounting", label:"Accounting",      pass:"simajm123"},
   {user:"atasan",     dept:"PPIC",       label:"Atasan PPIC Contoh", pass:"simajm123", canApprove:true},
   {user:"owner",      dept:"Owner",      label:"Owner",           pass:"simajm123", canApprove:true},
   {user:"admin",      dept:"Admin",      label:"Admin",           pass:"simajm123", canApprove:true}
 ];
-var DEPTS = ["PPIC","Purchasing","Gudang","QC","Produksi","Sales","Finance"];
+var DEPTS = ["PPIC","Purchasing","Gudang","QC","Produksi","Sales","Accounting"];
 var ALL_DEPTS = DEPTS.concat(["Owner","Admin"]);
 ACCOUNTS.forEach(function(a){a.name=a.label;a.active=true;
   /* Hak Approve PO per user (diatur Admin di SU01): hanya akun atasan
@@ -1185,12 +1185,12 @@ ACCOUNTS.forEach(function(a){a.name=a.label;a.active=true;
   a.role=a.canApprove?"Atasan":"Staff";});
 var DEPT_DESC = {
   PPIC:"Planning: PO customer, master part/BOM, dan kebutuhan material.",
-  Purchasing:"Pembelian dan material masuk dari supplier.",
-  Gudang:"Stok material, stok barang jadi, dan material masuk.",
+  Purchasing:"Pembelian, INCOMING material dari supplier, dan harga beli.",
+  Gudang:"INCOMING material masuk, OUTGOING delivery & material keluar, stok material dan barang jadi.",
   QC:"Pemeriksaan QC: lot OK/NG dan yield.",
   Produksi:"Hasil produksi dan BOM gram/pcs.",
-  Sales:"PO customer dan delivery pengiriman.",
-  Finance:"Master harga dan balance gap Kg/Rp.",
+  Sales:"PO customer dan OUTGOING delivery pengiriman ke customer.",
+  Accounting:"Master harga dan balance gap Kg/Rp. Harga hanya tampil untuk Admin, Accounting, Purchasing, dan Owner.",
   Owner:"Ringkasan semua departemen, balance material Kg dan Rp, PO, dan stok.",
   Admin:"Daftar akun departemen dan ringkasan data contoh demo."
 };
@@ -2316,9 +2316,9 @@ function alerts(){
   if(t.fgMinus)out.push({c:"amber",goto:"stock",t:t.fgMinus
     +" part stok barang jadinya minus di MB52."});
   if(t.hargaMatBelum)out.push({c:"amber",goto:"harga",
-    t:t.hargaMatBelum+" material harga belinya belum diisi Finance (MEK1/VK11), nilai Rp-nya belum lengkap."});
+    t:t.hargaMatBelum+" material harga belinya belum diisi Accounting (MEK1/VK11), nilai Rp-nya belum lengkap."});
   if(t.hargaPartBelum)out.push({c:"amber",goto:"harga",
-    t:t.hargaPartBelum+" part harga jual periode ini belum diisi Finance (VK11), nilai penjualannya belum lengkap."});
+    t:t.hargaPartBelum+" part harga jual periode ini belum diisi Accounting (VK11), nilai penjualannya belum lengkap."});
   return out.filter(function(a){return canViewId(a.goto);});
 }
 function alertsHtml(){
@@ -2419,7 +2419,7 @@ $("loginForm").addEventListener("submit",function(e){
     $(!u?"username":"password").focus();
     return;
   }
-  var a=ACCOUNTS.filter(function(x){return x.user===u&&x.pass===p;})[0];
+  var a=ACCOUNTS.filter(function(x){return (x.user===u||(u==="finance"&&x.user==="accounting"))&&x.pass===p;})[0];
   if(a&&a.active===false){
     $("loginErr").textContent="Akun "+u+" dinonaktifkan. Hubungi Admin.";
     $("loginErr").classList.add("show");
@@ -2463,18 +2463,18 @@ var SCREENS=[
  {id:"po",tcode:"VA02",aliases:["VA01","VA05","VA03"],title:"PO Tracker — Sales Order Customer",
   module:"SD · Sales & Distribution",modCode:"SD",edit:["PPIC"],view:["PPIC","Sales"],
   desc:"PO customer per part dengan approval atasan: PO baru Menunggu Approval, hanya atasan berhak Approve PO (diatur di SU01) yang bisa Approve/Reject/Unapprove. PO Approved terkunci tidak bisa diedit dan baru bisa delivery. Sisa PO, status, dan % terkirim terhitung otomatis."},
- {id:"delivery",tcode:"VL02N",aliases:["VL01N","VL03N"],title:"Delivery — Outbound Delivery",
-  module:"SD · Sales & Distribution",modCode:"SD",edit:["Sales"],view:["Sales"],
-  desc:"Pengiriman ke customer per PO yang sudah Approved atasan. PO Menunggu Approval/Rejected tidak bisa delivery. Sisa PO berkurang otomatis."},
+ {id:"delivery",tcode:"VL02N",aliases:["VL01N","VL03N","OUTGOING","OUT"],title:"OUTGOING — Delivery Barang Jadi ke Customer",
+  module:"Gudang · INCOMING / OUTGOING",modCode:"OUT",edit:["Sales"],view:["Sales","Gudang"],
+  desc:"OUTGOING: barang keluar dari gudang — delivery barang jadi ke customer per PO yang sudah Approved atasan (input Sales, Gudang melihat) dan material keluar ke produksi. Stok barang jadi dan sisa PO berkurang otomatis. Ringkasan hari ini/periode, riwayat pengeluaran, dan export berkop ada di halaman ini."},
  {id:"customer",tcode:"BP",aliases:["XD03","VD03"],title:"Rekap Customer — Business Partner",
   module:"SD · Sales & Distribution",modCode:"SD",edit:[],view:["PPIC","Sales"],
   desc:"Rekap otomatis per customer dari master part dan PO tracker."},
  {id:"customerDetail",tcode:"BP",aliases:[],title:"Detail Customer",
   module:"SD · Sales & Distribution",modCode:"SD",edit:[],view:["PPIC","Sales"],hidden:true,
   desc:"Detail pencapaian satu customer sesuai bagian Anda."},
- {id:"materialIn",tcode:"MIGO",aliases:["MB01"],title:"Material Masuk — Goods Receipt",
-  module:"MM · Materials Management",modCode:"MM",edit:["Purchasing","Gudang"],view:["Purchasing","Gudang"],
-  desc:"Penerimaan material dari supplier: qty Kg, supplier, dan No. dokumen."},
+ {id:"materialIn",tcode:"MIGO",aliases:["MB01","INCOMING","IN"],title:"INCOMING — Material Masuk dari Supplier",
+  module:"Gudang · INCOMING / OUTGOING",modCode:"IN",edit:["Purchasing","Gudang"],view:["Purchasing","Gudang"],
+  desc:"INCOMING: material masuk ke gudang dari supplier — qty Kg, supplier, dan No. dokumen/SJ. Stok material bertambah otomatis. Ringkasan hari ini/periode, riwayat penerimaan, dan export berkop ada di halaman ini."},
  {id:"purchase",tcode:"ME21N",aliases:["ME22N","ME23N"],title:"PO Pembelian Material — Purchase Order",
   module:"MM · Materials Management",modCode:"MM",edit:["Purchasing"],view:["Purchasing","PPIC"],
   desc:"PO pembelian material ke supplier untuk Purchasing, termasuk rekomendasi pembelian dari MRP PPIC (MD01). Purchasing mengisi supplier, qty Kg, tanggal kebutuhan, dan status pesan; PPIC bisa melihat statusnya."},
@@ -2500,11 +2500,11 @@ var SCREENS=[
   module:"QM · Quality Management",modCode:"QM",edit:["QC"],view:["QC"],
   desc:"Input QC seperti Excel: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat, penyebab, disposisi (repair/scrap/retur/sortasi), dan PIC. NG ratio dan yield terhitung otomatis."},
  {id:"harga",tcode:"MEK1",aliases:["VK11","MEK2","VK12"],title:"Kondisi Harga — Purchasing & Sales Price",
-  module:"FI · Finance",modCode:"FI",edit:["Finance"],view:["Finance"],
-  desc:"Master input harga: tombol Tambah Part dengan kode customer, nama customer, kode/nama part, material, gram/pcs, harga beli Rp/Kg, harga jual Rp/pcs, mata uang, satuan, periode berlaku (mulai–selesai), status aktif, dan catatan. Balance Rp terhitung dari harga sesuai periode."},
+  module:"FI · Accounting",modCode:"FI",edit:["Accounting"],view:["Accounting","Purchasing"],
+  desc:"Khusus Admin, Accounting, Purchasing, dan Owner. Master input harga: tombol Tambah Part dengan kode customer, nama customer, kode/nama part, material, gram/pcs, harga beli Rp/Kg, harga jual Rp/pcs, mata uang, satuan, periode berlaku (mulai–selesai), status aktif, dan catatan. Balance Rp terhitung dari harga sesuai periode."},
  {id:"balance",tcode:"KE30",aliases:["FBL3N","S_ALR_87013611"],title:"Balance Owner — Profitability",
-  module:"FI · Finance",modCode:"FI",edit:[],view:["Finance"],
-  desc:"Balance material Kg dan Rp serta gap pembelian vs penjualan."},
+  module:"FI · Accounting",modCode:"FI",edit:[],view:["Accounting","Purchasing"],
+  desc:"Khusus Admin, Accounting, Purchasing, dan Owner. Balance material Kg dan Rp serta gap pembelian vs penjualan."},
  {id:"admin",tcode:"SU01",aliases:["SU10","PFCG"],title:"Admin — User Maintenance",
   module:"BC · Basis / Admin",modCode:"BC",edit:[],view:["Admin","Owner"],
   desc:"Pembuatan user baru, ubah nama/departemen/password, setting hak Approve PO per user (hanya atasan yang bisa approve), nonaktifkan/aktifkan user, daftar user dan hak transaksinya. Khusus Admin dan Owner."},
@@ -2533,10 +2533,10 @@ function screenMode(sc){
 /* Departemen pemilik tiap transaksi (kolom Departemen di Daftar T-Code) */
 var TCODE_DEPT={
   home:"Departemen Anda (Owner/Admin: semua)",tcode:"Departemen Anda (Owner/Admin: semua)",
-  deptDash:"Departemen Anda (Owner/Admin: semua)",po:"PPIC / Sales",delivery:"Sales",
-  customer:"PPIC / Sales",materialIn:"Purchasing / Gudang",purchase:"Purchasing / PPIC",stock:"Gudang",part:"PPIC / Produksi",
-  produksi:"Produksi",plan:"PPIC / Produksi",mrp:"PPIC",loading:"PPIC / Produksi",qc:"QC",harga:"Finance",
-  balance:"Finance / Owner",admin:"Admin / Owner",help:"Departemen Anda (Owner/Admin: semua)"
+  deptDash:"Departemen Anda (Owner/Admin: semua)",po:"PPIC / Sales",delivery:"OUTGOING · Sales / Gudang",
+  customer:"PPIC / Sales",materialIn:"INCOMING · Purchasing / Gudang",purchase:"Purchasing / PPIC",stock:"Gudang",part:"PPIC / Produksi",
+  produksi:"Produksi",plan:"PPIC / Produksi",mrp:"PPIC",loading:"PPIC / Produksi",qc:"QC",harga:"Admin / Accounting / Purchasing / Owner",
+  balance:"Admin / Accounting / Purchasing / Owner",admin:"Admin / Owner",help:"Departemen Anda (Owner/Admin: semua)"
 };
 /* Nama & kegunaan khusus per kode. Kode yang tidak ada di sini memakai
    judul + deskripsi transaksinya. Alias = kode lain yang di SIMAJM
@@ -2557,17 +2557,19 @@ var TCODE_INFO={
   VA01:{name:"Buat Sales Order (alias VA02)",use:"Di SAP membuat sales order baru. Di SIMAJM membuka PO Tracker VA02 — tambah baris PO di sana."},
   VA05:{name:"Daftar Sales Order (alias VA02)",use:"Di SAP menampilkan daftar sales order. Di SIMAJM membuka PO Tracker VA02, bisa dicari per PO/customer/part."},
   VA03:{name:"Lihat Sales Order (alias VA02)",use:"Di SAP menampilkan sales order tanpa mengubah. Di SIMAJM membuka PO Tracker VA02 (mode Display bila bukan PPIC)."},
-  VL02N:{name:"Delivery — Outbound Delivery",use:"Input pengiriman ke customer per PO: tanggal, PO, qty pcs, No. Surat Jalan. Sisa PO berkurang otomatis; qty melebihi sisa ditandai merah."},
+  VL02N:{name:"OUTGOING — Delivery Barang Jadi ke Customer",use:"OUTGOING barang keluar: input pengiriman ke customer per PO: tanggal, PO, qty pcs, No. Surat Jalan. Sisa PO berkurang otomatis; qty melebihi sisa ditandai merah."},
   VL01N:{name:"Buat Outbound Delivery (alias VL02N)",use:"Di SAP membuat delivery baru. Di SIMAJM membuka Delivery VL02N — tambah baris delivery di sana."},
   VL03N:{name:"Lihat Outbound Delivery (alias VL02N)",use:"Di SAP menampilkan delivery tanpa mengubah. Di SIMAJM membuka Delivery VL02N (mode Display bila bukan Sales)."},
   BP:{name:"Rekap Customer — Business Partner",use:"Rekap otomatis per customer dari master part dan PO tracker: jumlah part, total PO, delivery, sisa, dan % pencapaian. Ketuk customer untuk detailnya."},
   XD03:{name:"Lihat Customer (alias BP)",use:"Di SAP menampilkan data customer. Di SIMAJM membuka Rekap Customer BP."},
   VD03:{name:"Lihat Customer Sales (alias BP)",use:"Di SAP menampilkan data customer area sales. Di SIMAJM membuka Rekap Customer BP."},
-  MIGO:{name:"Material Masuk — Goods Receipt",use:"Input penerimaan material dari supplier: tanggal, material, qty Kg, supplier, No. dokumen/SJ. Qty material tercatat bertambah otomatis."},
+  MIGO:{name:"INCOMING — Material Masuk dari Supplier",use:"INCOMING material masuk: input penerimaan material dari supplier: tanggal, material, qty Kg, supplier, No. dokumen/SJ. Qty material tercatat bertambah otomatis."},
   ME21N:{name:"PO Pembelian Material — Purchase Order",use:"PO pembelian material ke supplier untuk Purchasing, termasuk rekomendasi pembelian dari MRP PPIC (MD01). Isi supplier, qty Kg, tanggal kebutuhan, dan status pesan."},
   ME22N:{name:"Ubah PO Pembelian (alias ME21N)",use:"Mengubah PO pembelian material yang sama dengan ME21N."},
   ME23N:{name:"Lihat PO Pembelian (alias ME21N)",use:"Melihat PO pembelian material yang sama dengan ME21N."},
-  MB01:{name:"Goods Receipt (alias MIGO)",use:"Kode lama SAP untuk penerimaan barang. Di SIMAJM membuka Material Masuk MIGO."},
+  MB01:{name:"Goods Receipt (alias MIGO)",use:"Kode lama SAP untuk penerimaan barang. Di SIMAJM membuka INCOMING MIGO."},
+  INCOMING:{name:"INCOMING — Material Masuk dari Supplier (alias MIGO)",use:"Membuka INCOMING: riwayat penerimaan material dari supplier, stok bertambah, ringkasan hari ini/periode, export berkop."},
+  OUTGOING:{name:"OUTGOING — Delivery & Material Keluar (alias VL02N)",use:"Membuka OUTGOING: delivery barang jadi ke customer + material keluar ke produksi, stok berkurang, ringkasan hari ini/periode, export berkop."},
   MB52:{name:"Stok Material — Warehouse Stocks",use:"Lihat stok material Kg dan stok barang jadi pcs. Gudang mengisi saldo awal; masuk, terpakai, dan stok akhir terhitung otomatis. Stok minus/kritis ditandai."},
   MMBE:{name:"Stock Overview (alias MB52)",use:"Di SAP ringkasan stok per material. Di SIMAJM membuka Stok Material MB52."},
   MI01:{name:"Stock Opname (alias MB52)",use:"Di SAP membuat dokumen hitung fisik stok. Di SIMAJM membuka MB52 — koreksi stok lewat kolom saldo awal oleh Gudang."},
@@ -2588,11 +2590,11 @@ var TCODE_INFO={
   QA32:{name:"Pemeriksaan QC NG/Scrap — Inspection Lots",use:"Input QC: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat/defect, penyebab, disposisi (repair, scrap, retur, sortasi), PIC, dan catatan. NG ratio % dan yield terhitung otomatis; NG/Scrap mengurangi stok barang jadi yang bisa dikirim. Khusus QC, Owner, dan Admin."},
   QA01:{name:"Buat Inspection Lot (alias QA32)",use:"Di SAP membuat lot pemeriksaan manual. Di SIMAJM lot terbentuk sendiri dari MIGO, hasilnya diisi di QA32."},
   QE51N:{name:"Catat Hasil Pemeriksaan NG/Scrap (alias QA32)",use:"Di SAP mencatat hasil inspeksi QC. Di SIMAJM membuka Pemeriksaan QC NG/Scrap QA32."},
-  MEK1:{name:"Master Input Harga — Harga Beli Material",use:"Finance mengisi harga beli material Rp/Kg per material. Dipakai menghitung nilai pembelian dan gap Rp di Balance Owner KE30. Di layar yang sama ada Master Input Harga Jual Part VK11 lengkap dengan tombol Tambah Part."},
-  VK11:{name:"Master Input Harga Jual Part — Tambah Part",use:"Finance/Owner/Admin menekan Tambah Part lalu mengisi kode customer, nama customer (saling mengisi dari master customer), kode part, nama part, material, gram/pcs, harga beli material Rp/Kg, harga jual Rp/pcs, mata uang, satuan, periode berlaku mulai–selesai, status aktif, dan catatan. Part baru langsung masuk Master Part/BOM MM02 dan daftar harga; harga dipakai Balance Owner KE30 sesuai periode. Membuka layar harga yang sama dengan MEK1."},
+  MEK1:{name:"Master Input Harga — Harga Beli Material",use:"Accounting mengisi harga beli material Rp/Kg per material. Dipakai menghitung nilai pembelian dan gap Rp di Balance Owner KE30. Di layar yang sama ada Master Input Harga Jual Part VK11 lengkap dengan tombol Tambah Part."},
+  VK11:{name:"Master Input Harga Jual Part — Tambah Part",use:"Admin/Accounting/Purchasing/Owner menekan Tambah Part lalu mengisi kode customer, nama customer (saling mengisi dari master customer), kode part, nama part, material, gram/pcs, harga beli material Rp/Kg, harga jual Rp/pcs, mata uang, satuan, periode berlaku mulai–selesai, status aktif, dan catatan. Part baru langsung masuk Master Part/BOM MM02 dan daftar harga; harga dipakai Balance Owner KE30 sesuai periode. Membuka layar harga yang sama dengan MEK1."},
   MEK2:{name:"Ubah Harga Beli (alias MEK1)",use:"Di SAP mengubah kondisi harga pembelian. Di SIMAJM membuka Kondisi Harga MEK1/VK11."},
   VK12:{name:"Ubah Harga Jual (alias VK11)",use:"Di SAP mengubah kondisi harga penjualan. Di SIMAJM membuka Kondisi Harga MEK1/VK11."},
-  KE30:{name:"Balance Owner — Profitability",use:"Khusus Owner/Finance/Admin: balance material masuk vs terpakai (gap Kg), nilai beli vs jual (gap Rp), sisa PO per customer, stok, dan ringkasan tiap departemen."},
+  KE30:{name:"Balance Owner — Profitability",use:"Khusus Admin, Accounting, Purchasing, dan Owner: balance material masuk vs terpakai (gap Kg), nilai beli vs jual (gap Rp), sisa PO per customer, stok, dan ringkasan tiap departemen."},
   FBL3N:{name:"Line Item G/L (alias KE30)",use:"Di SAP daftar transaksi akun keuangan. Di SIMAJM membuka Balance Owner KE30."},
   S_ALR_87013611:{name:"Laporan Cost Center (alias KE30)",use:"Di SAP laporan biaya per cost center. Di SIMAJM membuka Balance Owner KE30."},
   SU01:{name:"Admin — User Maintenance",use:"Khusus Admin dan Owner: membuat user baru (username, nama, departemen, password awal), mengubah departemen/password, menonaktifkan/mengaktifkan user, dan melihat daftar user beserta hak transaksinya. User baru langsung bisa login dan hanya melihat bagian departemennya."},
@@ -3426,7 +3428,7 @@ function colLetter(i){
   while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}
   return s;
 }
-/* Kolom yang boleh tampil untuk akun ini: nilai Rp hanya Finance/Owner/Admin,
+/* Kolom yang boleh tampil untuk akun ini: nilai Rp hanya Admin/Accounting/Purchasing/Owner,
    BOM hanya PPIC/Produksi, stok FG hanya Gudang/Owner/Admin. */
 function visibleCols(sheetId){
   return SHEETS[sheetId].columns.filter(function(col){
@@ -4033,8 +4035,8 @@ function deleteRow(sheetId,rowId){
    kop logo AJM + alamat + telepon perusahaan, judul, departemen,
    nama yang export (akun login + departemen), tanggal/jam export,
    tabel, dan total. Excel berupa .xlsx asli dengan logo tertanam. */
-var SHEET_TITLES={po:"PO Tracker",delivery:"Delivery",customer:"Rekap Customer",
-  materialIn:"Material Masuk",stock:"Stok Material",fgStock:"Stok Barang Jadi",
+var SHEET_TITLES={po:"PO Tracker",delivery:"OUTGOING — Delivery Barang Jadi ke Customer",customer:"Rekap Customer",
+  materialIn:"INCOMING — Material Masuk dari Supplier",stock:"Stok Material",fgStock:"Stok Barang Jadi",
   part:"Master Part & BOM",produksi:"Produksi",
   mrp:"MRP Per Item — Plan / Produksi / Balance Stock Harian",
   mrpJadwal:"MRP — Jadwal Kebutuhan per Tanggal Delivery",
@@ -4166,6 +4168,9 @@ function sheetExportData(sheetId){
 }
 function deptExportRows(dept){
   var m=deptMetrics(),sec=deptSection(dept,m),rows=[];
+  if(dept==="Accounting"&&!canSeeRp())
+    return [["Pencapaian","Harga & Gap Rp","-",
+      "Khusus Admin, Accounting, Purchasing, dan Owner"]];
   rows.push(["Pencapaian",sec.gaugeTitle,pct0(sec.gaugePct),sec.gaugeSub]);
   sec.kpis.forEach(function(k){rows.push(["KPI",k[1],k[2],k[3]]);});
   abnormalityItems().filter(function(a){
@@ -4277,11 +4282,13 @@ function screenExportData(id){
       ["Ringkasan","Material masuk",kg(t.masukKg),S.materialIn.length+" baris MIGO"],
       ["Ringkasan","Material terpakai",kg(t.pakaiKg),"dari produksi"],
       ["Ringkasan","Stok material",kg(t.stokAkhir),t.saldoBelum+" saldo awal belum diisi"],
-      ["Ringkasan","Gap Kg",kg(t.gapKg),"material masuk − terpakai"],
-      ["Ringkasan","Gap Rp",rp(t.gapRp),"nilai jual − nilai beli"]];
+      ["Ringkasan","Gap Kg",kg(t.gapKg),"material masuk − terpakai"]];
+    if(canSeeRp())rows.push(["Ringkasan","Gap Rp",rp(t.gapRp),
+      "nilai jual − nilai beli"]);
     var m=deptMetrics();
     DEPTS.forEach(function(d){var s=deptSummary(m,d);
-      rows.push(["Departemen",d+" — "+s.label,pct0(s.pct),s.sub]);});
+      var sub=(d==="Accounting"&&!canSeeRp())?"Khusus Admin, Accounting, Purchasing, dan Owner":s.sub;
+      rows.push(["Departemen",d+" — "+s.label,pct0(s.pct),sub]);});
     dashCustomers().forEach(function(c){
       rows.push(["Customer",c.customer,pct(c.pctDel),
         "PO "+pcs(c.total)+" · delivery "+pcs(c.delivery)+" · sisa "+pcs(c.sisa)]);});
@@ -4309,6 +4316,48 @@ function screenExportData(id){
       totals:["TOTAL ("+rows2.length+" PO)","",pcs(tot),pcs(delT),
         pcs(tot-delT),pct(tot?delT/tot:null),"",""],
       slug:"BP-detail-customer"};
+  }
+  if(id==="materialIn"){
+    var ii=ioSum(S.materialIn,function(x){return parseNum(x.qty)||0;});
+    var rowsI=[["Ringkasan INCOMING","Hari ini",kg(ii.today),ii.todayRows+" penerimaan"],
+      ["Ringkasan INCOMING","Bulan ini",kg(ii.month),ii.monthRows+" penerimaan"],
+      ["Ringkasan INCOMING","Total tercatat",kg(ii.total),ii.rows+" baris"]];
+    if(canSeeRp())rowsI.push(["Ringkasan INCOMING","Nilai pembelian",
+      rp(t.nilaiBeli),"dari harga beli MEK1"]);
+    S.materialIn.slice().sort(function(a,b){
+      return String(a.date).localeCompare(String(b.date));}).forEach(function(x){
+      var row=["Riwayat INCOMING",x.date?tgl(x.date):"-",kg(parseNum(x.qty)||0),
+        x.material+" · "+(x.supplier||"-")+(x.doc?" · "+x.doc:"")];
+      if(canSeeRp()){var h=buyPriceForMaterialAt(x.material,x.date);
+        row[3]+=" · nilai "+(h?rp((parseNum(x.qty)||0)*h):"Rp0 · harga belum diisi");}
+      rowsI.push(row);});
+    return{title:"MIGO · INCOMING — Material Masuk dari Supplier",dept:me.dept,
+      columns:["Bagian","Tanggal / Periode","Qty","Keterangan"],
+      widths:[220,200,160,520],rows:rowsI,totals:null,slug:"MIGO-incoming"};
+  }
+  if(id==="delivery"){
+    var oo=ioSum(S.delivery,function(x){return parseNum(x.qty)||0;});
+    var kel=materialKeluarRows();
+    var mm=ioSum(kel,function(x){return x.kgKeluar;});
+    var rowsO=[["Ringkasan OUTGOING","Delivery hari ini",pcs(oo.today),oo.todayRows+" pengiriman"],
+      ["Ringkasan OUTGOING","Delivery bulan ini",pcs(oo.month),oo.monthRows+" pengiriman"],
+      ["Ringkasan OUTGOING","Delivery total tercatat",pcs(oo.total),oo.rows+" baris"],
+      ["Ringkasan OUTGOING","Material ke produksi bulan ini",kg(mm.month),
+        "hari ini "+kg(mm.today)+" · total "+kg(mm.total)]];
+    S.delivery.slice().sort(function(a,b){
+      return String(a.date).localeCompare(String(b.date));}).forEach(function(d){
+      var po=poById(d.poId),part=po?partById(po.partId):null;
+      rowsO.push(["Riwayat OUTGOING Delivery",d.date?tgl(d.date):"-",
+        pcs(parseNum(d.qty)||0),
+        (po?po.po:"-")+" · "+(part?part.id+" · "+part.name+" · "+part.customer:"-")
+        +(d.sj?" · "+d.sj:"")]);});
+    kel.slice().reverse().forEach(function(r){
+      rowsO.push(["Riwayat OUTGOING Material",r.date?tgl(r.date):"-",
+        kg(r.kgKeluar),r.partName+" · material "+r.material
+        +" · produksi "+pcs(r.qty)+" Shift "+(r.shift||"-")]);});
+    return{title:"VL02N · OUTGOING — Delivery & Material Keluar",dept:me.dept,
+      columns:["Bagian","Tanggal / Periode","Qty","Keterangan"],
+      widths:[260,200,160,520],rows:rowsO,totals:null,slug:"VL02N-outgoing"};
   }
   if(id==="balance"){
     return{title:"KE30 · Balance Owner",dept:me.dept,
@@ -5414,7 +5463,7 @@ function validateCellPopup(inp){
       wMsg="Status harga baris ini Tidak Aktif, jadi tidak dipakai di Balance Owner.";
     }else if(/Harga belum/i.test(cekText)){
       wTitle="Harga belum diisi";
-      wMsg="Harga baris ini belum diisi Finance di MEK1/VK11, "
+      wMsg="Harga baris ini belum diisi Accounting di MEK1/VK11, "
         +"jadi nilai Rp-nya masih Rp0.";
     }else if(/saldo/i.test(cekText)){
       wTitle="Saldo awal belum diisi";
@@ -5459,7 +5508,7 @@ function validateCellPopup(inp){
       &&!(buyPriceForMaterialAt(row.material,row.date)>0)){
     fail("warn","Harga belum diisi",
       "Material masuk tersimpan, tetapi harga beli "+row.material
-      +" belum diisi Finance di MEK1, jadi nilai pembeliannya masih Rp0.");
+      +" belum diisi Accounting di MEK1, jadi nilai pembeliannya masih Rp0.");
     return;
   }
   if(sheetId==="delivery"&&canSeeRp()){
@@ -5467,7 +5516,7 @@ function validateCellPopup(inp){
     if(po&&!(priceForPartAt(po.partId,row.date)>0)){
       fail("warn","Harga belum diisi",
         "Delivery tersimpan, tetapi harga jual part "+po.partId
-        +" belum diisi Finance di VK11, jadi nilai penjualannya masih Rp0.");
+        +" belum diisi Accounting di VK11, jadi nilai penjualannya masih Rp0.");
       return;
     }
   }
@@ -5871,7 +5920,7 @@ $("content").addEventListener("click",function(e){
   if(act&&act.dataset.act==="toggle-price-form"){
     if(!canEditSheet("pricePart")){
       popup("error","Tidak ada otorisasi",
-        "Tambah part harga hanya untuk Finance, Owner, dan Admin. Akun Anda: "+me.dept+".");
+        "Tambah/edit harga hanya untuk Accounting, Admin, dan Owner (Purchasing melihat harga). Akun Anda: "+me.dept+".");
       return;
     }
     ui.showPriceForm=!ui.showPriceForm;
@@ -6084,7 +6133,7 @@ function tugasHtml(){
   if(t.qcMenunggu)add("QC",t.qcMenunggu+" lot pemeriksaan menunggu hasil OK/NG/Scrap","qc");
   if(t.qcNg)add("QC",t.qcNg+" lot hasil NG/Scrap perlu tindak lanjut (NG "+num(t.qcNgQty)
     +", Scrap "+num(t.qcScrapQty)+")","qc");
-  if(t.hargaMatBelum)add("Finance",t.hargaMatBelum+" material harga belinya belum diisi","harga");
+  if(t.hargaMatBelum)add("Accounting",t.hargaMatBelum+" material harga belinya belum diisi","harga");
   tasks=tasks.filter(function(x){return canViewId(x.goto);});
   if(!tasks.length)return "";
   return '<h3 class="sec-title">Tugas departemen Anda (otomatis dari data)</h3>'
@@ -6097,8 +6146,12 @@ function tugasHtml(){
         +"</div></div>";
     }).join("")+"</div></div>";
 }
+/* Harga (harga beli, harga jual, nilai Rp, margin/gap Rp) HANYA tampil
+   untuk Admin, Accounting, Purchasing, dan Owner. Departemen lain
+   (PPIC, Gudang, QC, Produksi, Sales, Atasan) tidak melihatnya di
+   dashboard, tabel, detail, maupun export. */
 function canSeeRp(){
-  return me.dept==="Finance"||me.dept==="Owner"||me.dept==="Admin";
+  return !!me&&["Admin","Accounting","Purchasing","Owner"].indexOf(me.dept)>-1;
 }
 function dashCustomers(){
   /* Per customer: PO, delivery (terkirim awal + VL02N), sisa, produksi. */
@@ -6355,7 +6408,7 @@ var DEPT_META={
   QC:{code:"QC",color:"#15803d",tag:"OK vs NG vs Scrap, NG ratio, dan yield"},
   Produksi:{code:"PR",color:"#ea580c",tag:"Hasil produksi dan BOM gram/pcs"},
   Sales:{code:"SA",color:"#0f766e",tag:"Delivery vs PO per customer"},
-  Finance:{code:"FI",color:"#6d28d9",tag:"Gap Kg/Rp, pembelian vs penjualan"}
+  Accounting:{code:"FI",color:"#6d28d9",tag:"Gap Kg/Rp, pembelian vs penjualan"}
 };
 function canSeeDeptDash(dept){
   return !!me&&(me.dept==="Owner"||me.dept==="Admin"||me.dept===dept);
@@ -6540,7 +6593,7 @@ function deptSummary(m,dept){
       sub:pcs(t.produksiPcs)+" tercatat · "+S.produksi.length+" baris CO11N"};
     case "Sales":return{pct:m.pctDel,label:"% delivery tercapai",
       sub:"Delivery "+pcs(t.terkirimPO)+" · sisa "+pcs(t.sisaPO)};
-    case "Finance":return{pct:hargaPct(m),label:"% harga terisi",
+    case "Accounting":return{pct:hargaPct(m),label:"% harga terisi",
       sub:"Material "+m.hargaMatOk+"/"+S.stock.length+" · part "
         +m.hargaPartOk+"/"+S.parts.length+" · gap "+rp(t.gapRp)};
   }
@@ -6558,7 +6611,7 @@ function deptCardsHtml(){
     +(shown.length===1?' style="grid-template-columns:minmax(215px,420px)"':"")+">" 
     +shown.map(function(dept){
       var meta=DEPT_META[dept],s=deptSummary(m,dept),allowed=canSeeDeptDash(dept);
-      var hideFin=dept==="Finance"&&!canSeeRp();
+      var hideFin=dept==="Accounting"&&!canSeeRp();
       var inner='<span class="dept-top"><span class="dept-badge">'+meta.code+"</span>"
         +'<span class="dept-name">'+esc(dept)+"</span>"
         +(me.dept===dept?'<span class="pill blue dept-mine">Anda</span>':"")+"</span>"
@@ -6567,7 +6620,7 @@ function deptCardsHtml(){
         +'<span class="mini-track"><span class="mini-fill" style="display:block;width:'
         +(hideFin?0:clamp100(s.pct)).toFixed(1)+'%"></span></span>'
         +'<span class="dept-sub">'+esc(hideFin
-          ?"Khusus Finance, Owner, dan Admin":s.sub)+"</span>"
+          ?"Khusus Admin, Accounting, Purchasing, dan Owner":s.sub)+"</span>"
         +'<span class="dept-go">Lihat grafik ›</span>';
       return allowed
         ?'<button type="button" class="dept-card" style="--dc:'+meta.color
@@ -6637,14 +6690,17 @@ function deptSection(dept,m){
   }
   else if(dept==="Purchasing"){
     var noDoc=S.materialIn.filter(function(x){return !x.doc;}).length;
-    sec.kpis=[["blue","Material Masuk",kg(t.masukKg),
+    sec.kpis=[["blue","INCOMING Material Masuk",kg(t.masukKg),
         S.materialIn.length+" baris penerimaan","materialIn"],
       ["green","Supplier",num(m.supplierCnt)+" supplier",
         "dari material masuk tercatat","materialIn"],
       ["amber","Tanpa No. Dokumen",num(noDoc)+" baris",
         "lengkapi No. SJ / invoice","materialIn"],
       ["navy","Dokumen Lengkap",m.docOk+" / "+S.materialIn.length+" baris",
-        pct0(S.materialIn.length?m.docOk/S.materialIn.length:null),"materialIn"]];
+        pct0(S.materialIn.length?m.docOk/S.materialIn.length:null),"materialIn"],
+      ["green","Nilai Pembelian",rp(t.nilaiBeli),
+        "harga beli MEK1 — khusus Admin, Accounting, Purchasing, Owner","harga"],
+      ["amber","Gap Rp",rp(t.gapRp),"nilai jual − nilai beli (KE30)","balance"]];
     var byMat={},bySup={};
     S.materialIn.forEach(function(x){
       if(x.material)byMat[x.material]=(byMat[x.material]||0)+(parseNum(x.qty)||0);
@@ -6675,7 +6731,7 @@ function deptSection(dept,m){
           {label:"Tanpa No. dokumen",value:noDoc,display:noDoc+" baris",color:"#e8a20c"}
         ],num(S.materialIn.length),"baris"))
       +"</div>";
-    sec.links=[["materialIn","MIGO · Material Masuk"]];
+    sec.links=[["materialIn","INCOMING · MIGO Material Masuk"],["purchase","ME21N · PO Pembelian"],["harga","MEK1/VK11 · Harga"],["balance","KE30 · Balance Rp"]];
     sec.attn=["materialIn"];
   }
   else if(dept==="Gudang"){
@@ -6686,7 +6742,11 @@ function deptSection(dept,m){
       ["navy","Stok Kritis / Minus",(m.stokKritis+m.stokMinus)+" material",
         m.stokKritis+" di bawah minimum · "+m.stokMinus+" minus","stock"],
       ["green","Stok Barang Jadi",pcs(m.fgTotal),
-        t.fgMinus?t.fgMinus+" part minus":"stok FG di MB52","stock"]];
+        t.fgMinus?t.fgMinus+" part minus":"stok FG di MB52","stock"],
+      ["blue","INCOMING Hari Ini",kg(ioSum(S.materialIn,function(x){return parseNum(x.qty)||0;}).today),
+        "material masuk dari supplier (MIGO)","materialIn"],
+      ["amber","OUTGOING Hari Ini",pcs(ioSum(S.delivery,function(x){return parseNum(x.qty)||0;}).today),
+        "delivery barang jadi ke customer (VL02N)","delivery"]];
     var stockRows=S.stock.map(function(st){
       var v=stokAkhirOf(st);
       return{st:st,key:stockKey(st),akhir:v,
@@ -6720,9 +6780,10 @@ function deptSection(dept,m){
             display:t.saldoBelum+" material",color:"#94a3b8"}
         ],num(S.stock.length),"material"))
       +"</div>";
-    sec.links=[["stock","MB52 · Stok Material & Barang Jadi"],
-      ["materialIn","MIGO · Material Masuk"]];
-    sec.attn=["stock"];
+    sec.links=[["materialIn","INCOMING · MIGO Material Masuk"],
+      ["delivery","OUTGOING · VL02N Delivery & Material Keluar"],
+      ["stock","MB52 · Stok Material & Barang Jadi"]];
+    sec.attn=["materialIn","delivery","stock"];
   }
   else if(dept==="QC"){
     var selesai=S.qc.filter(qcDone).length;
@@ -6848,7 +6909,7 @@ function deptSection(dept,m){
     sec.attn=["produksi","part"];
   }
   else if(dept==="Sales"){
-    sec.kpis=[["green","Delivery Total",pcs(t.terkirimPO),
+    sec.kpis=[["green","OUTGOING Delivery Total",pcs(t.terkirimPO),
         "terkirim awal + delivery tercatat","delivery"],
       ["amber","Sisa PO",pcs(t.sisaPO),t.openPO+" open · "+t.closedPO+" closed","po"],
       ["blue","Delivery VL02N Tercatat",pcs(t.deliveryPcs),
@@ -6873,11 +6934,11 @@ function deptSection(dept,m){
           display:pct0(m.cust.length?m.cust100/m.cust.length:null),
           color:meta.color,goto:"customer"}]))
       +"</div>";
-    sec.links=[["delivery","VL02N · Delivery"],["po","VA02 · PO Tracker"],
+    sec.links=[["delivery","OUTGOING · VL02N Delivery"],["po","VA02 · PO Tracker"],
       ["customer","BP · Rekap Customer"]];
     sec.attn=["delivery","po"];
   }
-  else if(dept==="Finance"){
+  else if(dept==="Accounting"){
     sec.kpis=[["navy","Gap Rp",rp(t.gapRp),"nilai jual − nilai beli","balance"],
       ["green","Gap Kg",kg(t.gapKg),"material masuk − terpakai","balance"],
       ["blue","Nilai Pembelian",rp(t.nilaiBeli),
@@ -6986,15 +7047,15 @@ function pageHomeDept(){
       return '<button type="button" class="flow-step" data-goto="'+sc.id+'">'
         +'<span class="tc">'+sc.tcode+"</span><b>"+esc(sc.title.split(" — ")[0])+"</b>"
         +"<span>"+esc({po:"PO customer",part:"BOM gram/pcs",
-          materialIn:"Material masuk",stock:"Stok material & FG",
-          produksi:"Hasil produksi",delivery:"Pengiriman customer",
+          materialIn:"INCOMING dari supplier",stock:"Stok material & FG",
+          produksi:"Hasil produksi",delivery:"OUTGOING ke customer",
           qc:"OK / NG / Scrap",harga:"Master harga",balance:"Gap Kg & Rp"}[sc.id]||"")+"</span>"
         +(i<flow.length-1?'<span class="arr">→</span>':"")+"</button>";
     }).join("")+"</div>":"";
   return head(timeGreeting(new Date())+", "+me.label+" — Dashboard "+dept,
       "Hanya bagian "+dept+" CV. ANUGRAH JAYA MANDIRI. "
       +"Menu, angka, dan abnormality departemen lain tidak tampil di akun ini.")
-    +dashClockHtml()+exportBarHtml("home")+deptCardsHtml()+quickMenuHtml()
+    +dashClockHtml()+exportBarHtml("home")+ioCardsHtml()+deptCardsHtml()+quickMenuHtml()
     +'<div class="dept-hero" style="margin-top:14px">'
     +'<div class="gauge-card" style="--dc:'+meta.color+'">'
     +'<h3><span class="dept-badge" style="display:inline-grid;vertical-align:-12px;margin-right:8px;background:'
@@ -7031,8 +7092,8 @@ function pageHome(){
     return '<button type="button" class="flow-step" data-goto="'+sc.id+'">'
       +'<span class="tc">'+sc.tcode+"</span><b>"+esc(sc.title.split(" — ")[0])+"</b>"
       +"<span>"+esc({po:"PO customer masuk",part:"BOM gram/pcs",
-        materialIn:"Supplier kirim material",stock:"Stok bertambah",
-        produksi:"Stok berkurang",delivery:"Sisa PO berkurang",
+        materialIn:"INCOMING dari supplier",stock:"Stok bertambah",
+        produksi:"Material keluar ke produksi",delivery:"OUTGOING ke customer",
         qc:"OK / NG / Scrap",balance:"Gap Kg & Rp"}[sc.id]||"")+"</span>"
       +(i<flow.length-1?'<span class="arr">→</span>':"")+"</button>";
   }).join("")+"</div>";
@@ -7056,17 +7117,17 @@ function pageHome(){
     +kpi("green","Gap Kg",kg(t.gapKg),"material masuk − terpakai",canSeeRp()?"balance":"stock")
     +(canSeeRp()
       ?kpi("navy","Gap Rp",rp(t.gapRp),
-        t.hargaMatBelum===S.stock.length?"harga belum diisi Finance"
+        t.hargaMatBelum===S.stock.length?"harga belum diisi Accounting"
           :"jual "+rp(t.nilaiJual)+" − beli "+rp(t.nilaiBeli),"balance")
       :"")
     +"</div>";
   return head(timeGreeting(new Date())+", "+me.label+" — Dashboard All Summary",
       "Ringkasan semua departemen CV. ANUGRAH JAYA MANDIRI"
       +(me.dept==="Owner"?" (Owner bisa membuka dan input semua transaksi, termasuk Gap Rp).":
-        me.dept==="Finance"||me.dept==="Admin"?" (termasuk Gap Rp).":
+        canSeeRp()?" (termasuk Gap Rp).":
         " sesuai hak departemen "+me.dept+".")
       +" Semua angka terhitung dari data yang sama dan berubah bila input berubah.")
-    +dashClockHtml()+exportBarHtml("home")+kpis+deptCardsHtml()+quickMenuHtml()
+    +dashClockHtml()+exportBarHtml("home")+kpis+ioCardsHtml()+deptCardsHtml()+quickMenuHtml()
     +'<div class="dash-grid" style="margin-top:14px">'
     +'<div class="card"><h3>Pencapaian PO vs Delivery per Customer</h3>'
     +'<p class="hint">Urut sisa PO terbesar. <b>Ketuk customer untuk lihat detail PO, '
@@ -7276,6 +7337,107 @@ function pageCustomerDetail(){
     +'<button type="button" class="btn ghost" data-goto="home">← Kembali ke Dashboard</button></div>'
     +srcNote();
 }
+
+/* ================= INCOMING & OUTGOING =================
+   INCOMING = material masuk dari supplier (MIGO), stok bertambah.
+   OUTGOING = delivery barang jadi ke customer (VL02N) + material
+   keluar ke produksi (dari CO11N x gram/pcs BOM), stok berkurang. */
+function ioSum(rows,qtyFn){
+  var today=todayISO(),month=today.slice(0,7),out={today:0,month:0,total:0,
+    todayRows:0,monthRows:0,rows:rows.length};
+  rows.forEach(function(r){
+    var q=qtyFn(r)||0,d=String(r.date||"");
+    out.total+=q;
+    if(d===today){out.today+=q;out.todayRows++;}
+    if(d.slice(0,7)===month){out.month+=q;out.monthRows++;}
+  });
+  return out;
+}
+function materialKeluarRows(){
+  return S.produksi.map(function(x){
+    var part=partById(x.partId),qty=parseNum(x.qty)||0;
+    var gram=part?parseNum(part.gram)||0:0;
+    return{date:x.date,partId:x.partId,
+      partName:part?part.id+" · "+part.name:(x.partId||"-"),
+      material:part?part.material:"-",qty:qty,shift:x.shift,
+      kgKeluar:qty*gram/1000};
+  }).filter(function(r){return r.qty>0;})
+    .sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+}
+function ioCardsHtml(){
+  var inc=canViewId("materialIn"),out=canViewId("delivery");
+  if(!inc&&!out)return "";
+  var i=ioSum(S.materialIn,function(x){return parseNum(x.qty)||0;});
+  var o=ioSum(S.delivery,function(x){return parseNum(x.qty)||0;});
+  var mk=ioSum(materialKeluarRows(),function(x){return x.kgKeluar;});
+  return '<h3 class="sec-title" style="margin-top:18px">INCOMING &amp; OUTGOING Gudang</h3>'
+    +'<div class="dash-kpis">'
+    +(inc?kpi("green","INCOMING — Material Masuk",kg(i.today),
+      "hari ini · bulan ini "+kg(i.month)+" · total "+kg(i.total)
+      +" dari supplier, stok bertambah","materialIn"):"")
+    +(out?kpi("amber","OUTGOING — Delivery ke Customer",pcs(o.today),
+      "hari ini · bulan ini "+pcs(o.month)+" · total "+pcs(o.total)
+      +", stok barang jadi berkurang","delivery"):"")
+    +(out?kpi("navy","OUTGOING — Material ke Produksi",kg(mk.today),
+      "hari ini · bulan ini "+kg(mk.month)+" · total "+kg(mk.total)
+      +", stok material berkurang","delivery"):"")
+    +"</div>";
+}
+function pageIncoming(){
+  var sc=screenById("materialIn");
+  var i=ioSum(S.materialIn,function(x){return parseNum(x.qty)||0;});
+  var t=totals();
+  var kpis='<div class="dash-kpis" style="margin:12px 0 4px">'
+    +kpi("green","INCOMING Hari Ini",kg(i.today),i.todayRows+" penerimaan hari ini","materialIn")
+    +kpi("blue","INCOMING Bulan Ini",kg(i.month),i.monthRows+" penerimaan bulan ini","materialIn")
+    +kpi("navy","Total INCOMING Tercatat",kg(i.total),i.rows+" baris riwayat penerimaan","materialIn")
+    +kpi("amber","Stok Material Sekarang",kg(t.stokAkhir),
+      "saldo awal + INCOMING − material terpakai produksi","stock")
+    +(canSeeRp()?kpi("navy","Nilai Pembelian",rp(t.nilaiBeli),
+      "dari harga beli MEK1 — khusus Admin, Accounting, Purchasing, Owner","harga"):"")
+    +"</div>";
+  return scrHead(sc)+exportBarHtml("materialIn")+kpis
+    +'<h3 class="sec-title" style="margin-top:16px">Riwayat INCOMING — Penerimaan Material dari Supplier</h3>'
+    +'<p class="hint" style="color:var(--muted);font-size:13.5px;margin:0 0 10px">'
+    +"Tambah baris untuk mencatat material yang datang; stok material di MB52 "
+    +"bertambah otomatis. Export Excel/PDF berkop ada di tombol tabel di bawah.</p>"
+    +sheetHtml("materialIn")+srcNote();
+}
+function pageOutgoing(){
+  var sc=screenById("delivery");
+  var o=ioSum(S.delivery,function(x){return parseNum(x.qty)||0;});
+  var keluar=materialKeluarRows();
+  var mk=ioSum(keluar,function(x){return x.kgKeluar;});
+  var t=totals();
+  var kpis='<div class="dash-kpis" style="margin:12px 0 4px">'
+    +kpi("amber","OUTGOING Delivery Hari Ini",pcs(o.today),o.todayRows+" pengiriman hari ini","delivery")
+    +kpi("blue","OUTGOING Delivery Bulan Ini",pcs(o.month),o.monthRows+" pengiriman bulan ini","delivery")
+    +kpi("navy","Material Keluar ke Produksi",kg(mk.month),
+      "bulan ini · hari ini "+kg(mk.today)+" · total "+kg(mk.total),"delivery")
+    +kpi("green","Sisa PO Customer",pcs(t.sisaPO),
+      t.openPO+" PO open · "+t.closedPO+" closed","po")
+    +"</div>";
+  var keluarHtml=keluar.length?keluar.slice(0,30).map(function(r){
+    return '<div class="ach-row"><div class="ach-top"><div class="ach-name">'
+      +esc(r.partName)+'</div><span class="pill amber">OUT '+kg(r.kgKeluar)+"</span></div>"
+      +'<div class="ach-nums num">'+tgl(r.date)+" · material "+esc(r.material)
+      +" · produksi "+pcs(r.qty)+" Shift "+esc(r.shift||"-")
+      +" · stok material berkurang "+kg(r.kgKeluar)+"</div></div>";
+  }).join(""):'<div class="empty">Belum ada material keluar ke produksi. '
+    +"Input hasil produksi di CO11N, material keluar terhitung dari BOM.</div>";
+  return scrHead(sc)+exportBarHtml("delivery")+kpis
+    +'<h3 class="sec-title" style="margin-top:16px">Riwayat OUTGOING — Delivery Barang Jadi ke Customer</h3>'
+    +'<p class="hint" style="color:var(--muted);font-size:13.5px;margin:0 0 10px">'
+    +"Input delivery oleh Sales per PO yang sudah Approved; Gudang melihat "
+    +"riwayatnya di sini. Stok barang jadi dan sisa PO berkurang otomatis. "
+    +"Export Excel/PDF berkop ada di tombol tabel di bawah.</p>"
+    +sheetHtml("delivery")
+    +'<h3 class="sec-title" style="margin-top:18px">Riwayat OUTGOING — Material Keluar ke Produksi</h3>'
+    +'<p class="hint" style="color:var(--muted);font-size:13.5px;margin:0 0 10px">'
+    +"Otomatis dari hasil produksi CO11N dikali gram/pcs BOM. Total material "
+    +"keluar tercatat "+kg(mk.total)+" dari "+keluar.length+" baris produksi.</p>"
+    +'<div class="card">'+keluarHtml+"</div>"+srcNote();
+}
 function pageBalance(){
   var t=totals();
   var deptCounts=[
@@ -7285,7 +7447,7 @@ function pageBalance(){
     ["QC · QA32",t.qcMenunggu+" menunggu · "+t.qcNg+" NG","qc"],
     ["Produksi · CO11N",pcs(t.produksiPcs),"produksi"],
     ["Sales · VL02N",pcs(t.deliveryPcs)+" terkirim","delivery"],
-    ["Finance · MEK1/VK11",t.hargaMatBelum===S.stock.length
+    ["Accounting · MEK1/VK11",t.hargaMatBelum===S.stock.length
       ?"harga belum diisi":"nilai beli "+rp(t.nilaiBeli),"harga"]
   ].map(function(d){
     var click=canViewId(d[2]);
@@ -7319,7 +7481,7 @@ function pageBalance(){
     +'<div><div class="lab">Gap Rp = nilai penjualan − pembelian</div><div class="val num">'
     +rp(t.gapRp)+'</div><div class="sub">'
     +(t.hargaMatBelum===S.stock.length
-      ?"Harga belum diisi Finance di MEK1/VK11, gap Rp belum bisa dihitung."
+      ?"Harga belum diisi Accounting di MEK1/VK11, gap Rp belum bisa dihitung."
       :"Nilai jual "+rp(t.nilaiJual)+" − nilai beli "+rp(t.nilaiBeli)+".")
     +" Sisa PO "+pcs(t.sisaPO)+" dari total "+pcs(t.totalPO)+".</div></div>"
     +"</div></div>"
@@ -7525,7 +7687,7 @@ function pageTcode(){
   });
   return scrHead(screenById("tcode"))+exportBarHtml("tcode")
     +'<div class="tcode-toolbar">'
-    +'<input class="search" data-tcode-search="1" placeholder="Cari T-code, transaksi, kegunaan, departemen… mis. MIGO, stok, Finance"'
+    +'<input class="search" data-tcode-search="1" placeholder="Cari T-code, transaksi, kegunaan, departemen… mis. MIGO, stok, Accounting"'
     +' value="'+esc(ui.q.tcodeSearch||"")+'" aria-label="Cari T-code">'
     +'<select data-tcode-filter="1" aria-label="Filter modul">'
     +'<option value="">Semua modul</option>'
@@ -7595,13 +7757,18 @@ function pageHelp(){
     +"di Dashboard untuk grafik pencapaian departemen Anda"
     +(isAllAccess()?" (Owner/Admin bisa memilih semua departemen)":"")
     +". Jam dan tanggal berjalan ada di header dan dashboard.<br>"
-    +"• <b>Master Input Harga (MEK1/VK11)</b>: Finance/Owner/Admin menekan "
+    +(canSeeRp()?"• <b>Master Input Harga (MEK1/VK11)</b>: Admin/Accounting/Purchasing/Owner menekan "
     +"<b>+ Tambah Part</b>, lalu mengisi kode customer, nama customer (saling "
     +"mengisi), kode/nama part, material, gram/pcs, harga beli Rp/Kg, harga "
     +"jual Rp/pcs, mata uang, satuan, periode mulai–selesai, status aktif, "
     +"dan catatan. Part baru masuk Master Part/BOM dan daftar harga; harga "
     +"dipakai Balance Owner sesuai periode. Daftar harga bisa dicari, diedit, "
-    +"dan di-export PDF/Excel.<br>"
+    +"dan di-export PDF/Excel.<br>":"")
+    +"• <b>INCOMING (MIGO)</b>: material masuk dari supplier — riwayat "
+    +"penerimaan, stok material bertambah. <b>OUTGOING (VL02N)</b>: "
+    +"delivery barang jadi ke customer + material keluar ke produksi — "
+    +"riwayat pengeluaran, stok berkurang. Keduanya ada di menu utama "
+    +"dan dashboard sesuai hak departemen (Gudang melihat keduanya).<br>"
     +"• <b>QC NG/Scrap (QA32)</b>: QC menginput qty diperiksa, OK, NG, Scrap, "
     +"defect, penyebab, disposisi, dan PIC. NG ratio dan yield otomatis; "
     +"Scrap dan NG selain Repair mengurangi stok barang jadi.<br>"
@@ -7613,7 +7780,7 @@ function pageHelp(){
     +"dan ditandai abnormality. PO yang sudah <b>Approved terkunci</b> tidak "
     +"bisa diedit: atasan berhak approve harus <b>Unapprove</b> dulu (tercatat "
     +"siapa dan kapannya), setelah diedit wajib approve ulang sebelum delivery. "
-    +"Akun demo atasan contoh: <b>atasan</b> (password simajm123).<br>"
+    +"<br>"
     +"• <b>Plan Produksi PPIC (MD61)</b>: pilih periode bulan dan filter "
     +"customer. Tabel dikelompokkan <b>per customer</b> dengan subtotal dan "
     +"grand total: Stok Awal barang jadi (PPIC/Gudang), Plan pcs (PPIC), "
@@ -7661,7 +7828,7 @@ function priceFormHtml(){
   if(!canEditSheet("pricePart"))
     return '<div class="card" style="margin:14px 0"><h3>Tambah Part — Master Input Harga</h3>'
       +'<p class="hint" style="margin-bottom:0">Tambah dan edit harga hanya untuk '
-      +"Finance, Owner, dan Admin. Akun "+esc(me.dept)+" hanya melihat daftar harga.</p></div>";
+      +"Accounting, Admin, dan Owner. Akun "+esc(me.dept)+" melihat daftar harga saja.</p></div>";
   var tahun=new Date().getFullYear();
   var open=ui.showPriceForm;
   var html='<div class="toolbar2" style="margin-top:14px">'
@@ -7716,14 +7883,14 @@ function priceFormHtml(){
     +'<div class="price-form-actions">'
     +'<button class="btn" type="submit">Simpan Part &amp; Harga</button>'
     +'<button class="btn ghost" type="button" data-act="toggle-price-form">Batal</button>'
-    +'<span class="list-meta" style="margin:0;align-self:center">Khusus Finance / Owner / Admin. '
+    +'<span class="list-meta" style="margin:0;align-self:center">Khusus Accounting / Owner / Admin. '
     +"Part ID dibuat otomatis berikutnya ("+esc(nextPartId())+").</span></div></form>";
   return html;
 }
 function submitPricePartForm(){
   if(!canEditSheet("pricePart")){
     popup("error","Tidak ada otorisasi",
-      "Tambah part harga hanya untuk Finance, Owner, dan Admin. Akun Anda: "+me.dept+".");
+      "Tambah/edit harga hanya untuk Accounting, Admin, dan Owner (Purchasing melihat harga). Akun Anda: "+me.dept+".");
     return;
   }
   function val(id){var el=$(id);return el?el.value.trim():"";}
@@ -8237,6 +8404,8 @@ function render(){
   else if(page==="deptDash")html=pageDeptDash();
   else if(page==="customerDetail")html=pageCustomerDetail();
   else if(page==="balance")html=pageBalance();
+  else if(page==="materialIn")html=pageIncoming();
+  else if(page==="delivery")html=pageOutgoing();
   else if(page==="admin")html=pageAdmin();
   else if(page==="tcode")html=pageTcode();
   else if(page==="help")html=pageHelp();

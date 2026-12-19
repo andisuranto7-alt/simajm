@@ -2775,7 +2775,9 @@ function deleteRow(sheetId,rowId){
    Export hanya untuk layar yang boleh dibuka akun ini (canView):
    departemen mengexport bagiannya sendiri, Owner/Admin semua.
    Isi mengikuti pencarian/filter yang sedang tampil, lengkap dengan
-   judul, departemen, tanggal/jam export, tabel, dan total. */
+   kop logo AJM + alamat + telepon perusahaan, judul, departemen,
+   nama yang export (akun login + departemen), tanggal/jam export,
+   tabel, dan total. Excel berupa .xlsx asli dengan logo tertanam. */
 var SHEET_TITLES={po:"PO Tracker",delivery:"Delivery",customer:"Rekap Customer",
   materialIn:"Material Masuk",stock:"Stok Material",fgStock:"Stok Barang Jadi",
   part:"Master Part & BOM",produksi:"Produksi",mrp:"Kebutuhan Material",
@@ -2954,67 +2956,405 @@ function downloadBlob(blob,filename){
 function xmlEsc(s){return String(s==null?"":s)
   .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
   .replace(/"/g,"&quot;");}
+/* Kop perusahaan untuk semua export PDF & Excel */
+var COMPANY={name:"CV. ANUGRAH JAYA MANDIRI",
+  address:"Jl. Raya Sukahati Gg. H. Kholid No.05, RT.003/RW.04, Sukahati, "
+    +"Kec. Cibinong, Kabupaten Bogor, Jawa Barat 16913",
+  phone:"02129627030"};
+/* Logo AJM (data:image/jpeg;base64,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, 346x138) ditanam di file export */
+var LOGO_AJM_B64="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"
+    +"4v8AQxN+5ekc6WvyhH6bvqUlofeJsMgMbl6Q3L0iPPZkBjcvSG5ekAZAY3L0huXpAGQGNy9Ibl6QBkYPqDcvSB9QAq8+FB/TvQfs"
+    +"uz/cvjVO0fzuoP8AFYf46BtZ8KDyzvQdy67XZ/uXxqnaP53UH+Kw/wAdA1qa8IdtKotflV/ST7F96fol+4ZGE/RL9wyNkQtZAAAM"
+    +"mQAAAAAAAAAAAAAAADAyAAAAA4+cVX6pMW5PreoO96rRscXPPgyaglbMmLSX3WnU9Egt0rSkyUW5GXI/MLUdiMOQjbTs1lpwkhPc"
+    +"qUWuY3i4d+Jm4U/EtCWhNiK9iso5VRKKqLXNsKXEYczK0snGsV3m2tPUpNGlJMv+pI5D6DxXnQ/93d+d1y/ZFzYCES6cJNEV3uLU"
+    +"f2RdoxFq+z4S7VcUx/NVnXs7vzuuX7IfNVnXs7vzuuX7IudGNyGclIWtceO6HnuboO9SmP5qs69nd+d1y/ZD5qs69nd+d1y/ZFzg"
+    +"yGSkLWu9w7oef5ug71KYvmqzr2d353XL9kPmqzr2d353XL9kXOgGSkLWuHdDz3N0HepTF81Wdezu/O65fsh81Wdezq/O65nsi50A"
+    +"yUha1w7oee5ug71KK8s4Sz5WqHFYYxNf89SJPEbaaJMd4fJPntwHt+8RWem7UR2C5D/+MzPdj+icBcVzL7zNzLKbZUCE2I1FVauV"
+    +"a51r5ClL7W6++truteNDSE5yNTFbo/SlPL5yiu3sMahYdCgxjxRkdnomUp6MqNOSSPVtw8h2PzQahvNjDJHdE72ReGMivp6VSemY"
+    +"ky5aK9yup5qrUraJdWHEer+2uzlHfzQahuzDJHdE72Q+aDUN2YZI7oneyLxAHy8Vt9JTxklD1zijv5oNQ3Zhkjuid7IfNBqG7MMk"
+    +"d0TvZF4gBxW30lGSUPXOKO/mg1DdmGSO6J3sh80GobswyR3RO9kXiDAcVt9JRklD1zijz5oNQ3Zhkjuid7IfNBqG7MMkd0TvZF4g"
+    +"BxW30lGSUPXOKO/mg1DdmGSO6J3sh8z+oY/92GSO6Z3si8QA4rb6SjJKHrnFGr+FM7yVE5JxHf7yiLYlO0KYsyL0bmjqHY2pg/NT"
+    +"N10N9/D97NtN1OIta10CUSUJJ5BmZmaOREXPcXccgBLLYi1xlMJdCCjkf21dyGE8yIthyGC2IZEqbeAAYAGQAAAAAAAAAABHudM1"
+    +"WpgPH8q/rrblSkk81Bp9OhpJUqpTnlcLEVkj2LjWrznyIiMz5EJCGnHwk8ebSrdxDk2TFdftqxMj0ur3CpCTUUeJuaCfURf7KVGR"
+    +"b+Y1EAPcZHzNqXxHjmTlu68U2bUaVDQ29UKFTKzI+UKYytSS6RT62uikdHxbuElKORGaTMiH6WzqJyVL1Qu6dbsse2qUyqh/4lp1"
+    +"Waqr7p1SAa+DZhs2SLpUK+mlStiJJmRmW280XJc1jxrFm3bcdRpr9qnAOXIkPcL0Z+KpO5HtzJwlkZERFvxGoiIj3Iax652XbDRi"
+    +"vVzbUR1DmMK6wmrpS0pLi6BP4WZKFJLmRJ3QfCZctzAEvuZKy0vUEWJ6fZtsybdZpaK3NrJVV8pESMt02m2lM9Dwm+4pDikkS+Hh"
+    +"bUZmXIS+QirAKFXBRqzmKY24l7Ic75ViE6nhW3SW0k3AQZH9HdlJOmXmU8rziRKBctu3XT/la2K9TqxB6VbHxmBKRIa6RCjStHGg"
+    +"zLiSojIy33IyAHks85UawtiS5cknTVVOTR4alwacjfjnS1eSywkkkZ+Us0lyIzItz8w/HH+T5eXsIULKuNo1NkTLio7NQhRp8hbc"
+    +"dL6klxsuOISpSeFZLSZkkz3T1DwuYJ98XtmW27KxzQrfriLFYO5a5HrNRdixikSEOMQUGppl0zWRfGXeE0kWxIPfqEaaDpFx4mvP"
+    +"J2ku+YcOnzbXqX+KbejRJCn45UeoK4zbZcWlCloadM0mZpLmsy2AHuNLmr9GoCddNh3NaDdm5Ctd13ioz0s32JsVLimilR3eBJuN"
+    +"E6hSFGST2Pbr3HoccZMz7edxX9blYx/ZNKdsyUVMYeRXZL6J8pcdqQ2rb4uRttGh5O5mRqI+pJ7CCJOELmvjB9sZwwhJai5axvXL"
+    +"glUR5BlwVWKVVl/GKW/9ZDhcRERnyUfm4jMSrotyzSs5xcjZRpFMmU1FYuOKmTAloND0KW1SobUhhZGRbmh1C077cyIjAHbaXc85"
+    +"H1DWJXb3qVk27b6INRnUWBHaqr0lTsyKs21qdPoUkho1kWxp4lbbnt1D4bZ1N3PRbVyVkLPNt23ads42qUqkSX6bVHpz82QyTZ8T"
+    +"SFNILhc6VCUJM+M1HsZF1jy/wa8yM5hK6qWl5Pxym5DuJmZHM9nI7hyuIkrT1pPhUR8xEGqe361dmlLNNdtiGurQKZlxyuyUxz4i"
+    +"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"
+    +"8TxktHIvIURp5FyErAAMEMgAAAAAD//Z";
+function logoBytes(){
+  var bin=atob(LOGO_AJM_B64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+function exporterLabel(){
+  var name=(me&&(me.name||me.label))||"",user=(me&&me.user)||"";
+  if(name&&name.toLowerCase()!==user.toLowerCase())
+    return name+" ["+user+"]";
+  return user||name;
+}
+function exportByLine(){
+  return "Diexport oleh: "+exporterLabel()+" ("+(me?me.dept:"")+")";
+}
+function colName(i){
+  var s="";i++;
+  while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;
+    i=Math.floor((i-1)/26);}
+  return s;
+}
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){CRC_TABLE=[];
+    for(var n=0;n<256;n++){var c=n;
+      for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;
+      CRC_TABLE[n]=c>>>0;}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)
+    crc=CRC_TABLE[(crc^bytes[i])&255]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+/* ZIP tanpa kompresi (store) untuk membungkus .xlsx */
+function zipStore(entries){
+  var enc=new TextEncoder(),now=new Date();
+  var dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)
+    |Math.floor(now.getSeconds()/2);
+  var dosDate=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)
+    |now.getDate();
+  var parts=[],central=[],offset=0;
+  entries.forEach(function(e){
+    var name=enc.encode(e.name),data=e.data,crc=crc32(data);
+    var local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);
+    local.setUint16(6,0x0800,true);local.setUint16(8,0,true);
+    local.setUint16(10,dosTime,true);local.setUint16(12,dosDate,true);
+    local.setUint32(14,crc,true);local.setUint32(18,data.length,true);
+    local.setUint32(22,data.length,true);
+    local.setUint16(26,name.length,true);local.setUint16(28,0,true);
+    parts.push(new Uint8Array(local.buffer),name,data);
+    var cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);
+    cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+    cen.setUint16(10,0,true);cen.setUint16(12,dosTime,true);
+    cen.setUint16(14,dosDate,true);cen.setUint32(16,crc,true);
+    cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+    cen.setUint16(28,name.length,true);
+    cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+data.length;
+  });
+  var cenSize=central.reduce(function(a,b){return a+b.length;},0);
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+  return parts.concat(central,[new Uint8Array(end.buffer)]);
+}
 function buildExcel(data,stamp){
-  var n=data.columns.length;
-  function cell(v,style){
-    var num=exportNum(v);
-    var isNum=num!=null&&!/^0\d/.test(String(v).trim())
-      &&!/[A-Za-z]/.test(String(v).replace(/rp|pcs|kg/gi,""));
-    if(isNum)return '<Cell ss:StyleID="'+(style||"num")
-      +'"><Data ss:Type="Number">'+num+"</Data></Cell>";
-    return '<Cell ss:StyleID="'+(style||"cell")
-      +'"><Data ss:Type="String">'+xmlEsc(v)+"</Data></Cell>";
+  var n=data.columns.length,lastCol=colName(n-1);
+  var rows=[],merges=[],r=0;
+  function cellXml(v,ci,style){
+    var ref=colName(ci)+r;
+    if(v==null||v==="")
+      return '<c r="'+ref+'" s="'+(Array.isArray(style)?style[0]:style)+'"/>';
+    if(Array.isArray(style)){
+      var num=exportNum(v);
+      var isNum=num!=null&&!/^0\d/.test(String(v).trim())
+        &&!/[A-Za-z]/.test(String(v).replace(/rp|pcs|kg/gi,""));
+      if(isNum)return '<c r="'+ref+'" s="'+style[1]+'"><v>'+num+"</v></c>";
+      return '<c r="'+ref+'" s="'+style[0]
+        +'" t="inlineStr"><is><t xml:space="preserve">'
+        +xmlEsc(v)+"</t></is></c>";
+    }
+    return '<c r="'+ref+'" s="'+style
+      +'" t="inlineStr"><is><t xml:space="preserve">'
+      +xmlEsc(v)+"</t></is></c>";
   }
-  function row(cells,style){
-    return "<Row>"+cells.map(function(v){return cell(v,style);}).join("")+"</Row>";
+  function addRow(cells,style,height,merge){
+    r++;
+    var cs=[];
+    for(var i=0;i<n;i++)cs.push(cellXml(cells[i],i,style));
+    if(merge&&n>1)merges.push("A"+r+":"+lastCol+r);
+    rows.push('<row r="'+r+'"'
+      +(height?' ht="'+height+'" customHeight="1"':"")
+      +">"+cs.join("")+"</row>");
+    return r;
   }
-  var meta=[
-    "SIMAJM · CV. ANUGRAH JAYA MANDIRI",
-    data.title,
-    "Departemen: "+data.dept+" · Diexport oleh: "+me.user+" ("+me.dept+")",
-    "Tanggal/jam export: "+stamp.label,
-    "Jumlah baris: "+data.rows.length+(data.totals?" (total di baris terakhir)":"")
+  /* Kop: logo AJM di baris 1, lalu nama, alamat, telepon perusahaan */
+  addRow([""],0,54,false);
+  addRow([COMPANY.name],1,20,true);
+  addRow([COMPANY.address],2,15,true);
+  addRow(["Telp. "+COMPANY.phone],2,15,true);
+  addRow([""],10,7,false);
+  addRow([data.title],3,22,true);
+  addRow(["Departemen laporan: "+data.dept],4,15,true);
+  addRow([exportByLine()],11,15,true);
+  addRow(["Tanggal/jam export: "+stamp.label],4,15,true);
+  addRow(["Jumlah baris: "+data.rows.length
+    +(data.totals?" (total di baris terakhir)":"")],4,15,true);
+  addRow([""],0,7,false);
+  var headerRow=addRow(data.columns,5,30,false);
+  data.rows.forEach(function(row){addRow(row,[6,7],null,false);});
+  if(data.totals)addRow(data.totals,[8,9],null,false);
+  var lastRow=r;
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>'
+    +'<fonts count="8">'
+    +'<font><sz val="11"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="14"/><color rgb="FF0B2A4A"/><name val="Calibri"/></font>'
+    +'<font><sz val="10"/><color rgb="FF334155"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="15"/><color rgb="FF0B2A4A"/><name val="Calibri"/></font>'
+    +'<font><sz val="10"/><color rgb="FF5B6B82"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="11"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="10"/><color rgb="FF0B2A4A"/><name val="Calibri"/></font>'
+    +"</fonts>"
+    +'<fills count="4"><fill><patternFill patternType="none"/></fill>'
+    +'<fill><patternFill patternType="gray125"/></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FF0B2A4A"/>'
+    +'<bgColor rgb="FF0B2A4A"/></patternFill></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFE3EEFB"/>'
+    +'<bgColor rgb="FFE3EEFB"/></patternFill></fill></fills>'
+    +'<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>'
+    +'<border><left style="thin"><color rgb="FFD7DEE8"/></left>'
+    +'<right style="thin"><color rgb="FFD7DEE8"/></right>'
+    +'<top style="thin"><color rgb="FFD7DEE8"/></top>'
+    +'<bottom style="thin"><color rgb="FFD7DEE8"/></bottom><diagonal/></border>'
+    +'<border><left/><right/><top/>'
+    +'<bottom style="medium"><color rgb="FF0B2A4A"/></bottom>'
+    +"<diagonal/></border></borders>"
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    +'<cellXfs count="12">'
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="5" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" horizontal="center" vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'
+    +'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" indent="1"/></xf>'
+    +'<xf numFmtId="0" fontId="6" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'
+    +'<xf numFmtId="164" fontId="6" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" indent="1"/></xf>'
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1"/>'
+    +'<xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
+    +"</cellXfs>"
+    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    +"</styleSheet>";
+  var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+    +'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+    +'<dimension ref="A1:'+lastCol+lastRow+'"/>'
+    +'<sheetViews><sheetView workbookViewId="0">'
+    +'<pane ySplit="'+headerRow+'" topLeftCell="A'+(headerRow+1)
+    +'" activePane="bottomLeft" state="frozen"/>'
+    +'<selection pane="bottomLeft" activeCell="A'+(headerRow+1)
+    +'" sqref="A'+(headerRow+1)+'"/></sheetView></sheetViews>'
+    +'<sheetFormatPr defaultRowHeight="15"/>'
+    +"<cols>"+data.widths.map(function(w,i){
+        return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'
+          +Math.max(9,Math.min(46,Math.round(w/7*10)/10))
+          +'" customWidth="1"/>';}).join("")+"</cols>"
+    +"<sheetData>"+rows.join("")+"</sheetData>"
+    +(merges.length?'<mergeCells count="'+merges.length+'">'
+      +merges.map(function(m){return '<mergeCell ref="'+m+'"/>';}).join("")
+      +"</mergeCells>":"")
+    +'<pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" '
+    +'header="0.25" footer="0.25"/>'
+    +'<pageSetup paperSize="9" orientation="'
+    +(n>5?"landscape":"portrait")
+    +'" fitToWidth="1" fitToHeight="0"/>'
+    +"<headerFooter><oddFooter>"
+    +"<left>&amp;8"+xmlEsc(exportByLine()+" · "+stamp.label)+"</left>"
+    +"<center>&amp;8"+xmlEsc(COMPANY.name+" · Telp. "+COMPANY.phone)+"</center>"
+    +"<right>&amp;8Halaman &amp;P dari &amp;N</right>"
+    +"</oddFooter></headerFooter>"
+    +'<drawing r:id="rId1"/></worksheet>';
+  var drawing='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    +'<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" '
+    +'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+    +"<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff>"
+    +"<xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>"
+    +'<xdr:ext cx="1714500" cy="683800"/>'
+    +'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo AJM"/>'
+    +'<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
+    +'<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/>'
+    +"<a:stretch><a:fillRect/></a:stretch></xdr:blipFill>"
+    +'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1714500" cy="683800"/></a:xfrm>'
+    +'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'
+    +"<xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>";
+  function rels(items){
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+      +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      +items+"</Relationships>";
+  }
+  var relBase="http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+  var enc=new TextEncoder();
+  function txt(s){return enc.encode(s);}
+  var entries=[
+    {name:"[Content_Types].xml",data:txt(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+      +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      +'<Default Extension="xml" ContentType="application/xml"/>'
+      +'<Default Extension="jpg" ContentType="image/jpeg"/>'
+      +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      +'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      +'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'
+      +'<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+      +"</Types>")},
+    {name:"_rels/.rels",data:txt(rels(
+      '<Relationship Id="rId1" Type="'+relBase+'officeDocument" Target="xl/workbook.xml"/>'
+      +'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'))},
+    {name:"docProps/core.xml",data:txt(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+      +'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
+      +'xmlns:dc="http://purl.org/dc/elements/1.1/" '
+      +'xmlns:dcterms="http://purl.org/dc/terms/" '
+      +'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+      +"<dc:title>"+xmlEsc(data.title+" · "+COMPANY.name)+"</dc:title>"
+      +"<dc:creator>"+xmlEsc(exporterLabel()+" ("+(me?me.dept:"")+")")+"</dc:creator>"
+      +"<cp:lastModifiedBy>"+xmlEsc(exporterLabel())+"</cp:lastModifiedBy>"
+      +'<dcterms:created xsi:type="dcterms:W3CDTF">'
+      +new Date().toISOString()+"</dcterms:created></cp:coreProperties>")},
+    {name:"xl/workbook.xml",data:txt(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+      +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+      +'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      +'<sheets><sheet name="Laporan" sheetId="1" r:id="rId1"/></sheets>'
+      +'<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">'
+      +"'Laporan'!$"+headerRow+":$"+headerRow+"</definedName></definedNames>"
+      +"</workbook>")},
+    {name:"xl/_rels/workbook.xml.rels",data:txt(rels(
+      '<Relationship Id="rId1" Type="'+relBase+'worksheet" Target="worksheets/sheet1.xml"/>'
+      +'<Relationship Id="rId2" Type="'+relBase+'styles" Target="styles.xml"/>'))},
+    {name:"xl/worksheets/sheet1.xml",data:txt(sheet)},
+    {name:"xl/worksheets/_rels/sheet1.xml.rels",data:txt(rels(
+      '<Relationship Id="rId1" Type="'+relBase+'drawing" Target="../drawings/drawing1.xml"/>'))},
+    {name:"xl/drawings/drawing1.xml",data:txt(drawing)},
+    {name:"xl/drawings/_rels/drawing1.xml.rels",data:txt(rels(
+      '<Relationship Id="rId1" Type="'+relBase+'image" Target="../media/logo-ajm.jpg"/>'))},
+    {name:"xl/media/logo-ajm.jpg",data:logoBytes()},
+    {name:"xl/styles.xml",data:txt(styles)}
   ];
-  var xml='<?xml version="1.0" encoding="UTF-8"?>\n'
-    +'<?mso-application progid="Excel.Sheet"?>\n'
-    +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
-    +'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
-    +"<Styles>"
-    +'<Style ss:ID="title"><Font ss:Bold="1" ss:Size="15" ss:Color="#0B2A4A"/></Style>'
-    +'<Style ss:ID="meta"><Font ss:Size="10" ss:Color="#5B6B82"/></Style>'
-    +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/>'
-    +'<Interior ss:Color="#0B2A4A" ss:Pattern="Solid"/>'
-    +'<Alignment ss:WrapText="1" ss:Vertical="Center"/></Style>'
-    +'<Style ss:ID="cell"><Alignment ss:WrapText="1" ss:Vertical="Top"/></Style>'
-    +'<Style ss:ID="num"><Alignment ss:Vertical="Top"/>'
-    +'<NumberFormat ss:Format="#,##0.00"/></Style>'
-    +'<Style ss:ID="total"><Font ss:Bold="1"/>'
-    +'<Interior ss:Color="#E3EEFB" ss:Pattern="Solid"/>'
-    +'<Alignment ss:WrapText="1" ss:Vertical="Top"/></Style>'
-    +"</Styles>"
-    +'<Worksheet ss:Name="Laporan"><Table>'
-    +data.widths.map(function(w){
-        return '<Column ss:Width="'+Math.max(55,Math.min(320,w))+'"/>';}).join("")
-    +meta.map(function(line,i){
-        return '<Row><Cell ss:MergeAcross="'+(n-1)+'" ss:StyleID="'
-          +(i===1?"title":"meta")+'"><Data ss:Type="String">'
-          +xmlEsc(line)+"</Data></Cell></Row>";}).join("")
-    +"<Row></Row>"
-    +row(data.columns,"head")
-    +data.rows.map(function(r){return row(r);}).join("")
-    +(data.totals?row(data.totals,"total"):"")
-    +"</Table>"
-    +'<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">'
-    +"<FreezePanes/><FrozenNoSplit/><SplitHorizontal>"
-    +(meta.length+2)+"</SplitHorizontal><TopRowBottomPane>"
-    +(meta.length+2)+"</TopRowBottomPane>"
-    +"<PageSetup><Layout ss:Orientation=\""
-    +(n>5?"Landscape":"Portrait")
-    +'\"/><PageMargins ss:Left="0.35" ss:Right="0.35" ss:Top="0.45" ss:Bottom="0.45"/>'
-    +"</PageSetup><Print><FitToPage/></Print>"
-    +"</WorksheetOptions></Worksheet></Workbook>";
-  return new Blob(["\ufeff"+xml],
-    {type:"application/vnd.ms-excel;charset=utf-8"});
+  return new Blob(zipStore(entries),
+    {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
 function pdfText(s){
   var map={"✓":"OK","⚠":"!","✕":"X","—":"-","–":"-","“":'"',"”":'"',
@@ -3068,29 +3408,58 @@ function buildPdf(data,stamp){
     return max*lineH+6;
   }
   var pages=[],cur=null;
+  /* Kop perusahaan: logo AJM kiri, nama + alamat + telepon di kanan */
+  function kop(logoW,logoH,compSize,addrSize){
+    var top=H-margin+14;
+    cur.ops.push("q "+logoW+" 0 0 "+logoH+" "+margin+" "+(top-logoH)
+      +" cm /Im1 Do Q");
+    var tx=margin+logoW+16,tw=avail-logoW-16,y=top-compSize;
+    cur.ops.push("BT /F2 "+compSize+" Tf 0.043 0.165 0.290 rg "+tx+" "+y
+      +" Td ("+pdfText(COMPANY.name)+") Tj ET");
+    y-=compSize+4;
+    wrapPdf(COMPANY.address,Math.max(20,Math.floor(tw/(addrSize*0.5))))
+      .forEach(function(line){
+        cur.ops.push("BT /F1 "+addrSize+" Tf 0.20 0.26 0.33 rg "+tx+" "+y
+          +" Td ("+pdfText(line)+") Tj ET");
+        y-=addrSize+3.5;
+      });
+    cur.ops.push("BT /F1 "+addrSize+" Tf 0.20 0.26 0.33 rg "+tx+" "+y
+      +" Td ("+pdfText("Telp. "+COMPANY.phone)+") Tj ET");
+    y-=addrSize+3.5;
+    var bottom=Math.min(top-logoH,y+4);
+    cur.ops.push("0.043 0.165 0.290 RG 1.4 w "+margin+" "+(bottom-5)
+      +" m "+(margin+avail)+" "+(bottom-5)+" l S");
+    cur.y=bottom-5;
+  }
+  function metaLine(line,bold){
+    cur.ops.push("BT "+(bold?"/F2":"/F1")+" 9 Tf "
+      +(bold?"0.043 0.165 0.290":"0.35 0.42 0.51")+" rg "+margin+" "+cur.y
+      +" Td ("+pdfText(line)+") Tj ET");
+    cur.y-=13;
+  }
   function newPage(first){
     cur={ops:[],y:H-margin};
     pages.push(cur);
     if(first){
-      cur.ops.push("BT /F2 15 Tf 0.043 0.165 0.290 rg "+margin+" "+cur.y
-        +" Td ("+pdfText("SIMAJM · CV. ANUGRAH JAYA MANDIRI")+") Tj ET");
-      cur.y-=21;
+      kop(138,55,15,9);
+      cur.y-=22;
       cur.ops.push("BT /F2 13 Tf 0 0 0 rg "+margin+" "+cur.y
         +" Td ("+pdfText(data.title)+") Tj ET");
       cur.y-=16;
-      ["Departemen: "+data.dept+" · Diexport oleh: "+me.user+" ("+me.dept+")",
-       "Tanggal/jam export: "+stamp.label,
-       "Jumlah baris: "+data.rows.length
-         +(data.totals?" (total di baris terakhir)":"")].forEach(function(line){
-        cur.ops.push("BT /F1 9 Tf 0.35 0.42 0.51 rg "+margin+" "+cur.y
-          +" Td ("+pdfText(line)+") Tj ET");
-        cur.y-=13;
-      });
+      metaLine("Departemen laporan: "+data.dept,false);
+      metaLine(exportByLine(),true);
+      metaLine("Tanggal/jam export: "+stamp.label,false);
+      metaLine("Jumlah baris: "+data.rows.length
+        +(data.totals?" (total di baris terakhir)":""),false);
       cur.y-=6;
     }else{
+      kop(92,37,11.5,8);
+      cur.y-=17;
       cur.ops.push("BT /F2 11 Tf 0.043 0.165 0.290 rg "+margin+" "+cur.y
         +" Td ("+pdfText(data.title+" (lanjutan)")+") Tj ET");
-      cur.y-=18;
+      cur.y-=14;
+      metaLine(exportByLine()+" · "+stamp.label,true);
+      cur.y-=4;
     }
     drawRow(data.columns,true,false);
   }
@@ -3127,37 +3496,58 @@ function buildPdf(data,stamp){
   }
   pages.forEach(function(pg,i){
     pg.ops.push("BT /F1 8 Tf 0.35 0.42 0.51 rg "+margin+" "+(margin-16)
-      +" Td ("+pdfText("SIMAJM · "+data.title)+" ) Tj ET");
+      +" Td ("+pdfText(COMPANY.name+" · Telp. "+COMPANY.phone)+" ) Tj ET");
     pg.ops.push("BT /F1 8 Tf 0.35 0.42 0.51 rg "+(W-margin-70)+" "+(margin-16)
       +" Td (Halaman "+(i+1)+" dari "+pages.length+") Tj ET");
   });
-  var objs=[];
+  var img=logoBytes(),objs=[];
   objs.push("<< /Type /Catalog /Pages 2 0 R >>");
   objs.push("<< /Type /Pages /Kids ["
-    +pages.map(function(_,i){return (5+i*2)+" 0 R";}).join(" ")
+    +pages.map(function(_,i){return (6+i*2)+" 0 R";}).join(" ")
     +"] /Count "+pages.length+" >>");
   objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
   objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  objs.push(null); /* objek 5: logo AJM (JPEG) */
   pages.forEach(function(pg,i){
     var stream=pg.ops.join("\n");
     objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] "
-      +"/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
-      +"/Contents "+(6+i*2)+" 0 R >>");
+      +"/Resources << /Font << /F1 3 0 R /F2 4 0 R >> "
+      +"/XObject << /Im1 5 0 R >> >> "
+      +"/Contents "+(7+i*2)+" 0 R >>");
     objs.push("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
   });
-  var pdf="%PDF-1.4\n",offsets=[];
+  /* Rakit PDF sebagai byte agar JPEG logo tidak rusak */
+  function latin1(s){
+    var b=new Uint8Array(s.length);
+    for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;
+    return b;
+  }
+  var parts=[],offset=0,offsets=[];
+  function push(b){parts.push(b);offset+=b.length;}
+  function pushText(s){push(latin1(s));}
+  pushText("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
   objs.forEach(function(body,i){
-    offsets.push(pdf.length);
-    pdf+=(i+1)+" 0 obj\n"+body+"\nendobj\n";
+    offsets.push(offset);
+    if(body===null){
+      pushText((i+1)+" 0 obj\n<< /Type /XObject /Subtype /Image "
+        +"/Width 346 /Height 138 /ColorSpace /DeviceRGB "
+        +"/BitsPerComponent 8 /Filter /DCTDecode /Length "+img.length
+        +" >>\nstream\n");
+      push(img);
+      pushText("\nendstream\nendobj\n");
+    }else{
+      pushText((i+1)+" 0 obj\n"+body+"\nendobj\n");
+    }
   });
-  var xref=pdf.length;
-  pdf+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+  var xref=offset;
+  var tail="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
   offsets.forEach(function(off){
-    pdf+=String(off).padStart(10,"0")+" 00000 n \n";
+    tail+=String(off).padStart(10,"0")+" 00000 n \n";
   });
-  pdf+="trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R >>\n"
+  tail+="trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R >>\n"
     +"startxref\n"+xref+"\n%%EOF";
-  return new Blob([pdf],{type:"application/pdf"});
+  pushText(tail);
+  return new Blob(parts,{type:"application/pdf"});
 }
 function doExport(kind,format){
   var parts=String(kind).split(":"),type=parts[0],id=parts[1];
@@ -3171,15 +3561,17 @@ function doExport(kind,format){
   var data=type==="sheet"?sheetExportData(id):screenExportData(id);
   var stamp=exportStamp();
   var filename="SIMAJM-"+data.slug+"-"+stamp.file
-    +(format==="pdf"?".pdf":".xls");
+    +(format==="pdf"?".pdf":".xlsx");
   downloadBlob(format==="pdf"?buildPdf(data,stamp):buildExcel(data,stamp),
     filename);
   setStatus("Export "+format.toUpperCase()+" "+data.title+" dibuat ("
     +data.rows.length+" baris).");
   popup("success","Export "+format.toUpperCase()+" berhasil",
     "File "+filename+" berisi "+data.rows.length+" baris data bagian "
-    +data.dept+", lengkap dengan judul, tanggal/jam export"
-    +(data.totals?", dan total":"")+".");
+    +data.dept+", berkop logo AJM, alamat, dan telepon perusahaan, "
+    +"lengkap dengan judul, diexport oleh "+exporterLabel()
+    +" ("+me.dept+")"
+    +", tanggal/jam export"+(data.totals?", dan total":"")+".");
 }
 function exportButtonsHtml(kind){
   return '<button type="button" class="btn ghost small" data-export-excel="'
@@ -5206,7 +5598,9 @@ function pageHelp(){
     +"defect, penyebab, disposisi, dan PIC. NG ratio dan yield otomatis; "
     +"Scrap dan NG selain Repair mengurangi stok barang jadi.<br>"
     +"• <b>Export</b>: tombol <b>Export Excel</b> dan <b>Export PDF</b> ada di "
-    +"tiap transaksi/laporan, isinya mengikuti filter dan hanya data bagian Anda.<br>"
+    +"tiap transaksi/laporan, isinya mengikuti filter dan hanya data bagian Anda. "
+    +"Hasil export berkop logo AJM, alamat, dan telepon perusahaan, lengkap dengan "
+    +"nama yang export (akun login + departemen) serta tanggal/jam export.<br>"
     +"• <b>Hak akses</b>: setiap departemen hanya melihat bagiannya sendiri. "
     +"T-code departemen lain ditolak dengan pop-up tidak ada otorisasi.<br>"
     +"• <b>Command field</b> di atas: ketik T-code (MIGO, VA02, CO11N…) lalu Enter. "
@@ -5470,8 +5864,8 @@ function render(){
         deferredPrompt = null;
       }).catch(function(){ deferredPrompt = null; });
     } else {
-      /* Belum ada prompt (iPhone, atau Chrome belum menawarkan):
-         tampilkan panduan manual sesuai perangkat. */
+      /* Belum ada tawaran install — iPhone, atau Chrome belum
+         menawarkan: tampilkan panduan manual sesuai perangkat. */
       if (!isIOS) {
         var stepsA = document.getElementById("pwaStepsAndroid");
         if (stepsA && box && !box.hidden) stepsA.hidden = false;

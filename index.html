@@ -9317,8 +9317,7 @@ function pageChat(){
   if(chatState.openId&&!t){chatState.openId=null;chatState.mobileOpen=false;}
   var filters=[["all","Semua"],["group","Grup"],["dm","Pribadi"],
     ["unread","Belum dibaca"]];
-  return scrHead(sc)
-    +'<div class="chat-shell'+(chatState.mobileOpen?" show-conv":"")+'">'
+  return '<div class="chat-shell'+(chatState.mobileOpen?" show-conv":"")+'">'
     +'<div class="chat-list-pane">'
     +'<div class="chat-list-head"><h3>💬 Chat</h3>'
     +"<p>Masuk sebagai "+esc(me.label)+" ("+esc(me.dept)

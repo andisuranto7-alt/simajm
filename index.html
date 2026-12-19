@@ -113,6 +113,18 @@ button{cursor:pointer}
 .btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
 .btn.small{min-height:40px;padding:7px 13px;font-size:14px}
 .btn.green{background:var(--green)} .btn.red{background:var(--red)}
+/* ---------- FORM TAMBAH PART (MASTER INPUT HARGA MEK1/VK11) ---------- */
+.price-form{margin:14px 0}
+.price-form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.price-form-grid .field{margin-bottom:0}
+.price-form-grid .field.wide{grid-column:span 2}
+.price-form textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface);resize:vertical}
+.price-form textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.price-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media (max-width:980px){.price-form-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.price-form-grid{grid-template-columns:1fr}
+  .price-form-grid .field.wide{grid-column:span 1}}
 .err{display:none;background:var(--red-soft);color:var(--red);border-radius:10px;
   padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:14px}
 .err.show{display:block}
@@ -1041,7 +1053,7 @@ var DEPT_DESC = {
 var DATA = {
   parts: [["P001", "PT CONTOH OTOMOTIF", "GUIDE WIRE CONTOH A", "DEMO-GW-A01", "SWMB Ø3,2", 120, 7.5, "OK"], ["P002", "PT CONTOH OTOMOTIF", "BAR CONTOH B", "DEMO-BR-B02", "SS400 Ø7,0", 260, 78, "OK"], ["P003", "PT CONTOH OTOMOTIF", "HOOK CONTOH C", "DEMO-HK-C03", "SWMB Ø4,0", 180, 17.8, "OK"], ["P004", "PT DEMO PLASTIK INDUSTRI", "BAR SEAT LOCK DEMO A", "DEMO-SL-A04", "SWMB Ø5,0", 140, 21.6, "OK"], ["P005", "PT DEMO PLASTIK INDUSTRI", "BAR SEAT LOCK DEMO B", "DEMO-SL-B05", "SWMB Ø5,0", 155, 23.9, "OK"], ["P006", "PT DEMO PLASTIK INDUSTRI", "CLIP CONTOH D", "DEMO-CL-D06", "HC67A Ø2,0", 95, 2.3, "OK"], ["P007", "PT SAMPEL METAL WORKS", "ROD SAMPEL E", "DEMO-RD-E07", "SS400 Ø6,0", 210, 46.6, "OK"], ["P008", "PT SAMPEL METAL WORKS", "GUIDE SAMPEL F", "DEMO-GD-F08", "SWMB Ø3,2", 150, 9.4, "OK"], ["P009", "PT SAMPEL METAL WORKS", "HOLDER SAMPEL G", "DEMO-HD-G09", "SWMB Ø4,0", 135, 13.3, "OK"], ["P010", "PT UJI KOMPONEN JAYA", "WIRE UJI H", "DEMO-WR-H10", "SWMB Ø3,2", 320, 20, "OK"], ["P011", "PT UJI KOMPONEN JAYA", "BAR UJI I", "DEMO-BR-I11", "SS400 Ø7,0", 190, 57, "OK"], ["P012", "PT UJI KOMPONEN JAYA", "HOOK UJI J", "DEMO-HK-J12", "SWMB Ø5,0", 230, 35.4, "OK"], ["P013", "PT CONTOH ELEKTRIK", "STAY CONTOH K", "DEMO-ST-K13", "SWMB Ø4,0", 165, 16.3, "OK"], ["P014", "PT CONTOH ELEKTRIK", "GUIDE CONTOH L", "DEMO-GD-L14", "SWMB Ø3,2", 110, 6.9, "OK"], ["P015", "PT CONTOH ELEKTRIK", "PIN CONTOH M", "DEMO-PN-M15", "SS400 Ø6,0", 80, 17.8, "OK"], ["P016", "PT DEMO PRESISI TEKNIK", "BAR DEMO N", "DEMO-BR-N16", "SWMB Ø5,0", 175, 27, "OK"], ["P017", "PT DEMO PRESISI TEKNIK", "WIRE DEMO O", "DEMO-WR-O17", "HC67A Ø2,0", 280, 6.9, "OK"], ["P018", "PT DEMO PRESISI TEKNIK", "PART DEMO P", "DEMO-PT-P18", "SWMB Ø4,0", 150, null, "Perlu lengkapi BOM"]],
   pos: [["PO-DEMO-001", "P001", 5000, 3000, 7], ["PO-DEMO-001", "P002", 2000, 1200, 7], ["PO-DEMO-002", "P003", 3000, 3000, -2], ["PO-DEMO-003", "P004", 6000, 4200, 10], ["PO-DEMO-003", "P005", 4500, 4500, -1], ["PO-DEMO-004", "P006", 8000, 5000, 14], ["PO-DEMO-005", "P007", 2500, 1500, 5], ["PO-DEMO-005", "P008", 4000, 2600, 5], ["PO-DEMO-006", "P009", 3500, 3500, -3], ["PO-DEMO-007", "P010", 3000, 1800, 9], ["PO-DEMO-007", "P011", 1800, 900, 9], ["PO-DEMO-008", "P012", 2200, 2200, -2], ["PO-DEMO-009", "P013", 4000, 2800, 12], ["PO-DEMO-009", "P014", 5500, 3300, 12], ["PO-DEMO-010", "P015", 6000, 6000, -4], ["PO-DEMO-011", "P016", 3200, 2000, 8], ["PO-DEMO-011", "P017", 7000, 4600, 8], ["PO-DEMO-012", "P018", 1000, 400, 15], ["PO-DEMO-013", "P001", 2500, 0, 21], ["PO-DEMO-014", "P004", 3000, 0, 21]],
-  customers: [["PT CONTOH OTOMOTIF"], ["PT DEMO PLASTIK INDUSTRI"], ["PT SAMPEL METAL WORKS"], ["PT UJI KOMPONEN JAYA"], ["PT CONTOH ELEKTRIK"], ["PT DEMO PRESISI TEKNIK"]],
+  customers: [["CUST-001", "PT CONTOH OTOMOTIF"], ["CUST-002", "PT DEMO PLASTIK INDUSTRI"], ["CUST-003", "PT SAMPEL METAL WORKS"], ["CUST-004", "PT UJI KOMPONEN JAYA"], ["CUST-005", "PT CONTOH ELEKTRIK"], ["CUST-006", "PT DEMO PRESISI TEKNIK"]],
   stock: [["SWMB Ø3,2", 150, 300], ["SWMB Ø4,0", 120, 200], ["SWMB Ø5,0", 100, 200], ["SS400 Ø6,0", 80, 80], ["SS400 Ø7,0", 80, 250], ["HC67A Ø2,0", 40, 30]],
   materialIn: [[-12, "SWMB Ø3,2", 180, "PT SUPPLIER CONTOH BAJA", "SJ-SUP-DEMO-01"], [-11, "SWMB Ø4,0", 150, "PT SUPPLIER CONTOH BAJA", "SJ-SUP-DEMO-02"], [-10, "SWMB Ø5,0", 260, "PT DEMO MATERIAL SUPPLY", "SJ-SUP-DEMO-03"], [-9, "SS400 Ø6,0", 110, "PT SAMPEL STEEL SUPPLY", "SJ-SUP-DEMO-04"], [-8, "SS400 Ø7,0", 90, "PT SAMPEL STEEL SUPPLY", "SJ-SUP-DEMO-05"], [-7, "HC67A Ø2,0", 60, "PT DEMO MATERIAL SUPPLY", "SJ-SUP-DEMO-06"], [-3, "SWMB Ø4,0", 80, "PT SUPPLIER CONTOH BAJA", ""], [0, "SWMB Ø3,2", 150, "PT SUPPLIER CONTOH BAJA", "SJ-SUP-DEMO-08"]],
   produksi: [[-9, "P001", 4200, "Mesin contoh 1 · Shift 1"], [-8, "P002", 1500, "Mesin contoh 2 · Shift 1"], [-8, "P003", 3200, "Mesin contoh 1 · Shift 2"], [-7, "P004", 5200, "Mesin contoh 3 · Shift 1"], [-7, "P005", 4600, "Mesin contoh 3 · Shift 2"], [-6, "P006", 6800, "Mesin contoh 4 · Shift 1"], [-6, "P007", 2100, "Mesin contoh 2 · Shift 2"], [-5, "P008", 3000, "Mesin contoh 1 · Shift 1"], [-5, "P010", 2600, "Mesin contoh 1 · Shift 2"], [-4, "P013", 3800, "Mesin contoh 5 · Shift 1"], [-3, "P014", 4500, "Mesin contoh 1 · Shift 1"], [-2, "P017", 6000, "Mesin contoh 4 · Shift 2"]],
@@ -1063,7 +1075,11 @@ function isoDays(offset){
 }
 function seed(){
   _uid=0;
-  var parts=DATA.parts.map(function(p){return{id:p[0],customer:p[1],name:p[2],code:p[3]||"",
+  var customers=DATA.customers.map(function(c){return{code:c[0],name:c[1]};});
+  var custCode={};
+  customers.forEach(function(c){custCode[c.name]=c.code;});
+  var parts=DATA.parts.map(function(p){return{id:p[0],customer:p[1],
+    customerCode:custCode[p[1]]||"",name:p[2],code:p[3]||"",
     material:p[4]||"",length:p[5],gram:p[6]};});
   var pos=DATA.pos.map(function(p){
     return{id:uid("po"),po:p[0],partId:p[1],total:p[2],
@@ -1096,8 +1112,20 @@ function seed(){
           &&!materialIn[i].qcId){materialIn[i].qcId=q.id;break;}
     }
   });
+  /* Master input harga: satu record harga jual per part, lengkap dengan
+     kode/nama customer dan periode berlaku tahun berjalan. */
+  var tahun=new Date().getFullYear();
+  var priceRecords=parts.map(function(pt){return{
+    id:uid("prc"),customerCode:pt.customerCode,customer:pt.customer,
+    partId:pt.id,code:pt.code,name:pt.name,material:pt.material,gram:pt.gram,
+    hargaBeli:DATA.priceMat[pt.material]==null?"":DATA.priceMat[pt.material],
+    harga:DATA.pricePart[pt.id]==null?"":DATA.pricePart[pt.id],
+    currency:"IDR",unit:"pcs",
+    periodFrom:tahun+"-01-01",periodTo:tahun+"-12-31",
+    status:"Aktif",note:""};});
   return{parts:parts,pos:pos,stock:stock,materialIn:materialIn,
-    produksi:produksi,delivery:delivery,qc:qc,
+    produksi:produksi,delivery:delivery,qc:qc,customers:customers,
+    priceRecords:priceRecords,
     priceMat:Object.assign({},DATA.priceMat),
     pricePart:Object.assign({},DATA.pricePart),
     fgSaldo:Object.assign({},DATA.fgSaldo)};
@@ -1107,7 +1135,7 @@ var me=null;
 var page="home";
 var detailCustomer="";
 var dashDept=null;
-var ui={q:{},closedMods:{}};
+var ui={q:{},closedMods:{},showPriceForm:false};
 var statusText="Siap.",statusKind="ok";
 
 /* ================= BANTUAN ================= */
@@ -1283,9 +1311,102 @@ function fgOf(partId){
 }
 function customerList(){
   var seen={},out=[];
-  DATA.customers.forEach(function(c){if(!seen[c[0]]){seen[c[0]]=1;out.push(c[0]);}});
+  (S.customers||[]).forEach(function(c){if(c.name&&!seen[c.name]){seen[c.name]=1;out.push(c.name);}});
   S.parts.forEach(function(p){if(p.customer&&!seen[p.customer]){seen[p.customer]=1;out.push(p.customer);}});
   return out;
+}
+function customerByCode(code){
+  code=String(code||"").trim().toUpperCase();if(!code)return null;
+  return (S.customers||[]).filter(function(c){
+    return String(c.code).toUpperCase()===code;})[0]||null;
+}
+function customerByName(name){
+  name=String(name||"").trim().toLowerCase();if(!name)return null;
+  return (S.customers||[]).filter(function(c){
+    return String(c.name).toLowerCase()===name;})[0]||null;
+}
+function customerCodeOf(name){
+  var c=customerByName(name);return c?c.code:"";
+}
+function nextCustomerCode(){
+  var max=0;
+  (S.customers||[]).forEach(function(c){
+    var m=/^(\d+)$/.exec(String(c.code||"").replace(/^CUST-/i,""));
+    if(m)max=Math.max(max,Number(m[1]));});
+  return "CUST-"+String(max+1).padStart(3,"0");
+}
+/* Daftarkan customer baru; kode/nama yang sudah dipakai customer lain ditolak. */
+function ensureCustomer(code,name){
+  code=String(code||"").trim().toUpperCase();
+  name=String(name||"").trim();
+  if(!code||!name)return{ok:false,msg:"Kode customer dan nama customer wajib diisi."};
+  var byCode=customerByCode(code),byName=customerByName(name);
+  if(byCode&&byCode.name.toLowerCase()!==name.toLowerCase())
+    return{ok:false,msg:"Kode customer "+code+" sudah dipakai "+byCode.name
+      +". Pakai kode lain, atau samakan nama customernya."};
+  if(byName&&String(byName.code).toUpperCase()!==code)
+    return{ok:false,msg:"Nama customer "+name+" sudah terdaftar dengan kode "
+      +byName.code+". Pakai kode "+byName.code+" supaya tidak dobel."};
+  if(byCode)return{ok:true,customer:byCode,created:false};
+  var cust={code:code,name:name};
+  S.customers.push(cust);
+  return{ok:true,customer:cust,created:true};
+}
+function nextPartId(){
+  var max=0;
+  S.parts.forEach(function(p){var m=/^P(\d+)$/.exec(p.id||"");
+    if(m)max=Math.max(max,Number(m[1]));});
+  return "P"+String(max+1).padStart(3,"0");
+}
+function priceStatusPeriode(r){
+  if(String(r.status||"Aktif").toLowerCase()!=="aktif")return "Tidak aktif";
+  var today=todayISO();
+  if(r.periodFrom&&today<r.periodFrom)return "Belum mulai";
+  if(r.periodTo&&today>r.periodTo)return "Berakhir";
+  return "Aktif";
+}
+/* Harga jual yang berlaku untuk part pada tanggal tertentu (periode harga).
+   Record aktif yang periodenya mencakup tanggal itu yang dipakai. */
+function priceForPartAt(partId,date){
+  date=date||todayISO();
+  var recs=(S.priceRecords||[]).filter(function(r){return r.partId===partId;});
+  if(!recs.length)return parseNum(S.pricePart[partId])||0;
+  var covering=recs.filter(function(r){
+    return String(r.status||"Aktif").toLowerCase()==="aktif"
+      &&(parseNum(r.harga)||0)>0
+      &&(!r.periodFrom||date>=r.periodFrom)
+      &&(!r.periodTo||date<=r.periodTo);})
+    .sort(function(a,b){return String(b.periodFrom||"")
+      .localeCompare(String(a.periodFrom||""));});
+  return covering.length?parseNum(covering[0].harga)||0:0;
+}
+/* Harga beli material yang berlaku pada tanggal tertentu: record master
+   harga aktif yang materialnya sama dan periodenya mencakup tanggal itu.
+   Bila belum ada record untuk material itu, pakai harga MEK1 saat ini. */
+function buyPriceForMaterialAt(material,date){
+  date=date||todayISO();
+  var recs=(S.priceRecords||[]).filter(function(r){
+    return r.material===material&&(parseNum(r.hargaBeli)||0)>0;});
+  if(!recs.length)return parseNum(S.priceMat[material])||0;
+  var covering=recs.filter(function(r){
+    return String(r.status||"Aktif").toLowerCase()==="aktif"
+      &&(!r.periodFrom||date>=r.periodFrom)
+      &&(!r.periodTo||date<=r.periodTo);})
+    .sort(function(a,b){return String(b.periodFrom||"")
+      .localeCompare(String(a.periodFrom||""));});
+  return covering.length?parseNum(covering[0].hargaBeli)||0:0;
+}
+/* Peta harga aktif hari ini (dipakai hitungan ringkas & peringatan). */
+function syncPricePartMap(){
+  var old=S.pricePart||{},map={};
+  S.parts.forEach(function(p){
+    var hasRecord=(S.priceRecords||[]).some(function(r){return r.partId===p.id;});
+    if(hasRecord){
+      var v=priceForPartAt(p.id,todayISO());
+      if(v>0)map[p.id]=v;
+    }else if(old[p.id]!=null)map[p.id]=old[p.id];
+  });
+  S.pricePart=map;
 }
 function customerRows(){
   return customerList().map(function(name){
@@ -1306,10 +1427,10 @@ function totals(){
   var pakaiKg=sum(S.produksi,function(x){return prodKg(x);});
   var stokAkhir=sum(S.stock,function(s){var v=stokAkhirOf(s);return v==null?0:v;});
   var nilaiBeli=sum(S.materialIn,function(m){
-    return (parseNum(m.qty)||0)*(parseNum(S.priceMat[m.material])||0);});
+    return (parseNum(m.qty)||0)*buyPriceForMaterialAt(m.material,m.date);});
   var nilaiJual=sum(S.delivery,function(d){
     var po=poById(d.poId);
-    return (parseNum(d.qty)||0)*(po?(parseNum(S.pricePart[po.partId])||0):0);});
+    return (parseNum(d.qty)||0)*(po?priceForPartAt(po.partId,d.date):0);});
   return{
     totalPO:totalPO,sisaPO:sisaPO,terkirimPO:totalPO-sisaPO,
     openPO:S.pos.filter(function(p){return poSisa(p)>0;}).length,
@@ -1325,7 +1446,8 @@ function totals(){
     qcOkQty:sum(S.qc,function(q){return qcNums(q).ok;}),
     qcNgQty:sum(S.qc,function(q){return parseNum(q.qtyNg)||0;}),
     qcScrapQty:sum(S.qc,function(q){return parseNum(q.qtyScrap)||0;}),
-    hargaMatBelum:S.stock.filter(function(s){return !(parseNum(S.priceMat[stockKey(s)])>0);}).length,
+    hargaMatBelum:S.stock.filter(function(s){return !(buyPriceForMaterialAt(stockKey(s),todayISO())>0);}).length,
+    hargaPartBelum:S.parts.filter(function(p){return !(priceForPartAt(p.id,todayISO())>0);}).length,
     fgNet:sum(S.produksi,function(x){return parseNum(x.qty)||0;})
       -sum(S.delivery,function(d){return parseNum(d.qty)||0;}),
     fgMinus:S.parts.filter(function(p){var f=fgOf(p.id);
@@ -1345,6 +1467,8 @@ function alerts(){
     +" part stok barang jadinya minus di MB52."});
   if(t.hargaMatBelum)out.push({c:"amber",goto:"harga",
     t:t.hargaMatBelum+" material harga belinya belum diisi Finance (MEK1/VK11), nilai Rp-nya belum lengkap."});
+  if(t.hargaPartBelum)out.push({c:"amber",goto:"harga",
+    t:t.hargaPartBelum+" part harga jual periode ini belum diisi Finance (VK11), nilai penjualannya belum lengkap."});
   return out.filter(function(a){return canViewId(a.goto);});
 }
 function alertsHtml(){
@@ -1517,7 +1641,7 @@ var SCREENS=[
   desc:"Input QC seperti Excel: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat, penyebab, disposisi (repair/scrap/retur/sortasi), dan PIC. NG ratio dan yield terhitung otomatis."},
  {id:"harga",tcode:"MEK1",aliases:["VK11","MEK2","VK12"],title:"Kondisi Harga — Purchasing & Sales Price",
   module:"FI · Finance",modCode:"FI",edit:["Finance"],view:["Finance"],
-  desc:"Finance mengisi harga beli material (Rp/Kg) dan harga jual part (Rp/pcs). Balance Rp terhitung dari harga ini."},
+  desc:"Master input harga: tombol Tambah Part dengan kode customer, nama customer, kode/nama part, material, gram/pcs, harga beli Rp/Kg, harga jual Rp/pcs, mata uang, satuan, periode berlaku (mulai–selesai), status aktif, dan catatan. Balance Rp terhitung dari harga sesuai periode."},
  {id:"balance",tcode:"KE30",aliases:["FBL3N","S_ALR_87013611"],title:"Balance Owner — Profitability",
   module:"FI · Finance",modCode:"FI",edit:[],view:["Finance"],
   desc:"Balance material Kg dan Rp serta gap pembelian vs penjualan."},
@@ -1598,8 +1722,8 @@ var TCODE_INFO={
   QA32:{name:"Pemeriksaan QC NG/Scrap — Inspection Lots",use:"Input QC: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat/defect, penyebab, disposisi (repair, scrap, retur, sortasi), PIC, dan catatan. NG ratio % dan yield terhitung otomatis; NG/Scrap mengurangi stok barang jadi yang bisa dikirim. Khusus QC, Owner, dan Admin."},
   QA01:{name:"Buat Inspection Lot (alias QA32)",use:"Di SAP membuat lot pemeriksaan manual. Di SIMAJM lot terbentuk sendiri dari MIGO, hasilnya diisi di QA32."},
   QE51N:{name:"Catat Hasil Pemeriksaan NG/Scrap (alias QA32)",use:"Di SAP mencatat hasil inspeksi QC. Di SIMAJM membuka Pemeriksaan QC NG/Scrap QA32."},
-  MEK1:{name:"Harga Beli Material — Purchasing Price",use:"Finance mengisi harga beli material Rp/Kg per material. Dipakai menghitung nilai pembelian dan gap Rp di Balance Owner KE30. Di layar yang sama ada harga jual VK11."},
-  VK11:{name:"Harga Jual Part — Sales Price",use:"Finance mengisi harga jual part Rp/pcs per part. Dipakai menghitung nilai penjualan dan gap Rp di Balance Owner KE30. Membuka layar harga yang sama dengan MEK1."},
+  MEK1:{name:"Master Input Harga — Harga Beli Material",use:"Finance mengisi harga beli material Rp/Kg per material. Dipakai menghitung nilai pembelian dan gap Rp di Balance Owner KE30. Di layar yang sama ada Master Input Harga Jual Part VK11 lengkap dengan tombol Tambah Part."},
+  VK11:{name:"Master Input Harga Jual Part — Tambah Part",use:"Finance/Owner/Admin menekan Tambah Part lalu mengisi kode customer, nama customer (saling mengisi dari master customer), kode part, nama part, material, gram/pcs, harga beli material Rp/Kg, harga jual Rp/pcs, mata uang, satuan, periode berlaku mulai–selesai, status aktif, dan catatan. Part baru langsung masuk Master Part/BOM MM02 dan daftar harga; harga dipakai Balance Owner KE30 sesuai periode. Membuka layar harga yang sama dengan MEK1."},
   MEK2:{name:"Ubah Harga Beli (alias MEK1)",use:"Di SAP mengubah kondisi harga pembelian. Di SIMAJM membuka Kondisi Harga MEK1/VK11."},
   VK12:{name:"Ubah Harga Jual (alias VK11)",use:"Di SAP mengubah kondisi harga penjualan. Di SIMAJM membuka Kondisi Harga MEK1/VK11."},
   KE30:{name:"Balance Owner — Profitability",use:"Khusus Owner/Finance/Admin: balance material masuk vs terpakai (gap Kg), nilai beli vs jual (gap Rp), sisa PO per customer, stok, dan ringkasan tiap departemen."},
@@ -1767,7 +1891,7 @@ materialIn:{
     {key:"cek",label:"Cek",cek:true,w:170}
   ],
   compute:function(m){
-    var harga=parseNum(S.priceMat[m.material]);
+    var harga=buyPriceForMaterialAt(m.material,m.date);
     var cek;
     if(!m.date||!m.material||!((parseNum(m.qty)||0)>0)||!m.supplier)
       cek=cekWarn("Lengkapi tanggal/material/qty/supplier");
@@ -1834,12 +1958,13 @@ part:{
     var max=0;
     S.parts.forEach(function(p){var m=/^P(\d+)$/.exec(p.id||"");
       if(m)max=Math.max(max,Number(m[1]));});
-    return{id:"P"+String(max+1).padStart(3,"0"),customer:"",name:"",code:"",
-      material:"",length:"",gram:""};
+    return{id:"P"+String(max+1).padStart(3,"0"),customer:"",customerCode:"",
+      name:"",code:"",material:"",length:"",gram:""};
   },
   columns:[
     {key:"id",label:"Part ID",type:"text",w:95},
-    {key:"customer",label:"Customer",sub:"dropdown / ketik baru",type:"customer",w:290},
+    {key:"customerCode",label:"Kode Customer",sub:"dropdown / ketik baru",type:"custcode",w:145},
+    {key:"customer",label:"Nama Customer",sub:"dropdown / ketik baru",type:"customer",w:290},
     {key:"name",label:"Nama Part",type:"text",w:280},
     {key:"code",label:"Kode Part",type:"text",w:210},
     {key:"material",label:"Material",sub:"dropdown stok",type:"material",w:160},
@@ -1851,6 +1976,7 @@ part:{
     var dup=S.parts.filter(function(x){return x.id===p.id;}).length>1;
     var cek;
     if(!p.id||!p.customer||!p.name)cek=cekWarn("Lengkapi ID/customer/nama");
+    else if(!p.customerCode)cek=cekWarn("Kode customer belum diisi");
     else if(dup)cek=cekBad("Part ID dobel");
     else if(!p.material||!(parseNum(p.gram)>0))cek=cekWarn("Perlu lengkapi BOM");
     else cek=cekOk();
@@ -2079,32 +2205,86 @@ priceMat:{
   ],
   compute:function(r){
     var harga=parseNum(r.harga);
+    var nilai=sum(S.materialIn,function(m){
+      return m.material===r.material
+        ?(parseNum(m.qty)||0)*buyPriceForMaterialAt(m.material,m.date):0;});
     return{values:{masuk:fmtIn(masukOf(r.material)),
-      nilai:harga?rp(masukOf(r.material)*harga):"Rp0"},
+      nilai:rp(nilai)},
       cek:harga>0?cekOk():cekWarn("Harga belum diisi")};
   },
   footer:{nilai:function(){return rp(totals().nilaiBeli);}},
   chips:function(){return[];}
 },
 pricePart:{
-  screen:"harga",allowAdd:false,allowDelete:false,
-  searchPh:"Cari part / customer…",
-  note:"Baris mengikuti master part. Isi harga jual per pcs; nilai penjualan dan gap Rp terhitung otomatis.",
-  rows:function(){return S.parts.map(function(p){
-    return{id:"pp-"+p.id,partId:p.id,name:p.name,customer:p.customer,
-      harga:S.pricePart[p.id]==null?"":S.pricePart[p.id]};});},
+  screen:"harga",addLabel:"+ Tambah Baris Harga",allowAdd:true,allowDelete:true,
+  searchPh:"Cari kode customer, nama customer, kode part, nama part, material, periode…",
+  note:"Master Input Harga Jual Part (VK11). Tombol Tambah Part di atas membuat part baru sekaligus harganya. Baris di tabel ini bisa dicari dan diedit langsung seperti Excel: kode customer dan nama customer saling mengisi dari master customer, perubahan nama/kode part, material, dan gram/pcs ikut memperbarui Master Part & BOM (MM02). Harga jual dipakai menghitung nilai penjualan dan gap Rp Balance Owner sesuai periode berlaku dan status aktifnya.",
+  rows:function(){return S.priceRecords;},
+  newRow:function(){
+    var tahun=new Date().getFullYear();
+    return{id:uid("prc"),customerCode:"",customer:"",partId:"",code:"",
+      name:"",material:"",gram:"",hargaBeli:"",harga:"",currency:"IDR",
+      unit:"pcs",periodFrom:todayISO(),periodTo:tahun+"-12-31",
+      status:"Aktif",note:""};
+  },
   columns:[
-    {key:"partId",label:"Part ID",type:"text",w:95},
-    {key:"name",label:"Nama Part",type:"text",w:280},
-    {key:"customer",label:"Customer",type:"text",w:280},
-    {key:"harga",label:"Harga Jual",sub:"Rp / pcs",type:"int",w:150,r:true},
-    {key:"cek",label:"Cek",cek:true,w:180}
+    {key:"customerCode",label:"Kode Customer",sub:"dropdown master",type:"custcode",w:145},
+    {key:"customer",label:"Nama Customer",sub:"dropdown master",type:"customer",w:270},
+    {key:"partId",label:"Part ID",sub:"dari master part",type:"text",w:95},
+    {key:"code",label:"Kode Part",type:"text",w:190},
+    {key:"name",label:"Nama Part",type:"text",w:260},
+    {key:"material",label:"Material",sub:"dropdown stok",type:"material",w:155},
+    {key:"gram",label:"Gram / pcs",sub:"BOM",type:"num",w:105,r:true},
+    {key:"hargaBeli",label:"Harga Beli Material",sub:"Rp / Kg",type:"int",w:155,r:true},
+    {key:"harga",label:"Harga Jual",sub:"Rp / pcs",type:"int",w:145,r:true},
+    {key:"currency",label:"Mata Uang",type:"currency",w:105},
+    {key:"unit",label:"Satuan",type:"unitHarga",w:90},
+    {key:"periodFrom",label:"Periode Mulai",sub:"berlaku dari",type:"date",w:140},
+    {key:"periodTo",label:"Periode Selesai",sub:"berlaku sampai",type:"date",w:145},
+    {key:"status",label:"Status Aktif",type:"statusAktif",w:125},
+    {key:"statusPeriode",label:"Status Periode",calc:true,w:130},
+    {key:"note",label:"Catatan",type:"text",w:210},
+    {key:"cek",label:"Cek",cek:true,w:230}
   ],
   compute:function(r){
-    return{values:{},cek:(parseNum(r.harga)>0)?cekOk():cekWarn("Harga belum diisi")};
+    var cek,byCode=customerByCode(r.customerCode),byName=customerByName(r.customer);
+    var overlap=(S.priceRecords||[]).some(function(x){
+      return x.id!==r.id&&r.partId&&x.partId===r.partId
+        &&String(x.status||"Aktif").toLowerCase()==="aktif"
+        &&String(r.status||"Aktif").toLowerCase()==="aktif"
+        &&(!r.periodFrom||!x.periodTo||r.periodFrom<=x.periodTo)
+        &&(!r.periodTo||!x.periodFrom||r.periodTo>=x.periodFrom);});
+    if(!r.customerCode||!r.customer)
+      cek=cekWarn("Lengkapi kode customer dan nama customer");
+    else if(byCode&&byCode.name.toLowerCase()!==String(r.customer).toLowerCase())
+      cek=cekBad("Kode customer milik "+byCode.name);
+    else if(byName&&String(byName.code).toUpperCase()!==String(r.customerCode).toUpperCase())
+      cek=cekBad("Nama customer berkode "+byName.code);
+    else if(!r.code||!r.name)cek=cekWarn("Lengkapi kode part dan nama part");
+    else if(!r.periodFrom||!r.periodTo)
+      cek=cekWarn("Lengkapi periode mulai dan periode selesai");
+    else if(r.periodTo<r.periodFrom)
+      cek=cekBad("Periode selesai sebelum periode mulai");
+    else if(!(parseNum(r.harga)>0))cek=cekWarn("Harga jual belum diisi");
+    else if(overlap)cek=cekBad("Periode harga dobel untuk part ini");
+    else if(priceStatusPeriode(r)==="Berakhir")
+      cek=cekWarn("Periode harga sudah berakhir");
+    else if(priceStatusPeriode(r)==="Belum mulai")
+      cek=cekWarn("Periode harga belum mulai");
+    else if(priceStatusPeriode(r)==="Tidak aktif")
+      cek=cekWarn("Harga tidak aktif");
+    else cek=cekOk();
+    return{values:{statusPeriode:priceStatusPeriode(r)},cek:cek};
   },
   footer:{},
-  chips:function(){return[];}
+  chips:function(){
+    var aktif=S.priceRecords.filter(function(r){
+      return priceStatusPeriode(r)==="Aktif"&&(parseNum(r.harga)>0);}).length;
+    return[{lab:"Record harga part",val:num(S.priceRecords.length)+" baris"},
+      {lab:"Harga aktif periode ini",val:num(aktif)+" baris"},
+      {lab:"Part harga belum terisi",val:num(totals().hargaPartBelum)+" part"},
+      {lab:"Customer",val:num(customerList().length)}];
+  }
 }
 };
 function canEditSheet(sheetId){
@@ -2125,7 +2305,8 @@ function visibleCols(sheetId){
     if(sheetId==="customer"&&col.key==="bom")return canViewId("part");
     if((sheetId==="delivery"||sheetId==="produksi")&&col.key==="stokFG")
       return canViewId("stock");
-    if((sheetId==="part"||sheetId==="fgStock")&&col.key==="customer")
+    if((sheetId==="part"||sheetId==="fgStock")
+        &&(col.key==="customer"||col.key==="customerCode"))
       return canViewId("customer");
     return true;
   });
@@ -2138,9 +2319,28 @@ function datalistsHtml(){
   if(page==="materialIn"||page==="part")
     out+='<datalist id="dl-materials">'+S.stock.map(function(st){
       return '<option value="'+esc(stockKey(st))+'"></option>';}).join("")+"</datalist>";
-  if(page==="part"&&canViewId("customer"))
+  if((page==="part"&&canViewId("customer"))||page==="harga"){
     out+='<datalist id="dl-customers">'+customerList().map(function(c){
-      return '<option value="'+esc(c)+'"></option>';}).join("")+"</datalist>";
+      return '<option value="'+esc(c)+'"></option>';}).join("")+"</datalist>"
+      +'<datalist id="dl-cust-codes">'+(S.customers||[]).map(function(c){
+        return '<option value="'+esc(c.code)+'">'+esc(c.name)+"</option>";}).join("")
+      +"</datalist>";
+  }
+  if(page==="harga"){
+    out+='<datalist id="dl-materials">'+S.stock.map(function(st){
+        return '<option value="'+esc(stockKey(st))+'"></option>';}).join("")+"</datalist>"
+      +'<datalist id="dl-part-ids">'+S.parts.map(function(pt){
+        return '<option value="'+esc(pt.id)+'">'+esc(pt.code+" · "+pt.name)+"</option>";}).join("")
+      +"</datalist>"
+      +'<datalist id="dl-currency"><option value="IDR"></option>'
+      +'<option value="USD"></option><option value="JPY"></option>'
+      +'<option value="SGD"></option></datalist>'
+      +'<datalist id="dl-unit-harga"><option value="pcs"></option>'
+      +'<option value="set"></option><option value="Kg"></option>'
+      +'<option value="unit"></option></datalist>'
+      +'<datalist id="dl-status-aktif"><option value="Aktif"></option>'
+      +'<option value="Tidak Aktif"></option></datalist>';
+  }
   if(page==="delivery")
     out+='<datalist id="dl-pos">'+S.pos.filter(function(p){return poSisa(p)>0;})
       .map(function(p){
@@ -2180,6 +2380,11 @@ function cellInputHtml(sheetId,col,row,editable){
   else if(col.type==="po"){var po=poById(v);val=po?poLabel(po):"";list=' list="dl-pos"';}
   else if(col.type==="material"){val=v||"";list=' list="dl-materials"';}
   else if(col.type==="customer"){val=v||"";list=' list="dl-customers"';}
+  else if(col.type==="custcode"){val=v||"";list=' list="dl-cust-codes"';}
+  else if(col.type==="currency"){val=v||"";list=' list="dl-currency"';}
+  else if(col.type==="unitHarga"){val=v||"";list=' list="dl-unit-harga"';}
+  else if(col.type==="statusAktif"){val=v||"";list=' list="dl-status-aktif"';}
+  else if(sheetId==="pricePart"&&col.key==="partId"){val=v||"";list=' list="dl-part-ids"';}
   else if(col.type==="result"){val=v||"";list=' list="dl-result"';}
   else if(col.type==="source"){val=v||"";list=' list="dl-source"';}
   else if(col.type==="defect"){val=v||"";list=' list="dl-defect"';}
@@ -2190,7 +2395,8 @@ function cellInputHtml(sheetId,col,row,editable){
   else if(col.type==="int")val=v==null||v===""?"":num(v);
   else val=v==null?"":String(v);
   var ph={part:"Ketik kode / nama part…",po:"Ketik No. PO / part…",
-    material:"Pilih material…",customer:"Pilih customer…"}[col.type]||"";
+    material:"Pilih material…",customer:"Pilih nama customer…",
+    custcode:"Ketik kode customer…"}[col.type]||"";
   return '<input class="cell-in'+(col.r?" r":"")+'" data-sheet="'+sheetId
     +'" data-row="'+esc(row.id)+'" data-field="'+col.key+'" data-type="'+(col.type||"text")
     +'" value="'+esc(val)+'"'+list+(ph?' placeholder="'+ph+'"':"")
@@ -2335,7 +2541,7 @@ function applyFilter(sheetId){
 
 /* ================= INPUT GRID (seperti Excel) ================= */
 var ROWS_OF={po:"pos",delivery:"delivery",materialIn:"materialIn",stock:"stock",
-  part:"parts",produksi:"produksi",qc:"qc"};
+  part:"parts",produksi:"produksi",qc:"qc",pricePart:"priceRecords"};
 function parsePartId(raw){
   var s=String(raw||"").trim();
   if(!s)return"";
@@ -2383,17 +2589,18 @@ function setCell(sheetId,rowId,field,type,raw){
     if(sv==null)delete S.fgSaldo[pid2];else S.fgSaldo[pid2]=Math.round(sv);
     return true;
   }
-  if(sheetId==="priceMat"||sheetId==="pricePart"){
+  if(sheetId==="priceMat"){
     if(field!=="harga")return true;
     var harga=parseNum(raw);
-    if(sheetId==="priceMat"){
-      var st=S.stock.filter(function(s){return "pm-"+s.id===rowId;})[0];
-      if(st){if(harga==null)delete S.priceMat[stockKey(st)];
-        else S.priceMat[stockKey(st)]=harga;}
-    }else{
-      var pid=rowId.replace(/^pp-/,"");
-      if(harga==null)delete S.pricePart[pid];else S.pricePart[pid]=harga;
-    }
+    var st=S.stock.filter(function(s){return "pm-"+s.id===rowId;})[0];
+    if(st){if(harga==null)delete S.priceMat[stockKey(st)];
+      else S.priceMat[stockKey(st)]=harga;}
+    /* Harga beli MEK1 adalah harga berjalan: hanya record master harga
+       yang periodenya mencakup hari ini yang ikut berubah, record periode
+       lain tetap memakai harga belinya sendiri. */
+    if(st)(S.priceRecords||[]).forEach(function(r){
+      if(r.material===stockKey(st)&&priceStatusPeriode(r)==="Aktif")
+        r.hargaBeli=harga==null?"":harga;});
     return true;
   }
   var arr=S[ROWS_OF[sheetId]]||[];
@@ -2429,8 +2636,79 @@ function setCell(sheetId,rowId,field,type,raw){
   if(sheetId==="part"&&field==="id"&&oldPartId&&value&&oldPartId!==value){
     S.pos.forEach(function(p){if(p.partId===oldPartId)p.partId=value;});
     S.produksi.forEach(function(x){if(x.partId===oldPartId)x.partId=value;});
+    (S.priceRecords||[]).forEach(function(r){
+      if(r.partId===oldPartId)r.partId=value;});
     if(S.pricePart[oldPartId]!=null){
       S.pricePart[value]=S.pricePart[oldPartId];delete S.pricePart[oldPartId];}
+  }
+  /* Kode customer <-> nama customer saling mengisi (master part & harga). */
+  if((sheetId==="part"||sheetId==="pricePart")
+      &&(field==="customerCode"||field==="customer")){
+    if(field==="customerCode"){
+      row.customerCode=String(row.customerCode||"").toUpperCase();
+      var byCode=customerByCode(row.customerCode);
+      if(byCode)row.customer=byCode.name;
+    }else{
+      var byName=customerByName(row.customer);
+      if(byName)row.customerCode=byName.code;
+    }
+    if(row.customerCode&&row.customer)
+      ensureCustomer(row.customerCode,row.customer);
+  }
+  if(sheetId==="part"){
+    /* Master Part/BOM -> snapshot di master harga tetap sama. */
+    (S.priceRecords||[]).forEach(function(r){
+      if(r.partId!==row.id)return;
+      r.customerCode=row.customerCode||"";r.customer=row.customer||"";
+      r.code=row.code||"";r.name=row.name||"";
+      r.material=row.material||"";r.gram=row.gram==null?"":row.gram;
+      /* Harga beli record periode lain tidak ditimpa harga MEK1 saat ini. */
+      if(r.material&&S.priceMat[r.material]!=null
+          &&priceStatusPeriode(r)==="Aktif")
+        r.hargaBeli=S.priceMat[r.material];
+    });
+    syncRowInputs(sheetId,row);
+  }
+  if(sheetId==="pricePart"){
+    if(field==="partId"&&value){
+      var mp=partById(value);
+      if(mp){
+        row.customerCode=mp.customerCode||customerCodeOf(mp.customer);
+        row.customer=mp.customer||"";row.code=mp.code||"";
+        row.name=mp.name||"";row.material=mp.material||"";
+        row.gram=mp.gram==null?"":mp.gram;
+        if(row.material&&S.priceMat[row.material]!=null)
+          row.hargaBeli=S.priceMat[row.material];
+      }
+    }
+    if(field==="material"&&row.material&&S.priceMat[row.material]!=null)
+      row.hargaBeli=S.priceMat[row.material];
+    if(field==="hargaBeli"&&row.material&&(parseNum(row.hargaBeli)>0)
+        &&priceStatusPeriode(row)==="Aktif")
+      S.priceMat[row.material]=parseNum(row.hargaBeli);
+    /* Master harga -> Master Part/BOM: part baru dibuat bila belum ada. */
+    if(row.partId){
+      var target=partById(row.partId);
+      if(!target&&row.name&&row.customer){
+        target={id:row.partId,customer:row.customer,
+          customerCode:row.customerCode||"",name:row.name,code:row.code||"",
+          material:row.material||"",length:"",gram:row.gram};
+        S.parts.push(target);
+        if(S.fgSaldo[row.partId]==null)S.fgSaldo[row.partId]=0;
+        setStatus("Part "+row.partId+" ditambahkan ke Master Part & BOM (MM02).");
+      }
+      if(target){
+        if(row.customer)target.customer=row.customer;
+        if(row.customerCode)target.customerCode=row.customerCode;
+        if(row.name)target.name=row.name;
+        if(row.code)target.code=row.code;
+        if(row.material)target.material=row.material;
+        if(row.gram!=null&&row.gram!=="")target.gram=row.gram;
+      }
+    }
+    if(row.material)ensureStock(row.material);
+    syncPricePartMap();
+    syncRowInputs(sheetId,row);
   }
   if(sheetId==="materialIn")syncQcLot(row);
   if(sheetId==="qc"&&field==="partId"&&value){
@@ -2442,6 +2720,18 @@ function setCell(sheetId,rowId,field,type,raw){
     if(disp[String(value).toLowerCase()])row.disposition=disp[String(value).toLowerCase()];
   }
   return true;
+}
+/* Perbarui sel pasangan yang saling mengisi tanpa render ulang tabel. */
+function syncRowInputs(sheetId,row){
+  ["customerCode","customer","partId","code","name","material","gram","hargaBeli"]
+    .forEach(function(f){
+      var el=document.querySelector('input[data-sheet="'+sheetId+'"][data-row="'
+        +row.id+'"][data-field="'+f+'"]');
+      if(el&&document.activeElement!==el){
+        var col=SHEETS[sheetId].columns.filter(function(c){return c.key===f;})[0];
+        if(col)el.value=cellDisplay(sheetId,col,row);
+      }
+    });
 }
 function focusCell(sheetId,rowId,field){
   var el=document.querySelector('input[data-sheet="'+sheetId+'"][data-row="'
@@ -2470,6 +2760,12 @@ function deleteRow(sheetId,rowId){
   S[ROWS_OF[sheetId]]=arr.filter(function(r){return r.id!==rowId;});
   if(sheetId==="materialIn"&&row&&row.qcId)
     S.qc=S.qc.filter(function(q){return q.id!==row.qcId||qcDone(q);});
+  if(sheetId==="pricePart")syncPricePartMap();
+  if(sheetId==="part"&&row){
+    S.priceRecords=(S.priceRecords||[]).filter(function(r){
+      return r.partId!==row.id;});
+    delete S.pricePart[row.id];
+  }
   render();
   setStatus("Baris dihapus. Angka dashboard dan balance sudah dihitung ulang.");
   popup("success","Baris dihapus",
@@ -2484,7 +2780,7 @@ var SHEET_TITLES={po:"PO Tracker",delivery:"Delivery",customer:"Rekap Customer",
   materialIn:"Material Masuk",stock:"Stok Material",fgStock:"Stok Barang Jadi",
   part:"Master Part & BOM",produksi:"Produksi",mrp:"Kebutuhan Material",
   qc:"Pemeriksaan QC NG/Scrap",priceMat:"Harga Beli Material (MEK1)",
-  pricePart:"Harga Jual Part (VK11)"};
+  pricePart:"Master Input Harga Jual Part (VK11)"};
 function exportStamp(){
   var d=new Date(),c=clockParts(d);
   function p2(n){return String(n).padStart(2,"0");}
@@ -2503,7 +2799,8 @@ function exportNum(v){
   return isNaN(n)?null:n;
 }
 var NO_TOTAL_KEYS={id:1,po:1,item:1,code:1,doc:1,sj:1,date:1,due:1,length:1,
-  gram:1,diameter:1,min:1,harga:1,pctv:1,status:1,cek:1,result:1,unit:1,
+  gram:1,diameter:1,min:1,harga:1,hargaBeli:1,pctv:1,status:1,cek:1,result:1,unit:1,
+  customerCode:1,currency:1,statusPeriode:1,periodFrom:1,periodTo:1,
   source:1,material:1,customer:1,name:1,partId:1,supplier:1,note:1,jenis:1,
   ngRatio:1,yieldQc:1,resultCalc:1,defect:1,cause:1,disposition:1,pic:1};
 function sheetExportData(sheetId){
@@ -2902,7 +3199,8 @@ var REQUIRED_CELLS={
   stock:["jenis","diameter","saldoAwal"],
   part:["id","customer","name","material","gram"],
   produksi:["date","partId","qty"],qc:["date","qty"],
-  fgStock:["saldoAwal"],priceMat:["harga"],pricePart:["harga"]
+  fgStock:["saldoAwal"],priceMat:["harga"],
+  pricePart:["customerCode","customer","code","name","periodFrom","periodTo","harga"]
 };
 function validateCellPopup(inp){
   var sheetId=inp.dataset.sheet,field=inp.dataset.field,type=inp.dataset.type;
@@ -2985,6 +3283,12 @@ function validateCellPopup(inp){
       title="Qty melebihi stok";
       guide=" Material terpakai melebihi stok yang ada. Periksa saldo awal "
         +"material, atau kurangi qty produksi.";
+    }else if(/periode selesai sebelum/i.test(cekText)){
+      title="Periode harga tidak valid";
+      guide=" Tanggal periode selesai harus sama atau sesudah periode mulai.";
+    }else if(/kode customer milik|nama customer berkode/i.test(cekText)){
+      title="Kode/nama customer tidak cocok";
+      guide=" Kode dan nama customer harus pasangan yang sama di master customer.";
     }else if(/dobel/i.test(cekText)){
       title="Data dobel";
       guide=" Data yang sama sudah ada di baris lain. Ubah atau hapus salah satunya.";
@@ -3020,6 +3324,15 @@ function validateCellPopup(inp){
       wTitle="BOM belum lengkap";
       wMsg=cekText+". Lengkapi material dan gram/pcs di MM02 supaya "
         +"material terpakai bisa dihitung.";
+    }else if(/periode harga sudah berakhir/i.test(cekText)){
+      wTitle="Periode harga berakhir";
+      wMsg="Periode harga baris ini sudah lewat, jadi tidak dipakai di Balance Owner. Perpanjang periode selesai atau buat baris harga periode baru.";
+    }else if(/periode harga belum mulai/i.test(cekText)){
+      wTitle="Periode harga belum mulai";
+      wMsg="Harga baris ini baru berlaku mulai tanggal periode mulai yang diisi.";
+    }else if(/harga tidak aktif/i.test(cekText)){
+      wTitle="Harga tidak aktif";
+      wMsg="Status harga baris ini Tidak Aktif, jadi tidak dipakai di Balance Owner.";
     }else if(/Harga belum/i.test(cekText)){
       wTitle="Harga belum diisi";
       wMsg="Harga baris ini belum diisi Finance di MEK1/VK11, "
@@ -3059,7 +3372,7 @@ function validateCellPopup(inp){
   }
   /* Harga terkait belum diisi */
   if(sheetId==="materialIn"&&canSeeRp()&&row.material&&(parseNum(row.qty)>0)
-      &&!(parseNum(S.priceMat[row.material])>0)){
+      &&!(buyPriceForMaterialAt(row.material,row.date)>0)){
     fail("warn","Harga belum diisi",
       "Material masuk tersimpan, tetapi harga beli "+row.material
       +" belum diisi Finance di MEK1, jadi nilai pembeliannya masih Rp0.");
@@ -3067,7 +3380,7 @@ function validateCellPopup(inp){
   }
   if(sheetId==="delivery"&&canSeeRp()){
     var po=poById(row.poId);
-    if(po&&!(parseNum(S.pricePart[po.partId])>0)){
+    if(po&&!(priceForPartAt(po.partId,row.date)>0)){
       fail("warn","Harga belum diisi",
         "Delivery tersimpan, tetapi harga jual part "+po.partId
         +" belum diisi Finance di VK11, jadi nilai penjualannya masih Rp0.");
@@ -3081,7 +3394,29 @@ function validateCellPopup(inp){
     +" tersimpan. Dashboard departemen dan angka terkait sudah dihitung ulang.");
   setStatus((sc?sc.tcode+" · ":"")+label+" tersimpan.");
 }
+$("content").addEventListener("submit",function(e){
+  if(e.target&&e.target.id==="pricePartForm"){
+    e.preventDefault();submitPricePartForm();
+  }
+});
 $("content").addEventListener("input",function(e){
+  /* Form Tambah Part: kode customer <-> nama customer saling mengisi. */
+  if(e.target.id==="hpCustCode"){
+    var c1=customerByCode(e.target.value);
+    if(c1&&$("hpCustomer"))$("hpCustomer").value=c1.name;
+    return;
+  }
+  if(e.target.id==="hpCustomer"){
+    var c2=customerByName(e.target.value);
+    if(c2&&$("hpCustCode"))$("hpCustCode").value=c2.code;
+    return;
+  }
+  if(e.target.id==="hpMaterial"){
+    var hb=S.priceMat[e.target.value.trim()];
+    if(hb!=null&&$("hpHargaBeli")&&!$("hpHargaBeli").value)
+      $("hpHargaBeli").value=num(hb);
+    return;
+  }
   var tsearch=e.target.closest("[data-tcode-search]");
   if(tsearch){ui.q.tcodeSearch=tsearch.value;filterTcodes();return;}
   var search=e.target.closest("[data-search]");
@@ -3263,6 +3598,17 @@ $("content").addEventListener("click",function(e){
     return;
   }
   var act=e.target.closest("[data-act]");
+  if(act&&act.dataset.act==="toggle-price-form"){
+    if(!canEditSheet("pricePart")){
+      popup("error","Tidak ada otorisasi",
+        "Tambah part harga hanya untuk Finance, Owner, dan Admin. Akun Anda: "+me.dept+".");
+      return;
+    }
+    ui.showPriceForm=!ui.showPriceForm;
+    render();
+    if(ui.showPriceForm){var fc=$("hpCustCode");if(fc)fc.focus();}
+    return;
+  }
   if(act&&act.dataset.act==="reset"&&me.dept==="Admin"){
     S=seed();ui.q={};render();
     setStatus("Data dikembalikan ke data contoh demo.");
@@ -3806,9 +4152,9 @@ function deptMetrics(){
     scrapRatio:qcQty>0?t.qcScrapQty/qcQty:null,
     yieldQc:qcQty>0?t.qcOkQty/qcQty:null,
     hargaMatOk:S.stock.filter(function(s){
-      return parseNum(S.priceMat[stockKey(s)])>0;}).length,
+      return buyPriceForMaterialAt(stockKey(s),todayISO())>0;}).length,
     hargaPartOk:S.parts.filter(function(p){
-      return parseNum(S.pricePart[p.id])>0;}).length,
+      return priceForPartAt(p.id,todayISO())>0;}).length,
     fgTotal:sum(S.parts,function(p){return fgOf(p.id).akhir;}),
     supplierCnt:Object.keys(suppliers).length,
     docOk:S.materialIn.filter(function(x){return !!x.doc;}).length,
@@ -4515,7 +4861,7 @@ function pageCustomerDetail(){
     +" — cek saldo FG di MB52.","stock","");
   if(canSeeRp()){
     var noPrice=partRows.filter(function(r){
-      return r.poTotal>0&&!(parseNum(S.pricePart[r.part.id])>0);});
+      return r.poTotal>0&&!(priceForPartAt(r.part.id,todayISO())>0);});
     if(noPrice.length)addAbn("amber",noPrice.length
       +" part harga jualnya belum diisi",
       "Nilai penjualan customer ini belum lengkap di VK11.","harga",name);
@@ -4849,6 +5195,13 @@ function pageHelp(){
     +"di Dashboard untuk grafik pencapaian departemen Anda"
     +(isAllAccess()?" (Owner/Admin bisa memilih semua departemen)":"")
     +". Jam dan tanggal berjalan ada di header dan dashboard.<br>"
+    +"• <b>Master Input Harga (MEK1/VK11)</b>: Finance/Owner/Admin menekan "
+    +"<b>+ Tambah Part</b>, lalu mengisi kode customer, nama customer (saling "
+    +"mengisi), kode/nama part, material, gram/pcs, harga beli Rp/Kg, harga "
+    +"jual Rp/pcs, mata uang, satuan, periode mulai–selesai, status aktif, "
+    +"dan catatan. Part baru masuk Master Part/BOM dan daftar harga; harga "
+    +"dipakai Balance Owner sesuai periode. Daftar harga bisa dicari, diedit, "
+    +"dan di-export PDF/Excel.<br>"
     +"• <b>QC NG/Scrap (QA32)</b>: QC menginput qty diperiksa, OK, NG, Scrap, "
     +"defect, penyebab, disposisi, dan PIC. NG ratio dan yield otomatis; "
     +"Scrap dan NG selain Repair mengurangi stok barang jadi.<br>"
@@ -4869,6 +5222,152 @@ function pageHelp(){
     +"<th>Pemilik input</th><th>Akun Anda</th></tr></thead><tbody>"
     +rows+"</tbody></table></div>"+srcNote();
 }
+function priceFormHtml(){
+  if(!canEditSheet("pricePart"))
+    return '<div class="card" style="margin:14px 0"><h3>Tambah Part — Master Input Harga</h3>'
+      +'<p class="hint" style="margin-bottom:0">Tambah dan edit harga hanya untuk '
+      +"Finance, Owner, dan Admin. Akun "+esc(me.dept)+" hanya melihat daftar harga.</p></div>";
+  var tahun=new Date().getFullYear();
+  var open=ui.showPriceForm;
+  var html='<div class="toolbar2" style="margin-top:14px">'
+    +'<button type="button" class="btn small" data-act="toggle-price-form">'
+    +(open?"Tutup Form Tambah Part":"+ Tambah Part")+"</button>"
+    +'<span class="list-meta" style="margin:0">Master Input Harga — part baru '
+    +"langsung masuk Master Part &amp; BOM (MM02) dan daftar harga di bawah.</span></div>";
+  if(!open)return html;
+  function fld(label,inner,wide){
+    var m=/id="([^"]+)"/.exec(inner);
+    return '<div class="field'+(wide?" wide":"")+'"><label'
+      +(m?' for="'+m[1]+'"':"")+">"+label+"</label>"+inner+"</div>";
+  }
+  html+='<form class="card price-form" id="pricePartForm" novalidate>'
+    +"<h3>Tambah Part — Master Input Harga (VK11)</h3>"
+    +'<p class="hint">Isi lengkap: kode customer dan nama customer saling mengisi '
+    +"dari master customer (customer baru boleh diketik). Periode berlaku wajib "
+    +"diisi tanggal mulai dan tanggal selesai. Harga dipakai Balance Owner "
+    +"gap Rp dan nilai penjualan/pembelian sesuai periode.</p>"
+    +'<div class="price-form-grid">'
+    +fld("Kode Customer *",
+      '<input id="hpCustCode" list="dl-cust-codes" placeholder="mis. CUST-001" autocomplete="off">')
+    +fld("Nama Customer *",
+      '<input id="hpCustomer" list="dl-customers" placeholder="Pilih / ketik nama customer" autocomplete="off">',true)
+    +fld("Kode Part *",
+      '<input id="hpCode" placeholder="mis. DEMO-GW-A01" autocomplete="off">')
+    +fld("Nama Part *",
+      '<input id="hpName" placeholder="mis. GUIDE WIRE CONTOH A" autocomplete="off">',true)
+    +fld("Material *",
+      '<input id="hpMaterial" list="dl-materials" placeholder="Pilih material…" autocomplete="off">')
+    +fld("Gram / pcs (BOM) *",
+      '<input id="hpGram" inputmode="decimal" placeholder="mis. 7,5" autocomplete="off">')
+    +fld("Harga Beli Material (Rp/Kg)",
+      '<input id="hpHargaBeli" inputmode="decimal" placeholder="mis. 14.500" autocomplete="off">')
+    +fld("Harga Jual (Rp/pcs) *",
+      '<input id="hpHarga" inputmode="decimal" placeholder="mis. 2.400" autocomplete="off">')
+    +fld("Mata Uang",
+      '<select id="hpCurrency"><option>IDR</option><option>USD</option>'
+      +"<option>JPY</option><option>SGD</option></select>")
+    +fld("Satuan",
+      '<select id="hpUnit"><option>pcs</option><option>set</option>'
+      +"<option>Kg</option><option>unit</option></select>")
+    +fld("Periode Mulai *",
+      '<input id="hpPeriodFrom" type="date" value="'+todayISO()+'">')
+    +fld("Periode Selesai *",
+      '<input id="hpPeriodTo" type="date" value="'+tahun+'-12-31">')
+    +fld("Status Aktif",
+      '<select id="hpStatus"><option>Aktif</option><option>Tidak Aktif</option></select>')
+    +fld("Catatan",
+      '<textarea id="hpNote" rows="1" placeholder="Catatan harga / persetujuan customer"></textarea>',true)
+    +"</div>"
+    +'<div class="price-form-actions">'
+    +'<button class="btn" type="submit">Simpan Part &amp; Harga</button>'
+    +'<button class="btn ghost" type="button" data-act="toggle-price-form">Batal</button>'
+    +'<span class="list-meta" style="margin:0;align-self:center">Khusus Finance / Owner / Admin. '
+    +"Part ID dibuat otomatis berikutnya ("+esc(nextPartId())+").</span></div></form>";
+  return html;
+}
+function submitPricePartForm(){
+  if(!canEditSheet("pricePart")){
+    popup("error","Tidak ada otorisasi",
+      "Tambah part harga hanya untuk Finance, Owner, dan Admin. Akun Anda: "+me.dept+".");
+    return;
+  }
+  function val(id){var el=$(id);return el?el.value.trim():"";}
+  function fail(id,title,msg){
+    popup("warn",title,msg);setStatus(msg,"err");
+    var el=$(id);if(el)el.focus();
+  }
+  var custCode=val("hpCustCode").toUpperCase(),customer=val("hpCustomer");
+  var code=val("hpCode"),name=val("hpName"),material=val("hpMaterial");
+  var gram=parseNum(val("hpGram")),hargaBeli=parseNum(val("hpHargaBeli"));
+  var harga=parseNum(val("hpHarga")),currency=val("hpCurrency")||"IDR";
+  var unit=val("hpUnit")||"pcs",periodFrom=val("hpPeriodFrom");
+  var periodTo=val("hpPeriodTo"),status=val("hpStatus")||"Aktif";
+  var note=val("hpNote");
+  if(!custCode)return fail("hpCustCode","Kode customer kosong",
+    "Kode customer wajib diisi. Pilih dari dropdown master customer, atau ketik kode customer baru.");
+  if(!customer)return fail("hpCustomer","Nama customer kosong",
+    "Nama customer wajib diisi. Pilih dari dropdown master customer, atau ketik nama customer baru.");
+  if(!code)return fail("hpCode","Kode part kosong","Kode part wajib diisi.");
+  if(!name)return fail("hpName","Nama part kosong","Nama part wajib diisi.");
+  if(!material)return fail("hpMaterial","Material kosong",
+    "Material wajib diisi supaya BOM part lengkap.");
+  if(!(gram>0))return fail("hpGram","Gram/pcs belum valid",
+    "Gram per pcs (BOM) wajib diisi angka lebih dari 0, contoh 7,5.");
+  if(val("hpHargaBeli")&&!(hargaBeli>0))return fail("hpHargaBeli",
+    "Harga beli belum valid","Harga beli material harus angka lebih dari 0 (Rp/Kg).");
+  if(!(harga>0))return fail("hpHarga","Harga jual kosong",
+    "Harga jual wajib diisi angka lebih dari 0 (Rp/pcs).");
+  if(!periodFrom)return fail("hpPeriodFrom","Periode mulai kosong",
+    "Periode berlaku wajib lengkap: isi tanggal periode mulai.");
+  if(!periodTo)return fail("hpPeriodTo","Periode selesai kosong",
+    "Periode berlaku wajib lengkap: isi tanggal periode selesai.");
+  if(periodTo<periodFrom){
+    popup("error","Periode harga tidak valid",
+      "Tanggal periode selesai ("+tgl(periodTo)+") sebelum periode mulai ("
+      +tgl(periodFrom)+"). Perbaiki periodenya dulu.");
+    setStatus("Periode selesai sebelum periode mulai.","err");
+    $("hpPeriodTo").focus();return;
+  }
+  var cust=ensureCustomer(custCode,customer);
+  if(!cust.ok){
+    popup("error","Customer tidak cocok",cust.msg);setStatus(cust.msg,"err");
+    $("hpCustCode").focus();return;
+  }
+  var dup=S.parts.filter(function(p){
+    return String(p.code||"").toLowerCase()===code.toLowerCase();})[0];
+  if(dup){
+    popup("error","Kode part sudah ada",
+      "Kode part "+code+" sudah ada di Master Part sebagai "+dup.id+" · "
+      +dup.name+". Edit harganya di daftar harga bawah, atau pakai kode part lain.");
+    setStatus("Kode part "+code+" sudah ada ("+dup.id+").","err");
+    $("hpCode").focus();return;
+  }
+  var partId=nextPartId();
+  var materialBaru=ensureStock(material);
+  S.parts.push({id:partId,customer:customer,customerCode:custCode,
+    name:name,code:code,material:material,length:"",gram:gram});
+  if(S.fgSaldo[partId]==null)S.fgSaldo[partId]=0;
+  if(hargaBeli>0&&status==="Aktif"&&periodFrom<=todayISO()&&todayISO()<=periodTo)
+    S.priceMat[material]=hargaBeli;
+  S.priceRecords.push({id:uid("prc"),customerCode:custCode,customer:customer,
+    partId:partId,code:code,name:name,material:material,gram:gram,
+    hargaBeli:hargaBeli>0?hargaBeli:(S.priceMat[material]==null?"":S.priceMat[material]),
+    harga:harga,currency:currency,unit:unit,
+    periodFrom:periodFrom,periodTo:periodTo,status:status,note:note});
+  syncPricePartMap();
+  ui.q.pricePart="";
+  ui.showPriceForm=true;
+  render();
+  var msg="Part "+partId+" · "+code+" · "+name+" untuk "+custCode+" "+customer
+    +" tersimpan di Master Part & BOM (MM02) dan Master Input Harga. Harga jual "
+    +rp(harga)+"/"+unit+" berlaku "+tgl(periodFrom)+" s/d "+tgl(periodTo)
+    +" ("+status+"), dipakai Balance Owner sesuai periode."
+    +(cust.created?" Customer baru "+custCode+" terdaftar di master customer.":"")
+    +(materialBaru?" Material "+material+" baru di master stok, saldo awalnya perlu diisi Gudang di MB52.":"");
+  popup("success","Part & harga tersimpan",msg);
+  setStatus("Part "+partId+" dan harganya tersimpan.");
+  var first=$("hpCustCode");if(first)first.focus();
+}
 function pageHarga(){
   var t=totals();
   return scrHead(screenById("harga"))
@@ -4877,8 +5376,9 @@ function pageHarga(){
     +'<div class="sum-chip"><span>Nilai penjualan</span><b class="num">'+rp(t.nilaiJual)+"</b></div>"
     +'<div class="sum-chip"><span>Gap Rp</span><b class="num">'+rp(t.gapRp)+"</b></div>"
     +'<div class="sum-chip"><span>Gap Kg</span><b class="num">'+kg(t.gapKg)+"</b></div></div>"
+    +priceFormHtml()
+    +sheetHtml("pricePart",{title:"Master Input Harga Jual Part (VK11) — Rp/pcs"})
     +sheetHtml("priceMat",{title:"Harga Beli Material (MEK1) — Rp/Kg"})
-    +sheetHtml("pricePart",{title:"Harga Jual Part (VK11) — Rp/pcs"})
     +srcNote();
 }
 function render(){

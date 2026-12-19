@@ -2775,28 +2775,24 @@ materialIn:{
     {key:"qty",label:"Qty Masuk",sub:"Kg",type:"num",w:115,r:true},
     {key:"supplier",label:"Supplier",type:"text",w:190},
     {key:"doc",label:"No. Dokumen",sub:"SJ / invoice supplier",type:"text",w:190},
-    {key:"nilai",label:"Nilai",sub:"dari harga MEK1",calc:true,w:140,r:true},
     {key:"note",label:"Catatan",type:"text",w:200},
     {key:"cek",label:"Cek",cek:true,w:170}
   ],
   compute:function(m){
-    var harga=buyPriceForMaterialAt(m.material,m.date);
     var cek;
     if(!m.date||!m.material||!((parseNum(m.qty)||0)>0)||!m.supplier)
       cek=cekWarn("Lengkapi tanggal/material/qty/supplier");
     else if(!stockByKey(m.material))cek=cekWarn("Material belum ada di master stok");
     else cek=cekOk();
-    return{values:{nilai:harga?rp((parseNum(m.qty)||0)*harga):"Rp0 · harga belum diisi"},cek:cek};
+    /* INCOMING tanpa kolom Nilai/harga untuk semua akun. */
+    return{values:{},cek:cek};
   },
-  footer:{qty:function(){return fmtIn(totals().masukKg);},
-    nilai:function(){return rp(totals().nilaiBeli);}},
-  chips:function(){var t=totals();var out=[
+  footer:{qty:function(){return fmtIn(totals().masukKg);}},
+  chips:function(){var t=totals();return[
     {lab:"Material masuk",val:kg(t.masukKg)},{lab:"Baris masuk",val:num(S.materialIn.length)},
     {lab:"Supplier",val:num(Object.keys(S.materialIn.reduce(function(o,m){
       if(m.supplier)o[m.supplier]=1;return o;},{})).length)},
-    {lab:"Tanpa No. dokumen",val:num(S.materialIn.filter(function(m){return !m.doc;}).length)+" baris"}];
-    if(canSeeRp())out.push({lab:"Nilai pembelian",val:rp(t.nilaiBeli)});
-    return out;}
+    {lab:"Tanpa No. dokumen",val:num(S.materialIn.filter(function(m){return !m.doc;}).length)+" baris"}];}
 },
 stock:{
   screen:"stock",addLabel:"+ Tambah Material",allowAdd:true,allowDelete:true,
@@ -3331,19 +3327,15 @@ priceMat:{
     {key:"material",label:"Material",type:"text",w:180},
     {key:"masuk",label:"Material Masuk",sub:"Kg",calc:true,w:140,r:true},
     {key:"harga",label:"Harga Beli",sub:"Rp / Kg",type:"int",w:150,r:true},
-    {key:"nilai",label:"Nilai Pembelian",calc:true,w:170,r:true},
     {key:"cek",label:"Cek",cek:true,w:180}
   ],
   compute:function(r){
     var harga=parseNum(r.harga);
-    var nilai=sum(S.materialIn,function(m){
-      return m.material===r.material
-        ?(parseNum(m.qty)||0)*buyPriceForMaterialAt(m.material,m.date):0;});
-    return{values:{masuk:fmtIn(masukOf(r.material)),
-      nilai:rp(nilai)},
-      cek:harga>0?cekOk():cekWarn("Harga belum diisi")};
+    return{values:{masuk:fmtIn(masukOf(r.material))},
+      cek:harga>0?cekOk()
+        :cekWarn(canSeeRp()?"Harga belum diisi":"Data belum lengkap")};
   },
-  footer:{nilai:function(){return rp(totals().nilaiBeli);}},
+  footer:{},
   chips:function(){return[];}
 },
 pricePart:{
@@ -3405,6 +3397,9 @@ pricePart:{
     else if(priceStatusPeriode(r)==="Tidak aktif")
       cek=cekWarn("Harga tidak aktif");
     else cek=cekOk();
+    if(!canSeeRp()&&/\bharga\b/i.test(cek.text))
+      cek=cek.cls==="bad"?cekBad("Data belum valid")
+        :cekWarn("Data belum lengkap");
     return{values:{statusPeriode:priceStatusPeriode(r)},cek:cek};
   },
   footer:{},
@@ -3428,11 +3423,19 @@ function colLetter(i){
   while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}
   return s;
 }
-/* Kolom yang boleh tampil untuk akun ini: nilai Rp hanya Admin/Accounting/Purchasing/Owner,
+/* Kolom yang boleh tampil untuk akun ini: harga/nilai Rp hanya
+   Admin/Accounting/Purchasing/Owner — di semua tabel, termasuk
+   INCOMING (MIGO) dan OUTGOING (VL02N). Departemen lain (Gudang,
+   Sales, PPIC, QC, Produksi, Atasan) tidak melihat kolom harga,
+   nilai, atau Rp sama sekali, di layar maupun export.
    BOM hanya PPIC/Produksi, stok FG hanya Gudang/Owner/Admin. */
+function isPriceCol(col){
+  return ["nilai","harga","hargaBeli"].indexOf(col.key)>-1
+    ||/\bharga\b|\brp\b/i.test((col.label||"")+" "+(col.sub||""));
+}
 function visibleCols(sheetId){
   return SHEETS[sheetId].columns.filter(function(col){
-    if(sheetId==="materialIn"&&col.key==="nilai")return canSeeRp();
+    if(isPriceCol(col))return canSeeRp();
     if(sheetId==="customer"&&col.key==="bom")return canViewId("part");
     if((sheetId==="delivery"||sheetId==="produksi")&&col.key==="stokFG")
       return canViewId("stock");
@@ -4172,7 +4175,11 @@ function deptExportRows(dept){
     return [["Pencapaian","Harga & Gap Rp","-",
       "Khusus Admin, Accounting, Purchasing, dan Owner"]];
   rows.push(["Pencapaian",sec.gaugeTitle,pct0(sec.gaugePct),sec.gaugeSub]);
-  sec.kpis.forEach(function(k){rows.push(["KPI",k[1],k[2],k[3]]);});
+  sec.kpis.forEach(function(k){
+    /* KPI harga/nilai Rp tidak ikut export akun yang tidak berhak. */
+    if(!canSeeRp()&&/\bharga\b|\brp\b|nilai (pembelian|penjualan)/i
+        .test(k[1]+" "+k[2]+" "+k[3]))return;
+    rows.push(["KPI",k[1],k[2],k[3]]);});
   abnormalityItems().filter(function(a){
     return sec.attn.indexOf(a.goto)>-1;}).forEach(function(a){
       rows.push(["Perlu perhatian",a.text,a.sev==="red"?"Perlu tindakan":"Perhatian",a.meta]);});
@@ -4322,15 +4329,11 @@ function screenExportData(id){
     var rowsI=[["Ringkasan INCOMING","Hari ini",kg(ii.today),ii.todayRows+" penerimaan"],
       ["Ringkasan INCOMING","Bulan ini",kg(ii.month),ii.monthRows+" penerimaan"],
       ["Ringkasan INCOMING","Total tercatat",kg(ii.total),ii.rows+" baris"]];
-    if(canSeeRp())rowsI.push(["Ringkasan INCOMING","Nilai pembelian",
-      rp(t.nilaiBeli),"dari harga beli MEK1"]);
     S.materialIn.slice().sort(function(a,b){
       return String(a.date).localeCompare(String(b.date));}).forEach(function(x){
-      var row=["Riwayat INCOMING",x.date?tgl(x.date):"-",kg(parseNum(x.qty)||0),
-        x.material+" · "+(x.supplier||"-")+(x.doc?" · "+x.doc:"")];
-      if(canSeeRp()){var h=buyPriceForMaterialAt(x.material,x.date);
-        row[3]+=" · nilai "+(h?rp((parseNum(x.qty)||0)*h):"Rp0 · harga belum diisi");}
-      rowsI.push(row);});
+      rowsI.push(["Riwayat INCOMING",x.date?tgl(x.date):"-",
+        kg(parseNum(x.qty)||0),
+        x.material+" · "+(x.supplier||"-")+(x.doc?" · "+x.doc:"")]);});
     return{title:"MIGO · INCOMING — Material Masuk dari Supplier",dept:me.dept,
       columns:["Bagian","Tanggal / Periode","Qty","Keterangan"],
       widths:[220,200,160,520],rows:rowsI,totals:null,slug:"MIGO-incoming"};
@@ -5279,6 +5282,36 @@ function buildPdf(data,stamp){
   pushText(tail);
   return new Blob(parts,{type:"application/pdf"});
 }
+/* Export INCOMING/OUTGOING untuk SEMUA akun: buang semua harga/nilai
+   Rp dari file PDF/Excel — kolom harga, baris ringkasan nilai
+   pembelian/penjualan/gap Rp, dan teks Rp/harga di catatan. */
+function scrubExportPrices(data){
+  function clean(v){
+    return String(v==null?"":v)
+      .replace(/\bRp\s*[\d.,]+/gi,"")
+      .replace(/\bharga\b/gi,"")
+      .replace(/\s{2,}/g," ").trim();
+  }
+  var dropCol={};
+  data.columns=(data.columns||[]).filter(function(c,i){
+    var drop=/\bharga\b|\brp\b|nilai (pembelian|penjualan)/i.test(c);
+    if(drop)dropCol[i]=1;
+    return !drop;
+  }).map(clean);
+  if(data.widths)data.widths=data.widths.filter(function(w,i){
+    return !dropCol[i];});
+  data.rows=(data.rows||[]).filter(function(r){
+    return !r.some(function(c){
+      return /nilai (pembelian|penjualan)|gap rp/i.test(String(c||""));});
+  }).map(function(r){
+    return r.filter(function(c,i){return !dropCol[i];}).map(clean);
+  });
+  if(data.totals)data.totals=data.totals
+    .filter(function(c,i){return !dropCol[i];}).map(clean);
+  data.title=clean(data.title);
+  if(data.rowCountLabel)data.rowCountLabel=clean(data.rowCountLabel);
+  return data;
+}
 function doExport(kind,format){
   var parts=String(kind).split(":"),type=parts[0],id=parts[1];
   var sc=type==="sheet"?screenById(SHEETS[id].screen):screenById(id);
@@ -5289,6 +5322,8 @@ function doExport(kind,format){
     return;
   }
   var data=type==="sheet"?sheetExportData(id):screenExportData(id);
+  if(id==="materialIn"||id==="delivery")
+    data=scrubExportPrices(data);
   var stamp=exportStamp();
   var filename="SIMAJM-"+data.slug+"-"+stamp.file
     +(format==="pdf"?".pdf":".xlsx");
@@ -5360,7 +5395,7 @@ function validateCellPopup(inp){
   /* Kosong padahal wajib */
   var required=(REQUIRED_CELLS[sheetId]||[]).indexOf(field)>-1;
   if(required&&raw===""){
-    if(sheetId==="priceMat"||sheetId==="pricePart")
+    if((sheetId==="priceMat"||sheetId==="pricePart")&&canSeeRp())
       fail("warn","Harga belum diisi",
         "Harga pada baris ini masih kosong, jadi nilai Rp dan gap Rp belum "
         +"bisa dihitung. Isi harga di MEK1/VK11.");
@@ -5461,7 +5496,7 @@ function validateCellPopup(inp){
     }else if(/harga tidak aktif/i.test(cekText)){
       wTitle="Harga tidak aktif";
       wMsg="Status harga baris ini Tidak Aktif, jadi tidak dipakai di Balance Owner.";
-    }else if(/Harga belum/i.test(cekText)){
+    }else if(/Harga belum/i.test(cekText)&&canSeeRp()){
       wTitle="Harga belum diisi";
       wMsg="Harga baris ini belum diisi Accounting di MEK1/VK11, "
         +"jadi nilai Rp-nya masih Rp0.";
@@ -5503,23 +5538,7 @@ function validateCellPopup(inp){
       return;
     }
   }
-  /* Harga terkait belum diisi */
-  if(sheetId==="materialIn"&&canSeeRp()&&row.material&&(parseNum(row.qty)>0)
-      &&!(buyPriceForMaterialAt(row.material,row.date)>0)){
-    fail("warn","Harga belum diisi",
-      "Material masuk tersimpan, tetapi harga beli "+row.material
-      +" belum diisi Accounting di MEK1, jadi nilai pembeliannya masih Rp0.");
-    return;
-  }
-  if(sheetId==="delivery"&&canSeeRp()){
-    var po=poById(row.poId);
-    if(po&&!(priceForPartAt(po.partId,row.date)>0)){
-      fail("warn","Harga belum diisi",
-        "Delivery tersimpan, tetapi harga jual part "+po.partId
-        +" belum diisi Accounting di VK11, jadi nilai penjualannya masih Rp0.");
-      return;
-    }
-  }
+  /* INCOMING/OUTGOING tanpa peringatan harga/Rp untuk semua akun. */
   /* Berhasil tersimpan */
   var shown=cellDisplay(sheetId,col,row);
   popup("success","Tersimpan",
@@ -7393,8 +7412,6 @@ function pageIncoming(){
     +kpi("navy","Total INCOMING Tercatat",kg(i.total),i.rows+" baris riwayat penerimaan","materialIn")
     +kpi("amber","Stok Material Sekarang",kg(t.stokAkhir),
       "saldo awal + INCOMING − material terpakai produksi","stock")
-    +(canSeeRp()?kpi("navy","Nilai Pembelian",rp(t.nilaiBeli),
-      "dari harga beli MEK1 — khusus Admin, Accounting, Purchasing, Owner","harga"):"")
     +"</div>";
   return scrHead(sc)+exportBarHtml("materialIn")+kpis
     +'<h3 class="sec-title" style="margin-top:16px">Riwayat INCOMING — Penerimaan Material dari Supplier</h3>'

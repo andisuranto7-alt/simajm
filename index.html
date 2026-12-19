@@ -475,6 +475,95 @@ table.sheet tr.subtotal-row td.calc{background:var(--brand-soft,#e8eef7)}
 .load-bar-fill.aman{background:#2e9e5b}.load-bar-fill.padat{background:#e8a13a}
 .load-bar-fill.overload{background:#d64545}
 @media(max-width:640px){.load-bar-row{grid-template-columns:110px 1fr 96px;font-size:12px}}
+/* ---------- MRP PER ITEM (format Excel: item x keterangan x tanggal) ---------- */
+.mrp-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.mrp-tools .search{flex:1;min-width:210px;min-height:42px;padding:9px 12px;
+  border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.mrp-tools select{min-height:42px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--surface);color:inherit;font:inherit}
+.mrp-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);max-height:calc(100dvh - 285px);min-height:320px;
+  box-shadow:var(--shadow)}
+table.mrp-matrix{border-collapse:separate;border-spacing:0;table-layout:fixed;
+  width:max-content;min-width:100%;font-size:13px}
+table.mrp-matrix th,table.mrp-matrix td{border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+table.mrp-matrix thead th{position:sticky;top:0;z-index:6;background:var(--sap-dark);
+  color:#fff;text-align:center;font-size:12.5px;line-height:1.25;padding:9px 7px}
+table.mrp-matrix thead th .sub{display:block;font-weight:500;opacity:.82;font-size:11px}
+table.mrp-matrix .fx1{left:0} table.mrp-matrix .fx2{left:112px}
+table.mrp-matrix .fx3{left:332px} table.mrp-matrix .fx4{left:552px}
+table.mrp-matrix .fx5{left:644px}
+table.mrp-matrix thead th.fx1,table.mrp-matrix thead th.fx2,
+table.mrp-matrix thead th.fx3,table.mrp-matrix thead th.fx4,
+table.mrp-matrix thead th.fx5{position:sticky;z-index:8}
+table.mrp-matrix tbody td.fx1,table.mrp-matrix tbody td.fx2,
+table.mrp-matrix tbody td.fx3,table.mrp-matrix tbody td.fx4,
+table.mrp-matrix tbody td.fx5{position:sticky;z-index:3}
+table.mrp-matrix td.mrp-po,table.mrp-matrix td.mrp-material,
+table.mrp-matrix td.mrp-partname{background:#fff2cc;color:#332b12;
+  overflow-wrap:anywhere;line-height:1.45}
+table.mrp-matrix td.mrp-po{font-weight:800;text-align:center;vertical-align:middle}
+table.mrp-matrix td.mrp-material b,table.mrp-matrix td.mrp-partname b{display:block}
+table.mrp-matrix td.mrp-material small,table.mrp-matrix td.mrp-partname small{
+  display:block;color:#6b5d2e;font-size:11.5px;margin-top:3px;line-height:1.45}
+table.mrp-matrix td.mrp-stock{background:var(--surface);text-align:center;
+  vertical-align:middle;font-weight:800;font-size:17px}
+table.mrp-matrix td.mrp-label{background:var(--surface2);font-weight:600;
+  white-space:nowrap;vertical-align:middle}
+table.mrp-matrix tr.mrp-row-total td.mrp-label,
+table.mrp-matrix tr.mrp-row-balance-stock td.mrp-label{font-weight:800}
+table.mrp-matrix td.mrp-day{background:var(--cell-calc);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle}
+table.mrp-matrix td.mrp-day.today{box-shadow:inset 0 0 0 2px var(--sap)}
+table.mrp-matrix tr.mrp-row-total td.mrp-day,
+table.mrp-matrix tr.mrp-row-balance-stock td.mrp-day{font-weight:800}
+table.mrp-matrix td.mrp-day.negative{background:var(--red-soft);
+  color:var(--red);font-weight:800}
+table.mrp-matrix td.mrp-plan-cell{background:var(--cell-in);padding:0}
+.mrp-plan-in,.mrp-stock-in{width:100%;min-width:0;border:0;outline:0;
+  background:var(--cell-in);color:var(--cell-ink);padding:7px 8px;
+  font-size:13px;font-variant-numeric:tabular-nums}
+.mrp-plan-in{text-align:right;min-height:34px}
+.mrp-stock-in{text-align:center;font-weight:800;font-size:17px;padding:10px 6px}
+.mrp-plan-in:focus,.mrp-stock-in:focus{box-shadow:inset 0 0 0 2px var(--sap)}
+table.mrp-matrix tbody.mrp-item tr:first-child td{border-top:2px solid var(--sap-dark)}
+table.mrp-matrix tr.mrp-group td{background:var(--sap-dark);color:#fff;
+  padding:10px 12px;border-bottom:2px solid var(--sap)}
+.mrp-group-inner{position:sticky;left:12px;display:flex;gap:18px;
+  align-items:center;justify-content:space-between;
+  width:min(1160px,calc(100vw - 350px));min-width:260px}
+.mrp-group-inner b{font-size:15px;letter-spacing:.3px;overflow-wrap:anywhere}
+.mrp-group-inner span{font-weight:800;white-space:nowrap}
+.mrp-mat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:12px;margin-top:10px}
+.mrp-mat-card{background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.mrp-mat-card h4{margin:0 0 8px;font-size:15px}
+.mrp-mat-card .mr{display:flex;justify-content:space-between;gap:12px;
+  padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mrp-mat-card .mr:last-child{border-bottom:0}
+.mrp-mat-card .mr span{color:var(--muted)} .mrp-mat-card .mr b{text-align:right}
+@media (prefers-color-scheme:dark){
+  table.mrp-matrix td.mrp-po,table.mrp-matrix td.mrp-material,
+  table.mrp-matrix td.mrp-partname{background:#4a3d16;color:#f7ead0}
+  table.mrp-matrix td.mrp-material small,
+  table.mrp-matrix td.mrp-partname small{color:#d8c58d}
+}
+@media (max-width:900px){
+  .mrp-wrap{max-height:calc(100dvh - 250px)}
+  .mrp-group-inner{width:calc(100vw - 48px)}
+  /* Di HP hanya Keterangan yang menempel; identitas item digeser dulu,
+     supaya kolom tanggal tetap punya ruang tampil. */
+  table.mrp-matrix thead th.fx1,table.mrp-matrix thead th.fx2,
+  table.mrp-matrix thead th.fx3,table.mrp-matrix thead th.fx4,
+  table.mrp-matrix tbody td.fx1,table.mrp-matrix tbody td.fx2,
+  table.mrp-matrix tbody td.fx3,table.mrp-matrix tbody td.fx4{
+    position:static}
+  table.mrp-matrix thead th.fx5,table.mrp-matrix tbody td.fx5{
+    left:0;z-index:5}
+  table.mrp-matrix thead th.fx5{z-index:8}
+}
 .appr-actions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .appr-actions .btn.small{min-height:36px;padding:6px 11px;font-size:13px}
 .cell-in{width:100%;min-width:0;min-height:36px;border:0;outline:0;background:var(--cell-in);color:var(--cell-ink);
@@ -1201,6 +1290,17 @@ function seed(){
     return{id:uid("plan"),period:periodNow,partId:pt.id,
       planPcs:act+sisaApproved};
   }).filter(function(p){return p.planPcs>0;});
+  /* Plan harian MRP per item: total Plan bulanan di atas dibagi ke
+     hari kerja (Senin-Jumat) periode berjalan, lalu PPIC bisa mengubah
+     Plan tiap tanggal di menu MRP MD01 seperti Excel. */
+  var dailyPlans=[];
+  plans.forEach(function(p){
+    var dist=dailyPlanDistribution(periodNow,p.planPcs);
+    Object.keys(dist).forEach(function(date){
+      dailyPlans.push({id:uid("dplan"),period:periodNow,partId:p.partId,
+        date:date,planPcs:dist[date]});
+    });
+  });
   /* Contoh PO pembelian material hasil rekomendasi MRP untuk Purchasing. */
   var purchaseOrders=[{id:uid("pb"),poNo:"PO-BELI-DEMO-001",date:isoDays(-2),
     material:"SS400 Ø7,0",qtyKg:50,supplier:"PT SAMPEL STEEL SUPPLY",
@@ -1223,7 +1323,8 @@ function seed(){
       part:"",outputPerJam:80,jamPerShift:7.5,jumlahShift:1,hariKerja:22}];
   return{parts:parts,pos:pos,stock:stock,materialIn:materialIn,
     produksi:produksi,delivery:delivery,qc:qc,customers:customers,
-    purchaseOrders:purchaseOrders,plans:plans,machines:machines,
+    purchaseOrders:purchaseOrders,plans:plans,dailyPlans:dailyPlans,
+    machines:machines,
     priceRecords:priceRecords,
     priceMat:Object.assign({},DATA.priceMat),
     pricePart:Object.assign({},DATA.pricePart),
@@ -1234,7 +1335,8 @@ var me=null;
 var page="home";
 var detailCustomer="";
 var dashDept=null;
-var ui={q:{},closedMods:{},showPriceForm:false,planPeriod:"",planCustomer:""};
+var ui={q:{},closedMods:{},showPriceForm:false,planPeriod:"",
+  planCustomer:"",mrpCustomer:"",mrpQuery:""};
 var statusText="Siap.",statusKind="ok";
 
 /* ================= BANTUAN ================= */
@@ -1534,11 +1636,199 @@ function planDualTotal(field){
   var kgTotal=sum(rows,function(r){return r[kgField]||0;});
   return num(pcsTotal)+" pcs ≈ "+fmtIn(kgTotal)+" Kg";
 }
-function planBalanceByPart(){
+function planBalanceByPart(period){
   var out={};
-  planRows(todayISO().slice(0,7)).forEach(function(r){
+  planRows(period||todayISO().slice(0,7)).forEach(function(r){
     out[r.partId]=Math.max(0,r.balance);});
   return out;
+}
+/* ---- MRP per item per hari (format Excel contoh PPIC) ----
+   Satu blok per item, dikelompokkan per customer. Kolom tanggal
+   01 s/d akhir bulan periode terpilih. Baris Keterangan:
+   Plan (input harian PPIC), Produksi Shift 1, Produksi Shift 2,
+   Total Produksi = Shift 1 + Shift 2,
+   Balance produksi = Total Produksi - Plan (negatif merah),
+   Delivery Customer, dan Balance Stock berjalan =
+   Balance Stock hari sebelumnya + Total Produksi - Delivery
+   (hari pertama berangkat dari Stock Awal). */
+function mrpMonthEn(month){
+  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep",
+    "Oct","Nov","Dec"][month-1];
+}
+function mrpPeriodLabel(period){
+  var p=String(period||"").split("-");
+  if(p.length!==2)return period||"-";
+  return mrpMonthEn(Number(p[1]))+"-"+String(p[0]).slice(2);
+}
+function mrpDays(period){
+  var p=String(period||todayISO().slice(0,7)).split("-");
+  var year=Number(p[0]),month=Number(p[1]);
+  var last=new Date(year,month,0).getDate(),out=[];
+  for(var d=1;d<=last;d++){
+    var date=year+"-"+String(month).padStart(2,"0")+"-"
+      +String(d).padStart(2,"0");
+    out.push({date:date,day:d,
+      label:String(d).padStart(2,"0")+"-"+mrpMonthEn(month),
+      weekday:new Date(year,month-1,d).getDay()});
+  }
+  return out;
+}
+/* Bagi total Plan bulanan ke hari kerja Senin-Jumat. Sisa pembagian
+   ditambah 1 pcs ke hari kerja paling awal supaya totalnya persis. */
+function dailyPlanDistribution(period,total){
+  var days=mrpDays(period).filter(function(d){
+    return d.weekday>=1&&d.weekday<=5;});
+  var out={},qty=Math.max(0,Math.round(parseNum(total)||0));
+  if(!days.length)return out;
+  var base=Math.floor(qty/days.length),rem=qty-base*days.length;
+  days.forEach(function(d,i){out[d.date]=base+(i<rem?1:0);});
+  return out;
+}
+function monthlyPlanOf(period,partId){
+  var rec=(S.plans||[]).filter(function(p){
+    return p.period===period&&p.partId===partId;})[0];
+  return rec?(parseNum(rec.planPcs)||0):0;
+}
+function setMonthlyPlan(period,partId,total){
+  total=Math.max(0,Math.round(parseNum(total)||0));
+  var rec=(S.plans||[]).filter(function(p){
+    return p.period===period&&p.partId===partId;})[0];
+  if(rec)rec.planPcs=total;
+  else S.plans.push({id:uid("plan"),period:period,partId:partId,
+    planPcs:total});
+  return total;
+}
+/* Plan harian tersimpan di S.dailyPlans. Bila part/periode ini belum
+   punya Plan harian tetapi Plan bulanannya ada (mis. baru diisi di
+   MD61), tampilkan pembagian hari kerjanya; saat pertama diedit di
+   MRP, pembagian itu dimaterialkan supaya totalnya tetap sama. */
+function dailyPlanMap(period,partId){
+  var recs=(S.dailyPlans||[]).filter(function(r){
+    return r.period===period&&r.partId===partId;});
+  var out={};
+  if(recs.length){
+    recs.forEach(function(r){out[r.date]=parseNum(r.planPcs)||0;});
+    return out;
+  }
+  var monthly=monthlyPlanOf(period,partId);
+  return monthly>0?dailyPlanDistribution(period,monthly):out;
+}
+function ensureDailyPlans(period,partId){
+  var recs=(S.dailyPlans||[]).filter(function(r){
+    return r.period===period&&r.partId===partId;});
+  if(recs.length)return recs;
+  var dist=dailyPlanDistribution(period,monthlyPlanOf(period,partId));
+  Object.keys(dist).forEach(function(date){
+    S.dailyPlans.push({id:uid("dplan"),period:period,partId:partId,
+      date:date,planPcs:dist[date]});
+  });
+  return S.dailyPlans.filter(function(r){
+    return r.period===period&&r.partId===partId;});
+}
+function syncDailyPlansFromMonthly(period,partId,total){
+  S.dailyPlans=(S.dailyPlans||[]).filter(function(r){
+    return !(r.period===period&&r.partId===partId);});
+  var dist=dailyPlanDistribution(period,total);
+  Object.keys(dist).forEach(function(date){
+    S.dailyPlans.push({id:uid("dplan"),period:period,partId:partId,
+      date:date,planPcs:dist[date]});
+  });
+}
+function setDailyPlan(period,partId,date,raw){
+  if(!canEditScreen(screenById("mrp")))return false;
+  var value=parseNum(raw);
+  if(value==null)value=0;
+  if(value<0)return false;
+  value=Math.round(value);
+  ensureDailyPlans(period,partId);
+  var rec=S.dailyPlans.filter(function(r){
+    return r.period===period&&r.partId===partId&&r.date===date;})[0];
+  if(rec)rec.planPcs=value;
+  else S.dailyPlans.push({id:uid("dplan"),period:period,partId:partId,
+    date:date,planPcs:value});
+  var total=sum(S.dailyPlans.filter(function(r){
+      return r.period===period&&r.partId===partId;}),
+    function(r){return parseNum(r.planPcs)||0;});
+  setMonthlyPlan(period,partId,total);
+  return true;
+}
+function mrpItemRows(period,customerFilter){
+  var days=mrpDays(period);
+  var parts=S.parts.slice().sort(function(a,b){
+    return String(a.customer).localeCompare(String(b.customer))
+      ||String(a.id).localeCompare(String(b.id));})
+    .filter(function(part){
+      return !customerFilter||part.customer===customerFilter;});
+  return parts.map(function(part){
+    var planByDate=dailyPlanMap(period,part.id);
+    var shift1ByDate={},shift2ByDate={},deliveryByDate={};
+    S.produksi.forEach(function(x){
+      if(x.partId!==part.id||String(x.date).slice(0,7)!==period)return;
+      var target=Number(x.shift)===2?shift2ByDate:shift1ByDate;
+      target[x.date]=(target[x.date]||0)+(parseNum(x.qty)||0);
+    });
+    S.delivery.forEach(function(d){
+      var po=poById(d.poId);
+      if(!po||po.partId!==part.id
+          ||String(d.date).slice(0,7)!==period)return;
+      deliveryByDate[d.date]=(deliveryByDate[d.date]||0)
+        +(parseNum(d.qty)||0);
+    });
+    var poSeen={},poNos=[];
+    S.pos.filter(function(p){return p.partId===part.id&&p.po;})
+      .sort(function(a,b){
+        return String(a.due||"9999-12-31")
+          .localeCompare(String(b.due||"9999-12-31"))
+          ||String(a.po).localeCompare(String(b.po));})
+      .forEach(function(p){
+        if(!poSeen[p.po]){poSeen[p.po]=1;poNos.push(p.po);}
+      });
+    var stockAwal=S.fgSaldo[part.id]==null?0
+      :(parseNum(S.fgSaldo[part.id])||0);
+    var running=stockAwal;
+    var daily=days.map(function(d){
+      var plan=planByDate[d.date]||0;
+      var shift1=shift1ByDate[d.date]||0;
+      var shift2=shift2ByDate[d.date]||0;
+      var totalProd=shift1+shift2;
+      var delivery=deliveryByDate[d.date]||0;
+      running=running+totalProd-delivery;
+      return{date:d.date,label:d.label,plan:plan,shift1:shift1,
+        shift2:shift2,totalProd:totalProd,
+        balanceProd:totalProd-plan,delivery:delivery,
+        balanceStock:running};
+    });
+    var gram=parseNum(part.gram);
+    var totalPlan=sum(daily,function(d){return d.plan;});
+    var totalProd=sum(daily,function(d){return d.totalProd;});
+    var totalDelivery=sum(daily,function(d){return d.delivery;});
+    var sisaPlan=Math.max(0,totalPlan-totalProd);
+    var stokMat=part.material?stockByKey(part.material):null;
+    var stokMaterialKg=stokMat?stokAkhirOf(stokMat):null;
+    return{part:part,customer:part.customer,
+      customerCode:part.customerCode||customerCodeOf(part.customer),
+      poNos:poNos,stockAwal:stockAwal,daily:daily,gram:gram,
+      totalPlan:totalPlan,totalProd:totalProd,
+      totalDelivery:totalDelivery,
+      balanceProd:totalProd-totalPlan,
+      balanceStockAkhir:daily.length
+        ?daily[daily.length-1].balanceStock:stockAwal,
+      materialDigunakanKg:gram>0?totalProd*gram/1000:null,
+      kebutuhanSisaKg:gram>0?sisaPlan*gram/1000:null,
+      sisaPlan:sisaPlan,stokMaterialKg:stokMaterialKg};
+  });
+}
+function mrpGroupedItems(period,customerFilter){
+  var groups=[],byCustomer={};
+  mrpItemRows(period,customerFilter).forEach(function(item){
+    if(!byCustomer[item.customer]){
+      byCustomer[item.customer]={customer:item.customer,
+        customerCode:item.customerCode,items:[]};
+      groups.push(byCustomer[item.customer]);
+    }
+    byCustomer[item.customer].items.push(item);
+  });
+  return groups;
 }
 /* ---- MRP PPIC (MD01/MD02) ----
    Dari PO customer yang Approved dan sisa PO-nya: kebutuhan produksi
@@ -1547,7 +1837,8 @@ function planBalanceByPart(){
    tanggal delivery (jatuh tempo PO). Stok dialokasikan per material
    urut tanggal delivery terdekat untuk menentukan PO yang belum
    ter-cover material. */
-function mrpData(){
+function mrpData(period){
+  period=period||todayISO().slice(0,7);
   var approved=S.pos.filter(function(p){
       return poApproved(p)&&poSisa(p)>0&&partById(p.partId);})
     .sort(function(a,b){
@@ -1581,7 +1872,7 @@ function mrpData(){
   /* Kebutuhan material dari balance plan bulan berjalan yang belum
      diproduksi (Plan − Prod Act Shift 1/2), per material. Jadwal dan
      cover PO tetap dari PO Approved + sisa PO per tanggal delivery. */
-  var balanceByPart=planBalanceByPart();
+  var balanceByPart=planBalanceByPart(period);
   var materials=Object.keys(mats).sort().map(function(mat){
     var rows=schedule.filter(function(r){return r.material===mat;});
     var partsMat=S.parts.filter(function(p){return p.material===mat;});
@@ -1594,11 +1885,10 @@ function mrpData(){
     var st=mats[mat],stok=st?stokAkhirOf(st):null;
     var stokAwal=st&&st.saldoAwal!=null&&st.saldoAwal!==""
       ?parseNum(st.saldoAwal):null;
-    var periodNow=todayISO().slice(0,7);
     var prodMat=S.produksi.filter(function(x){
         var part=partById(x.partId);
         return part&&part.material===mat
-          &&String(x.date).slice(0,7)===periodNow;});
+          &&String(x.date).slice(0,7)===period;});
     var materialDigunakan=sum(prodMat,function(x){return prodKg(x);});
     var materialDigunakanPcs=sum(prodMat,function(x){
       return parseNum(x.qty)||0;});
@@ -2181,10 +2471,10 @@ var SCREENS=[
   desc:"Hasil produksi per part per shift (Shift 1 / Shift 2). Material terpakai (Kg) terhitung dari gram/pcs BOM, dan Prod Act per shift masuk ke Plan Produksi PPIC."},
  {id:"plan",tcode:"MD61",aliases:["PLAN","PPICPLAN"],title:"Plan Produksi PPIC — Plan / Prod Act / Balance",
   module:"PP · Production Planning",modCode:"PP",edit:["PPIC","Gudang"],view:["PPIC","Produksi","Gudang"],
-  desc:"Struktur PPIC per periode bulan per part: Plan produksi pcs (input seperti Excel), Prod Act Shift 1 dan Shift 2 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total Prod Act, dan persen pencapaian. Ada pilihan periode bulan/tahun, total per customer dan grand total, export PDF/Excel berkop lengkap. Balance bulan berjalan menjadi dasar kebutuhan material MRP MD01."},
- {id:"mrp",tcode:"MD01",aliases:["MD02","MD04"],title:"MRP — Kebutuhan Material & Rekomendasi Pembelian",
-  module:"PP · Production Planning",modCode:"PP",edit:[],view:["PPIC"],
-  desc:"MRP PPIC dari PO customer yang Approved dan sisa PO: kebutuhan produksi pcs, kebutuhan material Kg per material (gram/pcs x qty), stok tersedia, kekurangan, rekomendasi pembelian Kg, jadwal kebutuhan per tanggal delivery, dan status cukup/kurang. Rekomendasi bisa diteruskan jadi PO pembelian material untuk Purchasing (ME21N) dan di-export PDF/Excel berkop lengkap."},
+  desc:"Struktur PPIC per periode bulan per part: Plan produksi pcs (input seperti Excel), Prod Act Shift 1 dan Shift 2 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total Prod Act, dan persen pencapaian. Ada pilihan periode bulan/tahun, total per customer dan grand total, export PDF/Excel berkop lengkap. Total Plan bulanan terbagi ke Plan harian MRP per item MD01; edit Plan harian di MRP mengubah total bulanan ini."},
+ {id:"mrp",tcode:"MD01",aliases:["MD02","MD04"],title:"MRP Per Item — Plan / Produksi / Balance Stock Harian",
+  module:"PP · Production Planning",modCode:"PP",edit:["PPIC"],view:["PPIC"],
+  desc:"MRP per item seperti Excel PPIC, dikelompokkan per customer: kolom No. PO, Material, Partname, Stock Awal, Keterangan, lalu tanggal per hari dalam 1 bulan periode. Per item ada baris Plan (input harian), Produksi Shift 1, Produksi Shift 2, Total Produksi, Balance produksi, Delivery Customer, dan Balance Stock berjalan. Produksi otomatis dari CO11N per tanggal/shift, delivery otomatis dari VL02N per tanggal. Material Kg dan konversi pcs tampil ringkas per item, ringkasan kebutuhan material bisa diteruskan jadi PO pembelian ke Purchasing (ME21N), export PDF/Excel format sama berkop lengkap."},
  {id:"loading",tcode:"CM01",aliases:["ZLOAD","CR05"],title:"Loading Capacity PPIC — Kapasitas Mesin / Line",
   module:"PP · Production Planning",modCode:"PP",edit:["PPIC"],view:["PPIC","Produksi"],
   desc:"Loading Capacity PPIC per periode bulan terhubung Plan PPIC MD61: per mesin/line dan per customer/part, kapasitas tersedia (hari kerja x shift x jam x output per jam pcs), beban plan pcs, loading % = beban/kapasitas, status Aman/Padat/Overload berwarna, sisa kapasitas pcs, grafik loading per mesin, dan export PDF/Excel berkop lengkap. Input kapasitas mesin/line seperti Excel: nama mesin, output/jam, jam per shift, jumlah shift, hari kerja."},
@@ -2268,15 +2558,15 @@ var TCODE_INFO={
   MM03:{name:"Lihat Material Master (alias MM02)",use:"Di SAP menampilkan master material tanpa mengubah. Di SIMAJM membuka Master Part MM02 (mode Display bila bukan PPIC)."},
   CS02:{name:"Ubah BOM (alias MM02)",use:"Di SAP mengubah Bill of Material. Di SIMAJM BOM adalah kolom material + gram/pcs di Master Part MM02."},
   CO11N:{name:"Produksi — Confirmation",use:"Input hasil produksi per part per shift (Shift 1 / Shift 2): tanggal, part, qty pcs, shift. Material terpakai Kg terhitung dari gram/pcs BOM, Prod Act per shift masuk Plan Produksi PPIC."},
-  MD61:{name:"Plan Produksi PPIC — Plan / Prod Act / Balance",use:"Plan produksi per customer per part per periode bulan: Stok Awal barang jadi, Plan pcs, Prod Act Shift 1/2 otomatis dari CO11N, Balance = Plan − Total Prod Act, persen pencapaian, Material yang Digunakan Kg, Stok Akhir = Stok Awal + Prod Act − Delivery. Subtotal per customer dan grand total, satuan pcs dan Kg berdampingan. Balance bulan berjalan dasar kebutuhan material MRP dan beban Loading Capacity."},
+  MD61:{name:"Plan Produksi PPIC — Plan / Prod Act / Balance",use:"Plan produksi per customer per part per periode bulan: Stok Awal barang jadi, Plan pcs, Prod Act Shift 1/2 otomatis dari CO11N, Balance = Plan − Total Prod Act, persen pencapaian, Material yang Digunakan Kg, Stok Akhir = Stok Awal + Prod Act − Delivery. Subtotal per customer dan grand total, satuan pcs dan Kg berdampingan. Total Plan bulanan terbagi ke Plan harian MRP per item dan menjadi beban Loading Capacity."},
   CM01:{name:"Loading Capacity PPIC — Kapasitas Mesin / Line",use:"Loading Capacity per periode bulan terhubung Plan PPIC: per mesin/line dan per customer/part, kapasitas = hari kerja x shift x jam x output per jam, beban plan pcs, loading % = beban/kapasitas, status Aman/Padat/Overload berwarna, sisa kapasitas, grafik loading per mesin."},
   ZLOAD:{name:"Loading Capacity (alias CM01)",use:"Membuka Loading Capacity PPIC yang sama dengan CM01."},
   CR05:{name:"Kapasitas Mesin / Line (alias CM01)",use:"Membuka Loading Capacity PPIC yang sama dengan CM01."},
   CO01:{name:"Buat Production Order (alias CO11N)",use:"Di SAP membuat order produksi. Di SIMAJM membuka Produksi CO11N untuk mencatat hasil produksi."},
   CO15:{name:"Confirmation Produksi (alias CO11N)",use:"Di SAP konfirmasi hasil order produksi. Di SIMAJM membuka Produksi CO11N."},
-  MD01:{name:"MRP — Kebutuhan Material & Rekomendasi Pembelian",use:"MRP PPIC dari PO customer Approved dan sisa PO: kebutuhan produksi pcs, kebutuhan material Kg per material (gram/pcs x qty), stok tersedia, kekurangan, rekomendasi pembelian Kg, jadwal per tanggal delivery, status cukup/kurang. Rekomendasi diteruskan jadi PO pembelian ME21N untuk Purchasing."},
-  MD02:{name:"MRP Jadwal Kebutuhan (alias MD01)",use:"Jadwal kebutuhan MRP per tanggal delivery: PO approved, qty produksi pcs, material, kebutuhan Kg, dan status ter-cover stok. Membuka menu MRP yang sama dengan MD01."},
-  MD04:{name:"MRP List (alias MD01)",use:"Daftar kebutuhan material MRP yang sama dengan MD01."},
+  MD01:{name:"MRP Per Item — Plan / Produksi / Balance Stock Harian",use:"MRP per item seperti Excel: per customer, kolom No. PO, Material, Partname, Stock Awal, Keterangan, dan tanggal per hari 1 bulan. Baris Plan diinput harian oleh PPIC, Produksi Shift 1/2 otomatis dari CO11N, Delivery Customer otomatis dari VL02N, Total Produksi = Shift 1 + Shift 2, Balance produksi = Total Produksi - Plan (negatif merah), Balance Stock berjalan dari Stock Awal + Total Produksi - Delivery. Ringkasan material Kg/pcs dan rekomendasi pembelian diteruskan ke ME21N."},
+  MD02:{name:"MRP Per Item (alias MD01)",use:"Membuka MRP per item per tanggal yang sama dengan MD01."},
+  MD04:{name:"MRP List Per Item (alias MD01)",use:"Membuka MRP per item per tanggal yang sama dengan MD01."},
   QA32:{name:"Pemeriksaan QC NG/Scrap — Inspection Lots",use:"Input QC: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat/defect, penyebab, disposisi (repair, scrap, retur, sortasi), PIC, dan catatan. NG ratio % dan yield terhitung otomatis; NG/Scrap mengurangi stok barang jadi yang bisa dikirim. Khusus QC, Owner, dan Admin."},
   QA01:{name:"Buat Inspection Lot (alias QA32)",use:"Di SAP membuat lot pemeriksaan manual. Di SIMAJM lot terbentuk sendiri dari MIGO, hasilnya diisi di QA32."},
   QE51N:{name:"Catat Hasil Pemeriksaan NG/Scrap (alias QA32)",use:"Di SAP mencatat hasil inspeksi QC. Di SIMAJM membuka Pemeriksaan QC NG/Scrap QA32."},
@@ -2779,7 +3069,7 @@ purchase:{
 planProd:{
   screen:"plan",allowAdd:false,allowDelete:false,
   searchPh:"Cari part, customer…",
-  note:"Plan produksi PPIC per customer per part per periode bulan: isi Stok Awal barang jadi dan Plan pcs di sel kuning seperti Excel (Stok Awal oleh PPIC/Gudang, Plan oleh PPIC). Prod Act Shift 1 dan Shift 2 otomatis dari input produksi CO11N pada periode yang dipilih. Balance = Plan − Total Prod Act (sisa yang belum diproduksi), persen pencapaian = Total Prod Act / Plan, Material yang Digunakan Kg otomatis dari CO11N (gram/pcs x qty), Stok Akhir = Stok Awal + Prod Act − Delivery. Tiap customer ada baris subtotal, baris TOTAL di bawah adalah grand total semua customer. Balance plan bulan berjalan menjadi dasar kebutuhan material MRP MD01.",
+  note:"Plan produksi PPIC per customer per part per periode bulan: isi Stok Awal barang jadi dan Plan pcs di sel kuning seperti Excel (Stok Awal oleh PPIC/Gudang, Plan oleh PPIC). Prod Act Shift 1 dan Shift 2 otomatis dari input produksi CO11N pada periode yang dipilih. Balance = Plan − Total Prod Act (sisa yang belum diproduksi), persen pencapaian = Total Prod Act / Plan, Material yang Digunakan Kg otomatis dari CO11N (gram/pcs x qty), Stok Akhir = Stok Awal + Prod Act − Delivery. Tiap customer ada baris subtotal, baris TOTAL di bawah adalah grand total semua customer. Total Plan bulanan terbagi ke Plan harian MRP per item MD01; edit Plan harian di MRP mengubah total bulanan ini.",
   rows:function(){return planGroupedRows(planPeriod(),ui.planCustomer);},
   columns:[
     {key:"partLabel",label:"Part",calc:true,w:320},
@@ -3521,11 +3811,11 @@ function setCell(sheetId,rowId,field,type,raw){
           +"Gudang mengisi Stok Awal barang jadi.");
         return false;
       }
-      var ex=S.plans.filter(function(p){
-        return p.period===planPeriod()&&p.partId===prow.partId;})[0];
-      if(ex)ex.planPcs=pv==null?0:Math.max(0,Math.round(pv));
-      else S.plans.push({id:uid("plan"),period:planPeriod(),
-        partId:prow.partId,planPcs:pv==null?0:Math.max(0,Math.round(pv))});
+      var monthlyTotal=setMonthlyPlan(planPeriod(),prow.partId,
+        pv==null?0:pv);
+      /* Plan bulanan MD61 dibagi ke Plan harian MRP per item;
+         sebaliknya edit Plan harian di MRP mengubah total bulanan ini. */
+      syncDailyPlansFromMonthly(planPeriod(),prow.partId,monthlyTotal);
       return true;
     }
     if(field==="stokAwalFg"){
@@ -3728,7 +4018,7 @@ function deleteRow(sheetId,rowId){
 var SHEET_TITLES={po:"PO Tracker",delivery:"Delivery",customer:"Rekap Customer",
   materialIn:"Material Masuk",stock:"Stok Material",fgStock:"Stok Barang Jadi",
   part:"Master Part & BOM",produksi:"Produksi",
-  mrp:"MRP — Kebutuhan Material per Material",
+  mrp:"MRP Per Item — Plan / Produksi / Balance Stock Harian",
   mrpJadwal:"MRP — Jadwal Kebutuhan per Tanggal Delivery",
   purchase:"PO Pembelian Material",
   planProd:"Plan Produksi PPIC per Customer — Plan / Prod Act / Balance",
@@ -3865,8 +4155,95 @@ function deptExportRows(dept){
       rows.push(["Perlu perhatian",a.text,a.sev==="red"?"Perlu tindakan":"Perhatian",a.meta]);});
   return rows;
 }
+/* Export MRP format sama dengan layar: header customer, kolom
+   No. PO | Material | Partname | Stock Awal | Keterangan | tanggal
+   per hari, 7 baris keterangan per item. rowMeta/cellStyles dipakai
+   buildExcel/buildPdf untuk merge blok item, warna sel kuning/abu,
+   dan Balance produksi negatif merah. */
+function mrpExportData(){
+  var period=planPeriod(),days=mrpDays(period);
+  var groups=mrpGroupedItems(period,ui.mrpCustomer);
+  var q=(ui.mrpQuery||"").trim().toLowerCase();
+  var columns=["No. PO","Material","Partname","Stock Awal","Keterangan"]
+    .concat(days.map(function(d){return d.label;}));
+  var widths=[112,220,220,92,170].concat(days.map(function(){return 78;}));
+  var rows=[],rowMeta=[],cellStyles=[],itemCount=0;
+  var labels=["Plan","Produksi Shift 1","Produksi Shift 2",
+    "Total Produksi","Balance produksi","Delivery Customer",
+    "Balance Stock"];
+  groups.forEach(function(group){
+    var items=group.items.filter(function(item){
+      if(!q)return true;
+      var text=(item.customer+" "+item.poNos.join(" ")+" "
+        +(item.part.material||"")+" "+item.part.id+" "+item.part.name
+        +" "+(item.part.code||"")).toLowerCase();
+      return text.indexOf(q)>-1;
+    });
+    if(!items.length)return;
+    rows.push([group.customer+"    "+mrpPeriodLabel(period)]
+      .concat(columns.slice(1).map(function(){return "";})));
+    rowMeta.push({kind:"group"});
+    cellStyles.push(columns.map(function(){return "group";}));
+    items.forEach(function(item){
+      itemCount++;
+      var part=item.part;
+      var materialText=(part.material||"BOM belum lengkap")
+        +(item.gram>0?"\n"+fmtIn(item.gram)+" gram/pcs":"")
+        +(item.kebutuhanSisaKg==null?""
+          :"\nKebutuhan sisa plan: "+kgPcsLabel(item.kebutuhanSisaKg,
+            item.gram))
+        +(item.materialDigunakanKg==null?""
+          :"\nMaterial digunakan: "
+            +fmtIn(item.materialDigunakanKg)+" Kg ≈ "
+            +num(item.totalProd)+" pcs")
+        +(item.stokMaterialKg==null?""
+          :"\nStok material: "+kgPcsLabel(item.stokMaterialKg,
+            item.gram));
+      var partText=part.id+" | "+part.name
+        +(part.code?"\n"+part.code:"")
+        +"\nPlan "+num(item.totalPlan)+" pcs · Produksi "
+        +num(item.totalProd)+" pcs · Delivery "
+        +num(item.totalDelivery)+" pcs";
+      labels.forEach(function(label,rowIdx){
+        var vals=item.daily.map(function(d){
+          if(rowIdx===0)return d.plan?num(d.plan):"";
+          if(rowIdx===1)return num(d.shift1);
+          if(rowIdx===2)return num(d.shift2);
+          if(rowIdx===3)return num(d.totalProd);
+          if(rowIdx===4)return num(d.balanceProd);
+          if(rowIdx===5)return d.delivery?num(d.delivery):"";
+          return num(d.balanceStock);
+        });
+        rows.push([
+          rowIdx===0?(item.poNos.join("\n")||"-"):"",
+          rowIdx===0?materialText:"",
+          rowIdx===0?partText:"",
+          rowIdx===0?num(item.stockAwal):"",
+          label].concat(vals));
+        rowMeta.push(rowIdx===0
+          ?{kind:"itemStart",span:labels.length}:{kind:"item"});
+        cellStyles.push(["identity","identity","identity","stock",
+          rowIdx===3||rowIdx===6?"labelBold":"label"].concat(
+          item.daily.map(function(d){
+            if(rowIdx===0)return "plan";
+            if(rowIdx===4&&d.balanceProd<0)return "negative";
+            if(rowIdx===6&&d.balanceStock<0)return "negative";
+            if(rowIdx===3||rowIdx===6)return "calcBold";
+            return "calc";
+          })));
+      });
+    });
+  });
+  return{title:"MD01 · MRP Per Item — "+periodLabel(period)
+      +" ("+mrpPeriodLabel(period)+")",
+    dept:me.dept,columns:columns,widths:widths,rows:rows,totals:null,
+    slug:"MD01-mrp-per-item-"+period,rowMeta:rowMeta,
+    cellStyles:cellStyles,freezeCols:5,pageSize:"A3",
+    rowCountLabel:itemCount+" item · "+rows.length+" baris"};
+}
 function screenExportData(id){
   var sc=screenById(id),t=totals();
+  if(id==="mrp")return mrpExportData();
   if(id==="deptDash"||(id==="home"&&DEPTS.indexOf(me.dept)>-1)){
     var dept=id==="deptDash"?dashDept:me.dept;
     return{title:"ZDASH · Dashboard Pencapaian "+dept,dept:dept,
@@ -4210,11 +4587,35 @@ function buildExcel(data,stamp){
   addRow(["Departemen laporan: "+data.dept],4,15,true);
   addRow([exportByLine()],11,15,true);
   addRow(["Tanggal/jam export: "+stamp.label],4,15,true);
-  addRow(["Jumlah baris: "+data.rows.length
+  addRow(["Jumlah baris: "+(data.rowCountLabel||data.rows.length)
     +(data.totals?" (total di baris terakhir)":"")],4,15,true);
   addRow([""],0,7,false);
   var headerRow=addRow(data.columns,5,30,false);
-  data.rows.forEach(function(row){addRow(row,[6,7],null,false);});
+  var semanticStyles={group:[12,12],identity:[13,13],stock:[15,15],
+    label:[16,16],labelBold:[17,17],plan:[18,18],calc:[19,19],
+    calcBold:[20,20],negative:[21,21]};
+  data.rows.forEach(function(row,rowIdx){
+    if(data.cellStyles&&data.cellStyles[rowIdx]){
+      r++;
+      var cs=[];
+      for(var i=0;i<n;i++){
+        var sem=data.cellStyles[rowIdx][i];
+        cs.push(cellXml(row[i],i,semanticStyles[sem]||[6,7]));
+      }
+      var meta=data.rowMeta&&data.rowMeta[rowIdx];
+      var height=meta&&meta.kind==="group"?22
+        :meta&&meta.kind==="itemStart"?34:null;
+      rows.push('<row r="'+r+'"'
+        +(height?' ht="'+height+'" customHeight="1"':"")
+        +">"+cs.join("")+"</row>");
+      if(meta&&meta.kind==="group"&&n>1)
+        merges.push("A"+r+":"+lastCol+r);
+      if(meta&&meta.kind==="itemStart"&&meta.span>1){
+        for(var c=0;c<4&&c<n;c++)
+          merges.push(colName(c)+r+":"+colName(c)+(r+meta.span-1));
+      }
+    }else addRow(row,[6,7],null,false);
+  });
   if(data.totals)addRow(data.totals,[8,9],null,false);
   /* Blok tanda tangan PO: Dibuat oleh | Diperiksa | Disetujui atasan,
      dengan garis tanda tangan, nama, dan tanggal/jam approval. */
@@ -4265,8 +4666,9 @@ function buildExcel(data,stamp){
   var lastRow=r;
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-    +'<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>'
-    +'<fonts count="8">'
+    +'<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/>'
+    +'<numFmt numFmtId="165" formatCode="#,##0"/></numFmts>'
+    +'<fonts count="9">'
     +'<font><sz val="11"/><name val="Calibri"/></font>'
     +'<font><b/><sz val="14"/><color rgb="FF0B2A4A"/><name val="Calibri"/></font>'
     +'<font><sz val="10"/><color rgb="FF334155"/><name val="Calibri"/></font>'
@@ -4275,13 +4677,24 @@ function buildExcel(data,stamp){
     +'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
     +'<font><b/><sz val="11"/><name val="Calibri"/></font>'
     +'<font><b/><sz val="10"/><color rgb="FF0B2A4A"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="11"/><color rgb="FFB42318"/><name val="Calibri"/></font>'
     +"</fonts>"
-    +'<fills count="4"><fill><patternFill patternType="none"/></fill>'
+    +'<fills count="9"><fill><patternFill patternType="none"/></fill>'
     +'<fill><patternFill patternType="gray125"/></fill>'
     +'<fill><patternFill patternType="solid"><fgColor rgb="FF0B2A4A"/>'
     +'<bgColor rgb="FF0B2A4A"/></patternFill></fill>'
     +'<fill><patternFill patternType="solid"><fgColor rgb="FFE3EEFB"/>'
-    +'<bgColor rgb="FFE3EEFB"/></patternFill></fill></fills>'
+    +'<bgColor rgb="FFE3EEFB"/></patternFill></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/>'
+    +'<bgColor rgb="FFFFF2CC"/></patternFill></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFFFF6C9"/>'
+    +'<bgColor rgb="FFFFF6C9"/></patternFill></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFECEFF3"/>'
+    +'<bgColor rgb="FFECEFF3"/></patternFill></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFFDECEA"/>'
+    +'<bgColor rgb="FFFDECEA"/></patternFill></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFF6F8FB"/>'
+    +'<bgColor rgb="FFF6F8FB"/></patternFill></fill></fills>'
     +'<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>'
     +'<border><left style="thin"><color rgb="FFD7DEE8"/></left>'
     +'<right style="thin"><color rgb="FFD7DEE8"/></right>'
@@ -4291,7 +4704,7 @@ function buildExcel(data,stamp){
     +'<bottom style="medium"><color rgb="FF0B2A4A"/></bottom>'
     +"<diagonal/></border></borders>"
     +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-    +'<cellXfs count="12">'
+    +'<cellXfs count="22">'
     +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
     +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
     +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
@@ -4304,6 +4717,16 @@ function buildExcel(data,stamp){
     +'<xf numFmtId="164" fontId="6" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" indent="1"/></xf>'
     +'<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1"/>'
     +'<xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="5" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'
+    +'<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'
+    +'<xf numFmtId="165" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="0" fillId="8" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    +'<xf numFmtId="0" fontId="6" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    +'<xf numFmtId="165" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+    +'<xf numFmtId="165" fontId="0" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+    +'<xf numFmtId="165" fontId="6" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+    +'<xf numFmtId="165" fontId="8" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
     +"</cellXfs>"
     +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
     +"</styleSheet>";
@@ -4313,10 +4736,23 @@ function buildExcel(data,stamp){
     +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
     +'<dimension ref="A1:'+lastCol+lastRow+'"/>'
     +'<sheetViews><sheetView workbookViewId="0">'
-    +'<pane ySplit="'+headerRow+'" topLeftCell="A'+(headerRow+1)
-    +'" activePane="bottomLeft" state="frozen"/>'
-    +'<selection pane="bottomLeft" activeCell="A'+(headerRow+1)
-    +'" sqref="A'+(headerRow+1)+'"/></sheetView></sheetViews>'
+    +(data.freezeCols
+      ?'<pane xSplit="'+data.freezeCols+'" ySplit="'+headerRow
+        +'" topLeftCell="'+colName(data.freezeCols)+(headerRow+1)
+        +'" activePane="bottomRight" state="frozen"/>'
+        +'<selection pane="topRight" activeCell="'
+        +colName(data.freezeCols)+'1" sqref="'
+        +colName(data.freezeCols)+'1"/>'
+        +'<selection pane="bottomLeft" activeCell="A'+(headerRow+1)
+        +'" sqref="A'+(headerRow+1)+'"/>'
+        +'<selection pane="bottomRight" activeCell="'
+        +colName(data.freezeCols)+(headerRow+1)+'" sqref="'
+        +colName(data.freezeCols)+(headerRow+1)+'"/>'
+      :'<pane ySplit="'+headerRow+'" topLeftCell="A'+(headerRow+1)
+        +'" activePane="bottomLeft" state="frozen"/>'
+        +'<selection pane="bottomLeft" activeCell="A'+(headerRow+1)
+        +'" sqref="A'+(headerRow+1)+'"/>')
+    +"</sheetView></sheetViews>"
     +'<sheetFormatPr defaultRowHeight="15"/>'
     +"<cols>"+data.widths.map(function(w,i){
         return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'
@@ -4328,7 +4764,8 @@ function buildExcel(data,stamp){
       +"</mergeCells>":"")
     +'<pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" '
     +'header="0.25" footer="0.25"/>'
-    +'<pageSetup paperSize="9" orientation="'
+    +'<pageSetup paperSize="'+(data.pageSize==="A3"?"8":"9")
+    +'" orientation="'
     +(n>5?"landscape":"portrait")
     +'" fitToWidth="1" fitToHeight="0"/>'
     +"<headerFooter><oddFooter>"
@@ -4440,17 +4877,18 @@ function wrapPdf(text,maxChars){
 }
 function buildPdf(data,stamp){
   var n=data.columns.length,landscape=n>5;
-  var W=landscape?842:595,H=landscape?595:842,margin=36;
+  var W=data.pageSize==="A3"?1191:landscape?842:595;
+  var H=data.pageSize==="A3"?842:landscape?595:842,margin=36;
   var avail=W-margin*2;
   var totalW=data.widths.reduce(function(a,b){return a+b;},0)||n;
   var widths=data.widths.map(function(w){
-    return Math.max(40,avail*w/totalW);});
+    return Math.max(n>20?18:40,avail*w/totalW);});
   var scale=avail/widths.reduce(function(a,b){return a+b;},0);
   widths=widths.map(function(w){return w*scale;});
-  var font=n>8?7:n>5?7.5:8.5,lineH=font+2.5;
+  var font=n>20?5.6:n>8?7:n>5?7.5:8.5,lineH=font+2.2;
   function rowLines(cells){
     return cells.map(function(v,i){
-      var maxChars=Math.max(4,Math.floor((widths[i]-8)/(font*0.60)));
+      var maxChars=Math.max(4,Math.floor((widths[i]-8)/(font*0.54)));
       return wrapPdf(v,maxChars);
     });
   }
@@ -4501,7 +4939,7 @@ function buildPdf(data,stamp){
       metaLine("Departemen laporan: "+data.dept,false);
       metaLine(exportByLine(),true);
       metaLine("Tanggal/jam export: "+stamp.label,false);
-      metaLine("Jumlah baris: "+data.rows.length
+      metaLine("Jumlah baris: "+(data.rowCountLabel||data.rows.length)
         +(data.totals?" (total di baris terakhir)":""),false);
       cur.y-=6;
     }else{
@@ -4577,11 +5015,143 @@ function buildPdf(data,stamp){
     });
     cur.y-=h;
   }
+  /* MRP per item di PDF: header customer full-width, lalu blok item
+     7 baris dengan No. PO/Material/Partname/Stock Awal merge vertikal,
+     sel Plan kuning, sel otomatis abu-abu, negatif merah. Blok item
+     tidak dipecah antar halaman. */
+  function pdfLines(text,width){
+    var maxChars=Math.max(4,Math.floor((width-7)/(font*0.56)));
+    var out=[];
+    String(text==null?"":text).split("\n").forEach(function(part){
+      wrapPdf(part,maxChars).forEach(function(line){out.push(line);});
+    });
+    return out.length?out:[""];
+  }
+  function mrpBlockHeight(start,span){
+    var heights=[];
+    for(var r=0;r<span;r++){
+      var cells=data.rows[start+r],maxLines=1;
+      for(var c=4;c<n;c++)
+        maxLines=Math.max(maxLines,pdfLines(cells[c],widths[c]).length);
+      heights.push(Math.max(13,maxLines*lineH+5));
+    }
+    var identityLines=0;
+    for(var c2=0;c2<4;c2++)
+      identityLines=Math.max(identityLines,
+        pdfLines(data.rows[start][c2],widths[c2]).length);
+    var total=heights.reduce(function(a,b){return a+b;},0);
+    var need=identityLines*lineH+9;
+    if(need>total){
+      var extra=(need-total)/span;
+      heights=heights.map(function(h){return h+extra;});
+      total=need;
+    }
+    return{heights:heights,total:total};
+  }
+  function drawMrpGroup(row){
+    var h=19,top=cur.y;
+    cur.ops.push("0.043 0.165 0.290 rg "+margin+" "+(top-h)
+      +" "+avail+" "+h+" re f");
+    cur.ops.push("0.75 0.80 0.86 RG 0.5 w "+margin+" "+(top-h)
+      +" "+avail+" "+h+" re S");
+    cur.ops.push("BT /F2 9 Tf 1 1 1 rg "+(margin+7)+" "+(top-13)
+      +" Td ("+pdfText(row[0])+") Tj ET");
+    cur.y-=h;
+  }
+  function drawMrpBlock(start,span){
+    var size=mrpBlockHeight(start,span),top=cur.y;
+    var fills={identity:"1 0.949 0.8 rg",stock:"1 1 1 rg",
+      label:"0.965 0.973 0.984 rg",labelBold:"0.965 0.973 0.984 rg",
+      plan:"1 0.965 0.788 rg",calc:"0.925 0.937 0.953 rg",
+      calcBold:"0.925 0.937 0.953 rg",negative:"0.992 0.925 0.918 rg"};
+    var xs=[margin];
+    for(var i=0;i<n;i++)xs.push(xs[i]+widths[i]);
+    /* Latar + garis sel keterangan/tanggal per baris */
+    var y=top;
+    for(var r=0;r<span;r++){
+      var h=size.heights[r];
+      for(var c=4;c<n;c++){
+        var sem=data.cellStyles[start+r][c];
+        cur.ops.push((fills[sem]||"1 1 1 rg")+" "+xs[c]+" "+(y-h)
+          +" "+widths[c]+" "+h+" re f");
+        cur.ops.push("0.75 0.80 0.86 RG 0.5 w "+xs[c]+" "+(y-h)
+          +" "+widths[c]+" "+h+" re S");
+      }
+      y-=h;
+    }
+    /* Latar merge vertikal identitas item */
+    for(var c2=0;c2<4;c2++){
+      var sem2=data.cellStyles[start][c2];
+      cur.ops.push((fills[sem2]||"1 1 1 rg")+" "+xs[c2]+" "
+        +(top-size.total)+" "+widths[c2]+" "+size.total+" re f");
+      cur.ops.push("0.75 0.80 0.86 RG 0.5 w "+xs[c2]+" "
+        +(top-size.total)+" "+widths[c2]+" "+size.total+" re S");
+    }
+    cur.ops.push("0.043 0.165 0.290 RG 1.1 w "+margin+" "+top
+      +" m "+(margin+avail)+" "+top+" l S");
+    /* Teks identitas item */
+    for(var c3=0;c3<4;c3++){
+      var lines=pdfLines(data.rows[start][c3],widths[c3]);
+      var bold=c3===0||c3===3;
+      lines.forEach(function(line,li){
+        var tx=xs[c3]+4;
+        if(c3===3)tx=xs[c3]+Math.max(2,(widths[c3]
+          -line.length*font*0.62)/2);
+        var ty=c3===3
+          ?top-size.total/2+font/2
+          :top-5-font-li*lineH;
+        cur.ops.push("BT "+(bold?"/F2":"/F1")+" "
+          +(c3===3?9:font)+" Tf 0 0 0 rg "+tx+" "+ty
+          +" Td ("+pdfText(line)+") Tj ET");
+      });
+    }
+    /* Teks keterangan + angka tanggal */
+    y=top;
+    for(var r2=0;r2<span;r2++){
+      var h2=size.heights[r2];
+      for(var c4=4;c4<n;c4++){
+        var sem4=data.cellStyles[start+r2][c4];
+        var isBold=sem4==="labelBold"||sem4==="calcBold"
+          ||sem4==="negative";
+        var color=sem4==="negative"?"0.706 0.137 0.094 rg":"0 0 0 rg";
+        pdfLines(data.rows[start+r2][c4],widths[c4])
+          .forEach(function(line,li){
+            var tx2=xs[c4]+4;
+            if(c4>4)tx2=xs[c4]+widths[c4]-4
+              -line.length*font*0.56;
+            cur.ops.push("BT "+(isBold?"/F2":"/F1")+" "+font
+              +" Tf "+color+" "+tx2+" "
+              +(y-4.5-font-li*lineH)
+              +" Td ("+pdfText(line)+") Tj ET");
+          });
+      }
+      y-=h2;
+    }
+    cur.y-=size.total;
+  }
   newPage(true);
-  data.rows.forEach(function(r){
-    if(cur.y-rowHeight(r)<margin+24)newPage(false);
-    drawRow(r,false,false);
-  });
+  if(data.rowMeta&&data.cellStyles){
+    for(var ri=0;ri<data.rows.length;ri++){
+      var meta=data.rowMeta[ri];
+      if(meta.kind==="group"){
+        var nextMeta=data.rowMeta[ri+1];
+        var nextH=nextMeta&&nextMeta.kind==="itemStart"
+          ?mrpBlockHeight(ri+1,nextMeta.span).total:0;
+        if(cur.y-19-nextH<margin+24)newPage(false);
+        drawMrpGroup(data.rows[ri]);
+      }else if(meta.kind==="itemStart"){
+        var blockH=mrpBlockHeight(ri,meta.span).total;
+        if(cur.y-blockH<margin+24)newPage(false);
+        drawMrpBlock(ri,meta.span);
+        ri+=meta.span-1;
+      }
+    }
+  }else{
+    data.rows.forEach(function(r){
+      if(cur.y-rowHeight(r)<margin+24)newPage(false);
+      drawRow(r,false,false);
+    });
+  }
   if(data.totals){
     if(cur.y-rowHeight(data.totals)<margin+24)newPage(false);
     drawRow(data.totals,false,true);
@@ -4658,9 +5228,10 @@ function doExport(kind,format){
   downloadBlob(format==="pdf"?buildPdf(data,stamp):buildExcel(data,stamp),
     filename);
   setStatus("Export "+format.toUpperCase()+" "+data.title+" dibuat ("
-    +data.rows.length+" baris).");
+    +(data.rowCountLabel||data.rows.length+" baris")+").");
   popup("success","Export "+format.toUpperCase()+" berhasil",
-    "File "+filename+" berisi "+data.rows.length+" baris data bagian "
+    "File "+filename+" berisi "
+    +(data.rowCountLabel||data.rows.length+" baris")+" data bagian "
     +data.dept+", berkop logo AJM, alamat, dan telepon perusahaan, "
     +"lengkap dengan judul, diexport oleh "+exporterLabel()
     +" ("+me.dept+")"
@@ -4912,6 +5483,30 @@ $("content").addEventListener("input",function(e){
       $("hpHargaBeli").value=num(hb);
     return;
   }
+  var mrpSearch=e.target.closest("[data-mrp-search]");
+  if(mrpSearch){ui.mrpQuery=mrpSearch.value;applyMrpFilter();return;}
+  var mrpPlan=e.target.closest("input[data-mrp-plan]");
+  if(mrpPlan){
+    var planOk=setDailyPlan(planPeriod(),mrpPlan.dataset.mrpPlan,
+      mrpPlan.dataset.mrpDate,mrpPlan.value);
+    mrpPlan.classList.toggle("invalid",!planOk);
+    if(planOk)refreshMrpDom(mrpPlan.dataset.mrpPlan);
+    else setStatus("Plan harian harus angka 0 atau lebih, contoh 3.000.","err");
+    return;
+  }
+  var mrpStock=e.target.closest("input[data-mrp-stock]");
+  if(mrpStock){
+    var stockVal=parseNum(mrpStock.value);
+    var stockOk=canEditScreen(screenById("mrp"))
+      &&(mrpStock.value.trim()===""||stockVal!=null&&stockVal>=0);
+    mrpStock.classList.toggle("invalid",!stockOk);
+    if(stockOk){
+      S.fgSaldo[mrpStock.dataset.mrpStock]
+        =Math.round(stockVal||0);
+      refreshMrpDom(mrpStock.dataset.mrpStock);
+    }else setStatus("Stock Awal harus angka 0 atau lebih, contoh 3.245.","err");
+    return;
+  }
   var tsearch=e.target.closest("[data-tcode-search]");
   if(tsearch){ui.q.tcodeSearch=tsearch.value;filterTcodes();return;}
   var search=e.target.closest("[data-search]");
@@ -4933,6 +5528,59 @@ $("content").addEventListener("change",function(e){
   if(custSel){ui.planCustomer=custSel.value;render();
     setStatus(custSel.value?"Plan customer "+custSel.value
       :"Plan semua customer, grand total di baris TOTAL.");return;}
+  var mrpCustSel=e.target.closest("[data-mrp-customer]");
+  if(mrpCustSel){ui.mrpCustomer=mrpCustSel.value;render();
+    setStatus(mrpCustSel.value
+      ?"MRP per item customer "+mrpCustSel.value
+        +" periode "+periodLabel(planPeriod())+"."
+      :"MRP per item semua customer periode "
+        +periodLabel(planPeriod())+".");return;}
+  var mrpPlanCh=e.target.closest("input[data-mrp-plan]");
+  if(mrpPlanCh){
+    if(mrpPlanCh.classList.contains("invalid")){
+      popup("error","Plan harian tidak valid",
+        "Plan per hari harus angka 0 atau lebih, contoh 3.000. "
+        +"Anda mengisi \""+mrpPlanCh.value+"\".");
+      return;
+    }
+    var planPart=partById(mrpPlanCh.dataset.mrpPlan);
+    var planVal=parseNum(mrpPlanCh.value)||0;
+    mrpPlanCh.value=planVal?num(planVal):"";
+    refreshMrpDom(mrpPlanCh.dataset.mrpPlan);
+    var monthlyTotal=monthlyPlanOf(planPeriod(),
+      mrpPlanCh.dataset.mrpPlan);
+    setStatus("Plan "+(planPart?planPart.id+" "+planPart.name:"")
+      +" "+tgl(mrpPlanCh.dataset.mrpDate)+" = "+pcs(planVal)
+      +". Total Plan "+periodLabel(planPeriod())+" = "
+      +pcs(monthlyTotal)+".");
+    popup("success","Plan harian tersimpan",
+      "Plan "+(planPart?planPart.id+" · "+planPart.name:"item")
+      +" tanggal "+tgl(mrpPlanCh.dataset.mrpDate)+" = "+pcs(planVal)
+      +". Balance produksi hari itu dan total Plan bulanan di MD61 "
+      +"sudah dihitung ulang (total "+pcs(monthlyTotal)+").");
+    return;
+  }
+  var mrpStockCh=e.target.closest("input[data-mrp-stock]");
+  if(mrpStockCh){
+    if(mrpStockCh.classList.contains("invalid")){
+      popup("error","Stock Awal tidak valid",
+        "Stock Awal harus angka 0 atau lebih, contoh 3.245. "
+        +"Anda mengisi \""+mrpStockCh.value+"\".");
+      return;
+    }
+    var stockPart=partById(mrpStockCh.dataset.mrpStock);
+    var stockVal2=parseNum(mrpStockCh.value)||0;
+    mrpStockCh.value=num(stockVal2);
+    refreshMrpDom(mrpStockCh.dataset.mrpStock);
+    setStatus("Stock Awal "+(stockPart?stockPart.id+" "+stockPart.name:"")
+      +" = "+pcs(stockVal2)+". Balance Stock dihitung ulang.");
+    popup("success","Stock Awal tersimpan",
+      "Stock Awal "+(stockPart?stockPart.id+" · "+stockPart.name:"item")
+      +" = "+pcs(stockVal2)
+      +". Balance Stock berjalan seluruh tanggal periode ini "
+      +"sudah dihitung ulang dari Stock Awal itu.");
+    return;
+  }
   var tfilter=e.target.closest("[data-tcode-filter]");
   if(tfilter){ui.q.tcodeModule=tfilter.value;filterTcodes();return;}
   var inp=e.target.closest("input[data-sheet]");
@@ -4971,6 +5619,37 @@ $("content").addEventListener("keydown",function(e){
     var row=e.target.closest("[data-deptdash],[data-customer],[data-goto]");
     if(row){e.preventDefault();row.click();return;}
   }
+  var mrpInp=e.target.closest("input[data-mrp-plan],input[data-mrp-stock]");
+  if(mrpInp){
+    var planInputs=Array.prototype.filter.call(
+      document.querySelectorAll("input[data-mrp-plan]"),
+      function(el){return el.offsetParent!==null;});
+    var idx=planInputs.indexOf(mrpInp);
+    function focusMrp(el){
+      if(!el)return false;
+      el.focus();if(el.select)el.select();
+      el.scrollIntoView({block:"nearest",inline:"nearest"});
+      return true;
+    }
+    if(e.key==="Enter"||e.key==="ArrowRight"
+        &&mrpInp.selectionStart===mrpInp.value.length){
+      e.preventDefault();
+      if(idx>-1)focusMrp(planInputs[idx+1]);
+    }else if(e.key==="ArrowLeft"
+        &&mrpInp.selectionStart===0){
+      e.preventDefault();
+      if(idx>-1)focusMrp(planInputs[idx-1]);
+    }else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      if(mrpInp.dataset.mrpPlan){
+        var sameDate=planInputs.filter(function(el){
+          return el.dataset.mrpDate===mrpInp.dataset.mrpDate;});
+        var pos=sameDate.indexOf(mrpInp);
+        focusMrp(sameDate[pos+(e.key==="ArrowDown"?1:-1)]);
+      }
+    }
+    return;
+  }
   var inp=e.target.closest("input[data-sheet]");
   if(!inp)return;
   if(e.key==="Enter"){
@@ -4985,6 +5664,63 @@ $("content").addEventListener("keydown",function(e){
     &&inp.selectionStart===0){e.preventDefault();moveCell(inp,0,-1);}
 });
 $("content").addEventListener("paste",function(e){
+  /* Paste Plan harian dari Excel: kolom = tanggal berikutnya,
+     baris = item berikutnya, mulai dari sel Plan yang dipilih. */
+  var mrpPaste=e.target.closest("input[data-mrp-plan]");
+  if(mrpPaste&&e.clipboardData){
+    var pasteText=e.clipboardData.getData("text");
+    if(pasteText&&(pasteText.indexOf("\t")>-1
+        ||pasteText.indexOf("\n")>-1)){
+      e.preventDefault();
+      if(!canEditScreen(screenById("mrp")))return;
+      var matrix=pasteText.replace(/\r/g,"").split("\n")
+        .filter(function(r,i,a){return r!==""||i<a.length-1;})
+        .map(function(r){return r.split("\t");});
+      var days=mrpDays(planPeriod());
+      var startDay=days.map(function(d){return d.date;})
+        .indexOf(mrpPaste.dataset.mrpDate);
+      var itemBodies=Array.prototype.filter.call(
+        document.querySelectorAll("tbody.mrp-item"),
+        function(body){return body.style.display!=="none";});
+      var startItem=itemBodies.map(function(body){
+        return body.dataset.mrpItem;})
+        .indexOf(mrpPaste.dataset.mrpPlan);
+      var appliedMrp=0,invalidMrp=0;
+      matrix.forEach(function(cells,r){
+        var body=itemBodies[startItem+r];
+        if(!body)return;
+        cells.forEach(function(val,c){
+          var day=days[startDay+c];
+          if(!day)return;
+          if(setDailyPlan(planPeriod(),body.dataset.mrpItem,
+              day.date,val))appliedMrp++;
+          else invalidMrp++;
+        });
+      });
+      var wrap=document.querySelector(".mrp-wrap");
+      var scrollLeft=wrap?wrap.scrollLeft:0;
+      var scrollTop=wrap?wrap.scrollTop:0;
+      render();
+      var wrap2=document.querySelector(".mrp-wrap");
+      if(wrap2){wrap2.scrollLeft=scrollLeft;wrap2.scrollTop=scrollTop;}
+      var focusEl=document.querySelector(
+        'input[data-mrp-plan="'+mrpPaste.dataset.mrpPlan
+        +'"][data-mrp-date="'+mrpPaste.dataset.mrpDate+'"]');
+      if(focusEl){focusEl.focus();if(focusEl.select)focusEl.select();}
+      setStatus("Paste Plan harian dari Excel: "+appliedMrp
+        +" sel terisi"+(invalidMrp?", "+invalidMrp
+          +" sel tidak valid dan dilewati":"")
+        +". Balance produksi dan total Plan bulanan dihitung ulang.",
+        invalidMrp?"err":"ok");
+      popup(invalidMrp?"warn":"success",
+        invalidMrp?"Paste selesai dengan peringatan":"Paste berhasil",
+        appliedMrp+" sel Plan harian dari Excel terisi"
+        +(invalidMrp?", "+invalidMrp
+          +" sel tidak valid (bukan angka 0 atau lebih) dan dilewati":"")
+        +". Balance produksi tiap item sudah dihitung ulang.");
+      return;
+    }
+  }
   var inp=e.target.closest("input[data-sheet]");
   if(!inp||!e.clipboardData)return;
   var text=e.clipboardData.getData("text");
@@ -5276,7 +6012,7 @@ function tugasHtml(){
   if(t.bomBelum)add("PPIC",t.bomBelum+" part BOM belum lengkap","part");
   var kurang=SHEETS.mrp.rows().filter(function(r){
     return r.status==="Kurang";}).length;
-  if(kurang)add("PPIC",kurang+" material kurang untuk balance plan (MRP MD01)","mrp");
+  if(kurang)add("PPIC",kurang+" material kurang untuk sisa plan (MRP MD01)","mrp");
   var overload=loadingRows(planPeriod()).filter(function(r){
     return r.status==="Overload";});
   if(overload.length)add("PPIC",overload.length
@@ -5372,10 +6108,10 @@ function abnormalityItems(){
   /* Kebutuhan material kurang (MRP) */
   var kurang=SHEETS.mrp.rows().filter(function(r){
     return r.status==="Kurang";});
-  if(kurang.length)add("amber",kurang.length+" material kurang untuk balance plan: "
+  if(kurang.length)add("amber",kurang.length+" material kurang untuk sisa plan: "
     +kurang.map(function(r){return r.material+" kurang "
       +kgPcsLabel(r.kekurangan,r.gramRef);}).join(", "),
-    "Dari MRP MD01: kebutuhan balance plan dibandingkan stok tersedia. "
+    "Dari MRP per item MD01: kebutuhan sisa plan dibandingkan stok tersedia. "
     +"Teruskan rekomendasi pembelian ke Purchasing (ME21N).","mrp");
   var overloadMesin=loadingRows(planPeriod()).filter(function(r){
     return r.status==="Overload";});
@@ -5833,7 +6569,7 @@ function deptSection(dept,m){
       +"</div>";
     sec.links=[["po","VA02 · PO Tracker"],["part","MM02 · Master Part & BOM"],
       ["plan","MD61 · Plan / Prod Act / Balance"],
-      ["mrp","MD01 · MRP Kebutuhan Material"],
+      ["mrp","MD01 · MRP Per Item Harian"],
       ["loading","CM01 · Loading Capacity"],
       ["purchase","ME21N · PO Pembelian Material"],
       ["customer","BP · Rekap Customer"]];
@@ -6825,12 +7561,16 @@ function pageHelp(){
     +"Act, persen pencapaian, Material yang Digunakan, dan Stok Akhir = "
     +"Stok Awal + Prod Act − Delivery. Satuan <b>pcs dan Kg berdampingan</b> "
     +"(pcs x gram/pcs / 1000 dan Kg x 1000 / gram per pcs).<br>"
-    +"• <b>MRP (MD01/MD02)</b>: kebutuhan produksi dari balance plan, "
-    +"kebutuhan material Kg ≈ pcs per material, Stok Awal material, "
-    +"Material yang Digunakan, stok tersedia, kekurangan, rekomendasi "
-    +"pembelian, jadwal per tanggal delivery PO Approved, status "
-    +"cukup/kurang. Tombol <b>Teruskan Rekomendasi Pembelian ke Purchasing</b> "
-    +"membuat PO pembelian material di ME21N status Menunggu Purchasing.<br>"
+    +"• <b>MRP Per Item (MD01/MD02)</b>: format Excel per customer, "
+    +"kolom No. PO, Material, Partname, Stock Awal, Keterangan, dan "
+    +"tanggal per hari 1 bulan. Baris Plan diinput harian (sel kuning), "
+    +"Produksi Shift 1/2 otomatis dari CO11N, Delivery Customer dari "
+    +"VL02N, Total Produksi = Shift 1 + Shift 2, Balance produksi = "
+    +"Total Produksi − Plan (negatif merah), Balance Stock berjalan "
+    +"dari Stock Awal. Material Kg ≈ pcs tampil ringkas per item dan "
+    +"di ringkasan bawah tabel. Tombol <b>Teruskan Rekomendasi "
+    +"Pembelian ke Purchasing</b> membuat PO pembelian material di "
+    +"ME21N status Menunggu Purchasing.<br>"
     +"• <b>Loading Capacity (CM01)</b>: input mesin/line seperti Excel "
     +"(nama mesin, customer/part, output/jam, jam per shift, jumlah shift, "
     +"hari kerja). Kapasitas = hari x shift x jam x output/jam, beban = "
@@ -7052,14 +7792,14 @@ function createPurchaseFromMrp(){
       "MRP khusus PPIC, Owner, dan Admin. Akun Anda: "+me.dept+".");
     return;
   }
-  var data=mrpData();
+  var data=mrpData(planPeriod());
   var need=data.materials.filter(function(r){
     return r.kekurangan!=null&&r.kekurangan>0&&r.rekomendasi>0;});
   if(!need.length){
     popup("info","Tidak ada rekomendasi pembelian",
-      "Semua material cukup untuk balance plan bulan berjalan, "
-      +"jadi tidak ada PO pembelian material yang perlu diteruskan "
-      +"ke Purchasing.");
+      "Semua material cukup untuk sisa plan periode "
+      +periodLabel(planPeriod())+", jadi tidak ada PO pembelian "
+      +"material yang perlu diteruskan ke Purchasing.");
     setStatus("MRP: tidak ada material kurang, tidak ada rekomendasi pembelian.");
     return;
   }
@@ -7104,36 +7844,295 @@ function createPurchaseFromMrp(){
     setStatus("Rekomendasi MRP sudah ada di PO pembelian terbuka, tidak dibuat dobel.");
   }
 }
+function mrpMatrixHtml(period){
+  var days=mrpDays(period),groups=mrpGroupedItems(period,ui.mrpCustomer);
+  var editable=canEditScreen(screenById("mrp"));
+  var labels=["Plan","Produksi Shift 1","Produksi Shift 2",
+    "Total Produksi","Balance produksi","Delivery Customer",
+    "Balance Stock"];
+  var rowKeys=["plan","shift1","shift2","totalProd","balanceProd",
+    "delivery","balanceStock"];
+  var rowClasses=["mrp-row-plan","mrp-row-shift1","mrp-row-shift2",
+    "mrp-row-total","mrp-row-balance-prod","mrp-row-delivery",
+    "mrp-row-balance-stock"];
+  var html='<div class="mrp-wrap"><table class="mrp-matrix" '
+    +'aria-label="MRP per item periode '+esc(periodLabel(period))+'">'
+    +"<colgroup>"
+    +'<col style="width:112px"><col style="width:220px">'
+    +'<col style="width:220px"><col style="width:92px">'
+    +'<col style="width:170px">'
+    +days.map(function(){return '<col style="width:78px">';}).join("")
+    +"</colgroup><thead><tr>"
+    +'<th class="fx1">No. PO</th><th class="fx2">Material</th>'
+    +'<th class="fx3">Partname</th><th class="fx4">Stock Awal</th>'
+    +'<th class="fx5">Keterangan</th>'
+    +days.map(function(d){
+      return "<th>"+esc(d.label)
+        +(d.date===todayISO()?'<span class="sub">hari ini</span>':"")
+        +"</th>";
+    }).join("")
+    +"</tr></thead>";
+  var itemCount=0;
+  groups.forEach(function(group){
+    html+='<tbody class="mrp-group-body" data-mrp-group="'
+      +esc(group.customer)+'"><tr class="mrp-group"><td colspan="'
+      +(5+days.length)+'"><div class="mrp-group-inner"><b>'
+      +esc(group.customer)
+      +(group.customerCode?" · "+esc(group.customerCode):"")
+      +"</b><span>"+esc(mrpPeriodLabel(period))+"</span></div>"
+      +"</td></tr></tbody>";
+    group.items.forEach(function(item){
+      itemCount++;
+      var part=item.part;
+      var searchText=(item.customer+" "+item.poNos.join(" ")+" "
+        +(part.material||"")+" "+part.id+" "+part.name+" "
+        +(part.code||"")).toLowerCase();
+      html+='<tbody class="mrp-item" data-mrp-item="'+esc(part.id)
+        +'" data-mrp-item-customer="'+esc(item.customer)
+        +'" data-mrp-item-search="'+esc(searchText)+'">';
+      labels.forEach(function(label,rowIdx){
+        html+='<tr class="'+rowClasses[rowIdx]+'">';
+        if(rowIdx===0){
+          html+='<td class="fx1 mrp-po" rowspan="7">'
+            +(item.poNos.length
+              ?item.poNos.map(esc).join("<br>"):"-")
+            +"</td>"
+            +'<td class="fx2 mrp-material" rowspan="7"><b>'
+            +esc(part.material||"BOM belum lengkap")+"</b>"
+            +(item.gram>0?"<small>"+esc(fmtIn(item.gram))
+              +" gram/pcs</small>":"")
+            +(item.kebutuhanSisaKg==null?""
+              :'<small class="mrp-need-line">Kebutuhan sisa plan: '
+                +esc(kgPcsLabel(item.kebutuhanSisaKg,item.gram))
+                +"</small>")
+            +(item.materialDigunakanKg==null?""
+              :"<small>Material digunakan: "
+                +esc(fmtIn(item.materialDigunakanKg)+" Kg ≈ "
+                  +num(item.totalProd)+" pcs")+"</small>")
+            +(item.stokMaterialKg==null?""
+              :"<small>Stok material: "
+                +esc(kgPcsLabel(item.stokMaterialKg,item.gram))
+                +"</small>")
+            +"</td>"
+            +'<td class="fx3 mrp-partname" rowspan="7"><b>'
+            +esc(part.id+" | "+part.name)+"</b>"
+            +(part.code?"<small>"+esc(part.code)+"</small>":"")
+            +'<small class="mrp-part-summary">Plan '
+            +esc(num(item.totalPlan))
+            +" pcs · Produksi "+esc(num(item.totalProd))
+            +" pcs · Delivery "+esc(num(item.totalDelivery))
+            +" pcs</small></td>"
+            +'<td class="fx4 mrp-stock" rowspan="7">'
+            +(editable
+              ?'<input class="mrp-stock-in" data-mrp-stock="'
+                +esc(part.id)+'" value="'+esc(num(item.stockAwal))
+                +'" inputmode="numeric" autocomplete="off" '
+                +'aria-label="Stock Awal '+esc(part.id)+" "
+                +esc(part.name)+'">'
+              :esc(num(item.stockAwal)))
+            +"</td>";
+        }
+        html+='<td class="fx5 mrp-label">'+esc(label)+"</td>";
+        item.daily.forEach(function(d){
+          var value=d[rowKeys[rowIdx]];
+          var todayCls=d.date===todayISO()?" today":"";
+          if(rowIdx===0){
+            html+='<td class="mrp-plan-cell'+todayCls+'">'
+              +(editable
+                ?'<input class="mrp-plan-in" data-mrp-plan="'
+                  +esc(part.id)+'" data-mrp-date="'+d.date
+                  +'" value="'+(value?esc(num(value)):"")
+                  +'" inputmode="numeric" autocomplete="off" '
+                  +'aria-label="Plan '+esc(part.id)+" "+esc(d.label)
+                  +'">'
+                :'<span class="num" style="display:block;text-align:right;padding:7px 8px">'
+                  +(value?esc(num(value)):"")+"</span>")
+              +"</td>";
+          }else{
+            var shown=rowIdx===5&&!value?"":num(value);
+            var neg=(rowIdx===4||rowIdx===6)&&value<0;
+            html+='<td class="mrp-day'+todayCls+(neg?" negative":"")
+              +'" data-mrp-cell="'+rowKeys[rowIdx]
+              +'" data-mrp-date="'+d.date+'">'+esc(shown)+"</td>";
+          }
+        });
+        html+="</tr>";
+      });
+      html+="</tbody>";
+    });
+  });
+  if(!itemCount)
+    html+='<tbody><tr><td colspan="'+(5+days.length)
+      +'" style="padding:28px;text-align:center;color:var(--muted)">'
+      +"Belum ada item untuk customer/periode ini.</td></tr></tbody>";
+  html+="</table></div>"
+    +'<p class="sheet-note">Format per item seperti Excel: header '
+    +"customer di atas, kolom No. PO | Material | Partname | Stock "
+    +"Awal | Keterangan | tanggal per hari "+esc(mrpPeriodLabel(period))
+    +". Sel kuning = input PPIC (Plan per hari dan Stock Awal), "
+    +"sel abu-abu = otomatis terkunci. Produksi Shift 1/2 dari CO11N "
+    +"per tanggal, Delivery Customer dari VL02N per tanggal. "
+    +"Total Produksi = Shift 1 + Shift 2; Balance produksi = "
+    +"Total Produksi − Plan (negatif merah); Balance Stock berjalan "
+    +"= Balance Stock hari sebelumnya + Total Produksi − Delivery "
+    +"Customer, hari pertama dari Stock Awal. Geser tabel ke kanan "
+    +"untuk melihat tanggal berikutnya; kolom identitas dan "
+    +"Keterangan tetap menempel. Plan harian mengubah total Plan "
+    +"bulanan di MD61, dan sebaliknya.</p>";
+  return html;
+}
+function mrpMaterialSummaryHtml(period){
+  var data=mrpData(period);
+  var cards=data.materials.map(function(r){
+    var pill=r.status==="Kurang"
+      ?'<span class="pill red">Kurang</span>'
+      :r.status==="Cukup"?'<span class="pill green">Cukup</span>'
+      :'<span class="pill amber">'+esc(r.status)+"</span>";
+    return '<div class="mrp-mat-card"><h4>'+esc(r.material)+" "+pill
+      +'</h4>'
+      +'<div class="mr"><span>Kebutuhan sisa plan</span><b class="num">'
+      +esc(kgPcsLabel(r.kebutuhan,r.gramRef))+"</b></div>"
+      +'<div class="mr"><span>Stok tersedia</span><b class="num">'
+      +esc(kgPcsLabel(r.stok,r.gramRef))+"</b></div>"
+      +'<div class="mr"><span>Material digunakan</span><b class="num">'
+      +esc(fmtIn(r.materialDigunakan)+" Kg ≈ "
+        +num(r.materialDigunakanPcs)+" pcs")+"</b></div>"
+      +'<div class="mr"><span>Kekurangan</span><b class="num">'
+      +esc(kgPcsLabel(r.kekurangan,r.gramRef))+"</b></div>"
+      +'<div class="mr"><span>Rekomendasi pembelian</span>'
+      +'<b class="num">'
+      +esc(r.kekurangan>0?kgPcsLabel(r.rekomendasi,r.gramRef)
+        :"0 Kg ≈ 0 pcs")+"</b></div>"
+      +(r.jadwal?'<div class="mr"><span>Delivery terdekat</span>'
+        +'<b>'+esc(tgl(r.jadwal))+" ("+num(r.jadwalPo)
+        +" PO)</b></div>":"")
+      +"</div>";
+  }).join("");
+  return '<h3 class="sec-title">Ringkasan Kebutuhan Material & '
+    +"Rekomendasi Pembelian — "+esc(periodLabel(period))+"</h3>"
+    +'<p class="hint" style="color:var(--muted);font-size:13.5px;'
+    +'margin:0 0 4px">Dari sisa Plan per item di atas '
+    +"(Plan − Total Produksi) x gram/pcs. Satuan Kg dan pcs tampil "
+    +"berdampingan (Kg x 1.000 / gram per pcs).</p>"
+    +'<div class="mrp-mat-grid">'+cards+"</div>";
+}
 function pageMrp(){
-  var sc=screenById("mrp"),data=mrpData(),s=data.summary;
-  var kurang=data.materials.filter(function(r){return r.status==="Kurang";});
+  var sc=screenById("mrp"),period=planPeriod();
+  var data=mrpData(period),s=data.summary;
+  var items=mrpItemRows(period,ui.mrpCustomer);
+  var totalPlan=sum(items,function(i){return i.totalPlan;});
+  var totalProd=sum(items,function(i){return i.totalProd;});
+  var totalDelivery=sum(items,function(i){return i.totalDelivery;});
+  var custs=customerList();
   return scrHead(sc)
-    +'<div class="card" style="margin-bottom:14px"><h3>Ringkasan MRP '
-    +periodLabel(planPeriod())+'</h3><p class="hint">Kebutuhan material '
-    +'dihitung dari balance plan bulan berjalan yang belum diproduksi '
-    +'(Plan − Prod Act Shift 1/2) dan jadwal delivery PO customer '
-    +'yang Approved. Satuan Kg dan pcs tampil berdampingan '
-    +'(Kg x 1000 / gram per pcs).</p>'
+    +'<div class="mrp-tools">'+periodSelectHtml()
+    +'<label style="font-weight:700;font-size:13.5px">Customer '
+    +'<select data-mrp-customer="1" aria-label="Filter customer MRP">'
+    +'<option value="">Semua Customer</option>'
+    +custs.map(function(c){
+      return '<option value="'+esc(c)+'"'
+        +(ui.mrpCustomer===c?" selected":"")+">"+esc(c)+"</option>";
+    }).join("")+"</select></label>"
+    +'<input class="search" data-mrp-search="1" '
+    +'placeholder="Cari No. PO, material, partname…" value="'
+    +esc(ui.mrpQuery||"")+'" aria-label="Cari item MRP">'
+    +exportButtonsHtml("screen:mrp")
+    +'<span class="list-meta" data-mrp-count style="margin:0">'
+    +num(items.length)+" item</span></div>"
     +'<div class="sum-chips">'
-    +'<div class="sum-chip"><span>Material kurang</span><b class="num">'
-    +num(kurang.length)+" material</b></div>"
-    +'<div class="sum-chip"><span>Total kebutuhan material</span>'
-    +'<b class="num">'+kg(s.totalKebutuhanKg)+"</b></div>"
-    +'<div class="sum-chip"><span>PO belum ter-cover material</span>'
-    +'<b class="num">'+num(s.poBelumCover.length)+" PO</b></div>"
+    +'<div class="sum-chip"><span>Periode</span><b>'
+    +esc(periodLabel(period))+" ("+esc(mrpPeriodLabel(period))
+    +")</b></div>"
+    +'<div class="sum-chip"><span>Total Plan</span><b class="num" '
+    +'data-mrp-chip="plan">'+esc(pcs(totalPlan))+"</b></div>"
+    +'<div class="sum-chip"><span>Total Produksi</span>'
+    +'<b class="num" data-mrp-chip="prod">'+esc(pcs(totalProd))
+    +"</b></div>"
+    +'<div class="sum-chip"><span>Balance produksi</span>'
+    +'<b class="num" data-mrp-chip="balance">'
+    +esc(pcs(totalProd-totalPlan))+"</b></div>"
+    +'<div class="sum-chip"><span>Delivery Customer</span>'
+    +'<b class="num">'+esc(pcs(totalDelivery))+"</b></div>"
+    +'<div class="sum-chip"><span>Material kurang</span>'
+    +'<b class="num">'+esc(num(s.materialKurang)+" material")
+    +"</b></div>"
     +'<div class="sum-chip"><span>Rekomendasi pembelian</span>'
-    +'<b class="num">'+kg(s.totalRekomendasiKg)+"</b></div>"
-    +'<div class="sum-chip"><span>Kebutuhan produksi</span>'
-    +'<b class="num">'+pcs(s.totalProdPcs)+"</b></div></div>"
+    +'<b class="num">'+esc(kg(s.totalRekomendasiKg))+"</b></div>"
+    +"</div>"
+    +'<div class="legend" style="margin-top:10px">'
+    +'<span><i class="li-in"></i>Sel kuning = input Plan harian / Stock Awal</span>'
+    +'<span><i class="li-calc"></i>Sel abu-abu = otomatis</span>'
+    +'<span><i class="li-warn"></i>Balance produksi negatif = merah</span>'
+    +"</div>"
+    +mrpMatrixHtml(period)
+    +'<div id="mrpMaterialSummary">'
+    +mrpMaterialSummaryHtml(period)+"</div>"
+    +'<div class="toolbar2" style="margin-top:16px">'
     +'<button type="button" class="btn" data-act="mrp-to-purchase">'
-    +'Teruskan Rekomendasi Pembelian ke Purchasing (ME21N)</button> '
+    +"Teruskan Rekomendasi Pembelian ke Purchasing (ME21N)</button>"
     +'<button type="button" class="btn ghost" data-goto="plan">'
-    +'Buka Plan Produksi (MD61)</button> '
+    +"Buka Plan Produksi (MD61)</button>"
     +'<button type="button" class="btn ghost" data-goto="loading">'
-    +'Buka Loading Capacity (CM01)</button></div>'
-    +sheetHtml("mrp")
-    +sheetHtml("mrpJadwal",{title:"Jadwal Kebutuhan per Tanggal Delivery (MD02)"})
+    +"Buka Loading Capacity (CM01)</button></div>"
     +srcNote();
+}
+/* Filter pencarian MRP: sembunyikan blok item yang tidak cocok dan
+   header customer yang semua itemnya tersembunyi. */
+function applyMrpFilter(){
+  var q=(ui.mrpQuery||"").trim().toLowerCase(),shown=0;
+  var visibleCustomers={};
+  document.querySelectorAll("tbody.mrp-item").forEach(function(body){
+    var show=!q||(body.dataset.mrpItemSearch||"").indexOf(q)>-1;
+    body.style.display=show?"":"none";
+    if(show){shown++;visibleCustomers[body.dataset.mrpItemCustomer]=1;}
+  });
+  document.querySelectorAll("tbody.mrp-group-body").forEach(function(body){
+    body.style.display=visibleCustomers[body.dataset.mrpGroup]?"":"none";
+  });
+  var cnt=document.querySelector("[data-mrp-count]");
+  if(cnt)cnt.textContent=num(shown)+" item";
+}
+/* Setelah Plan harian / Stock Awal diubah, perbarui sel otomatis blok
+   item itu, chips ringkasan, dan ringkasan material tanpa render
+   ulang tabel (fokus dan posisi geser tanggal tidak hilang). */
+function refreshMrpDom(partId){
+  var period=planPeriod();
+  var items=mrpItemRows(period,ui.mrpCustomer);
+  var item=items.filter(function(i){return i.part.id===partId;})[0];
+  var body=document.querySelector(
+    'tbody.mrp-item[data-mrp-item="'+partId+'"]');
+  if(item&&body){
+    item.daily.forEach(function(d){
+      var bal=body.querySelector(
+        '[data-mrp-cell="balanceProd"][data-mrp-date="'+d.date+'"]');
+      if(bal){
+        bal.textContent=num(d.balanceProd);
+        bal.classList.toggle("negative",d.balanceProd<0);
+      }
+      var stock=body.querySelector(
+        '[data-mrp-cell="balanceStock"][data-mrp-date="'+d.date+'"]');
+      if(stock){
+        stock.textContent=num(d.balanceStock);
+        stock.classList.toggle("negative",d.balanceStock<0);
+      }
+    });
+    var need=body.querySelector(".mrp-need-line");
+    if(need&&item.kebutuhanSisaKg!=null)
+      need.textContent="Kebutuhan sisa plan: "
+        +kgPcsLabel(item.kebutuhanSisaKg,item.gram);
+    var summary=body.querySelector(".mrp-part-summary");
+    if(summary)summary.textContent="Plan "+num(item.totalPlan)
+      +" pcs · Produksi "+num(item.totalProd)
+      +" pcs · Delivery "+num(item.totalDelivery)+" pcs";
+  }
+  var totalPlan=sum(items,function(i){return i.totalPlan;});
+  var totalProd=sum(items,function(i){return i.totalProd;});
+  var planChip=document.querySelector('[data-mrp-chip="plan"]');
+  if(planChip)planChip.textContent=pcs(totalPlan);
+  var balChip=document.querySelector('[data-mrp-chip="balance"]');
+  if(balChip)balChip.textContent=pcs(totalProd-totalPlan);
+  var matBox=$("mrpMaterialSummary");
+  if(matBox)matBox.innerHTML=mrpMaterialSummaryHtml(period);
 }
 function pageLoading(){
   var sc=screenById("loading"),rows=loadingRows(planPeriod());
@@ -7193,6 +8192,7 @@ function render(){
     if(document.querySelector('table[data-table="'+id+'"]'))applyFilter(id);
   });
   if(page==="tcode")filterTcodes();
+  if(page==="mrp")applyMrpFilter();
   $("statusMeta").textContent=sc.tcode+" · "+screenMode(sc)
     +" · "+me.user+" ("+me.dept+") · Client 1000";
   var msg=$("statusMsg");

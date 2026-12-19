@@ -718,6 +718,27 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
 .quick-btn .qm.chg{color:var(--green)} .quick-btn .qm.disp{color:var(--muted)}
 .detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 4px}
 .back-row{margin-bottom:12px}
+/* ---------- TOMBOL KEMBALI (riwayat navigasi) ---------- */
+.back-bar{margin-bottom:12px}
+.btn-back{display:inline-flex;align-items:center;gap:8px;min-height:48px;
+  padding:10px 18px;border-radius:999px;border:1px solid var(--sap);
+  background:var(--surface);color:var(--sap);font-weight:800;font-size:15px;
+  box-shadow:var(--shadow)}
+.btn-back:hover{background:var(--blue-soft)}
+.btn-back:active{transform:scale(.98)}
+.btn-back .back-arrow{font-size:19px;line-height:1}
+.btn-back .back-dest{font-weight:600;color:var(--muted);font-size:13.5px}
+.btn-back-float{display:none}
+@media (max-width:900px){
+  .main{padding-bottom:132px}
+  .btn-back{width:100%;justify-content:center}
+  .btn-back-float{display:inline-flex;width:auto;position:fixed;left:12px;z-index:42;
+    bottom:calc(54px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    min-height:52px;padding:12px 20px;border:0;background:var(--sap);
+    color:#fff;box-shadow:0 10px 26px rgba(4,18,36,.35)}
+  .btn-back-float:hover{background:var(--sap)}
+  .btn-back-float .back-dest{display:none}
+}
 .side-backdrop{display:none}
 .side-close{display:none}
 @media (max-width:900px){
@@ -1330,6 +1351,7 @@ var me=null;
 var page="home";
 var detailCustomer="";
 var dashDept=null;
+var navHistory=[]; /* tumpukan halaman sebelumnya untuk tombol Kembali */
 var ui={q:{},closedMods:{},showPriceForm:false,planPeriod:"",
   planCustomer:"",mrpCustomer:"",mrpQuery:""};
 var statusText="Siap.",statusKind="ok";
@@ -2377,6 +2399,7 @@ setInterval(updateLoginClock,1000);
 function doLogin(a){
   me=a;
   page = "home";
+  navHistory=[];
   dashDept=DEPTS.indexOf(me.dept)>-1?me.dept:"PPIC";
   $("loginErr").classList.remove("show");
   $("loginView").classList.add("hidden");
@@ -2420,7 +2443,7 @@ $("forgotBtn").addEventListener("click",function(){
     "Hubungi Admin untuk mengatur ulang password akun Anda.");
 });
 $("logoutBtn").addEventListener("click",function(){
-  me=null;page="";dashDept=null;
+  me=null;page="";dashDept=null;navHistory=[];
   $("appView").classList.add("hidden");
   $("loginView").classList.remove("hidden");
   $("password").value="";
@@ -5758,6 +5781,7 @@ $("content").addEventListener("paste",function(e){
     applied+" sel dari Excel terisi dan kolom otomatis sudah dihitung ulang.");
 });
 $("content").addEventListener("click",function(e){
+  if(e.target.closest("[data-back]")){goBack();return;}
   var apprBtn=e.target.closest("[data-approve-po]");
   if(apprBtn){
     openApprovalModal(apprBtn.dataset.approvePo,apprBtn.dataset.decision);
@@ -5864,7 +5888,7 @@ $("content").addEventListener("click",function(e){
 });
 document.addEventListener("keydown",function(e){
   if(!me)return;
-  if(e.key==="F3"){e.preventDefault();gotoScreen("home");}
+  if(e.key==="F3"||(e.altKey&&e.key==="ArrowLeft")){e.preventDefault();goBack();}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){
     e.preventDefault();
     setStatus("Perubahan tersimpan di sesi ini. Gunakan Export PDF/Excel untuk salinan file.");
@@ -5874,6 +5898,45 @@ document.addEventListener("keydown",function(e){
 });
 
 /* ================= NAVIGASI & SHELL SAP ================= */
+function navSnapshot(){
+  return {page:page,detailCustomer:detailCustomer,dashDept:dashDept,
+    q:Object.assign({},ui.q),scrollY:window.scrollY||0};
+}
+function backDestLabel(){
+  var prev=navHistory[navHistory.length-1];
+  if(!prev||prev.page==="home")return "Dashboard";
+  var sc=screenById(prev.page);
+  if(!sc)return "Dashboard";
+  var label=sc.title.split(" — ")[0];
+  if(prev.page==="customerDetail"&&prev.detailCustomer)
+    label+=" "+prev.detailCustomer;
+  return label;
+}
+function backBarHtml(){
+  if(page==="home")return "";
+  var dest=esc(backDestLabel());
+  return '<div class="back-bar"><button type="button" class="btn-back" '
+    +'data-back="1" aria-label="Kembali ke '+dest+'">'
+    +'<span class="back-arrow" aria-hidden="true">←</span>Kembali'
+    +'<span class="back-dest">ke '+dest+"</span></button></div>"
+    +'<button type="button" class="btn-back btn-back-float" data-back="1" '
+    +'aria-label="Kembali ke '+dest+'">'
+    +'<span class="back-arrow" aria-hidden="true">←</span>Kembali</button>';
+}
+function goBack(){
+  var prev=navHistory.pop();
+  if(!prev||!screenById(prev.page)||!canView(screenById(prev.page))){
+    navHistory=[];page="home";render();window.scrollTo(0,0);
+    setStatus("Kembali ke Dashboard.");
+    return;
+  }
+  page=prev.page;detailCustomer=prev.detailCustomer;
+  dashDept=prev.dashDept;ui.q=prev.q||{};
+  render();
+  window.scrollTo(0,prev.scrollY||0);
+  var sc=screenById(page);
+  setStatus("Kembali ke "+(sc?sc.tcode+" — "+sc.title:page)+".");
+}
 function gotoScreen(id){
   var sc=screenById(id);
   if(!sc||!canView(sc)){
@@ -5885,6 +5948,8 @@ function gotoScreen(id){
       +". Setiap departemen hanya membuka bagiannya sendiri. Akun Anda: "+me.dept+".");
     return;
   }
+  if(id==="home")navHistory=[];
+  else if(id!==page)navHistory.push(navSnapshot());
   page=id;
   $("sideNav").classList.remove("open");
   $("sideBackdrop").classList.remove("show");
@@ -8182,7 +8247,7 @@ function render(){
   else if(page==="stock")html=scrHead(sc)+sheetHtml("stock")
     +sheetHtml("fgStock",{title:"Stok Barang Jadi (MB52)"})+srcNote();
   else html=scrHead(sc)+sheetHtml(page)+srcNote();
-  $("content").innerHTML=datalistsHtml()+html;
+  $("content").innerHTML=datalistsHtml()+backBarHtml()+html;
   Object.keys(SHEETS).forEach(function(id){
     if(document.querySelector('table[data-table="'+id+'"]'))applyFilter(id);
   });

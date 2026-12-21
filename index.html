@@ -10363,22 +10363,31 @@ var firebaseConfig={
 var FB_URL=firebaseConfig.databaseURL+"/simajm/db.json";
 var FB_META_KEY="simajm-db-meta-v1";
 var _fbOrigin="hp-"+Math.random().toString(36).slice(2,10)+"-"+Date.now().toString(36);
-var _fbUpdatedAt=0,_fbReady=false,_fbDirty=false,_fbPushTimer=null,
-    _fbPushing=false,_fbOnline=false,_fbRenderPending=false,_fbES=null;
+/* _fbBase = updatedAt node Firebase terakhir yang sudah tersinkron
+   dengan HP ini. Perbandingan TIDAK memakai jam lokal HP: HP yang
+   jamnya lebih maju / pernah mengubah data lokal tidak boleh
+   menolak data dari HP lain. */
+var _fbBase=0,_fbReady=false,_fbDirty=false,_fbPushTimer=null,
+    _fbPushing=false,_fbOnline=false,_fbRenderPending=false,_fbES=null,
+    _fbInit=false,_fbLocalChangedAt=0,_fbLastOk=0;
 try{
   var _fbMeta=JSON.parse(localStorage.getItem(FB_META_KEY)||"null");
-  if(_fbMeta&&typeof _fbMeta.updatedAt==="number")
-    _fbUpdatedAt=_fbMeta.updatedAt;
+  if(_fbMeta&&typeof _fbMeta.updatedAt==="number")_fbBase=_fbMeta.updatedAt;
+  if(_fbMeta&&_fbMeta.dirty){_fbDirty=true;
+    _fbLocalChangedAt=_fbMeta.localChangedAt||0;}
 }catch(e){}
 function fbSaveMeta(){
-  try{localStorage.setItem(FB_META_KEY,
-    JSON.stringify({updatedAt:_fbUpdatedAt}));}catch(e){}
+  try{localStorage.setItem(FB_META_KEY,JSON.stringify(
+    {updatedAt:_fbBase,dirty:_fbDirty,
+     localChangedAt:_fbLocalChangedAt}));}catch(e){}
 }
 function fbSetStatus(on){
   _fbOnline=!!on;
+  if(on)_fbLastOk=Date.now();
   var el=document.getElementById("fbStatus");
   if(el){
-    el.textContent=on?"● Online — antar HP ngelink":"● Offline — data tersimpan di HP ini";
+    el.textContent=on?"● Online — antar HP ngelink"
+      :"● Offline — data tersimpan di HP ini, dicoba lagi otomatis";
     el.style.color=on?"#1a7f37":"#b45309";
   }
 }
@@ -10389,14 +10398,18 @@ function fbSetStatus(on){
     var el=document.createElement("span");
     el.id="fbStatus";el.className="meta";
     el.style.cssText="font-weight:600;white-space:nowrap";
-    bar.appendChild(el);fbSetStatus(_fbOnline);
+    el.textContent="● Menyambung antar HP…";
+    el.style.color="#b45309";
+    bar.appendChild(el);
+    if(_fbLastOk)fbSetStatus(true);
   }
   if(document.readyState==="loading")
     document.addEventListener("DOMContentLoaded",add);
   else add();
 })();
 function fbLocalChanged(){
-  _fbUpdatedAt=Date.now();fbSaveMeta();_fbDirty=true;
+  if(!_fbInit)return; /* dbSave awal sebelum lapisan Firebase siap */
+  _fbDirty=true;_fbLocalChangedAt=Date.now();fbSaveMeta();
   if(_fbReady)fbSchedulePush();
 }
 function fbSchedulePush(){
@@ -10406,23 +10419,24 @@ function fbSchedulePush(){
 function fbPush(){
   if(!_fbReady||_fbPushing||!_fbDirty)return;
   _fbPushing=true;
+  var sentAt=Math.max(Date.now(),_fbBase+1);
   var node;
   try{
-    node={updatedAt:_fbUpdatedAt,origin:_fbOrigin,
-      dataJson:dbPayload(true)};
+    node={updatedAt:sentAt,origin:_fbOrigin,dataJson:dbPayload(true)};
   }catch(e){_fbPushing=false;return;}
-  var sentAt=_fbUpdatedAt;
+  var changedAt=_fbLocalChangedAt;
   fetch(FB_URL,{method:"PUT",headers:{"Content-Type":"application/json"},
     body:JSON.stringify(node)})
   .then(function(r){
     if(!r.ok)throw new Error("HTTP "+r.status);
-    if(_fbUpdatedAt===sentAt)_fbDirty=false;
-    fbSetStatus(true);
+    _fbBase=sentAt;
+    if(_fbLocalChangedAt===changedAt)_fbDirty=false;
+    fbSaveMeta();fbSetStatus(true);
   })
   .catch(function(){fbSetStatus(false);})
   .then(function(){
     _fbPushing=false;
-    if(_fbDirty&&_fbUpdatedAt!==sentAt)fbSchedulePush();
+    if(_fbDirty)fbSchedulePush();
   });
 }
 function fbNodeData(node){
@@ -10436,11 +10450,19 @@ function fbApplyRemote(node){
   var data=fbNodeData(node);
   if(!node||typeof node.updatedAt!=="number"||!dbValid(data))
     return false;
-  if(node.updatedAt<=_fbUpdatedAt)return false;
+  if(node.origin===_fbOrigin){ /* tulisan HP ini sendiri */
+    if(node.updatedAt>_fbBase){_fbBase=node.updatedAt;fbSaveMeta();}
+    return false;
+  }
+  if(node.updatedAt===_fbBase)return false; /* sudah versi ini */
+  if(_fbDirty&&_fbLocalChangedAt>node.updatedAt){
+    /* perubahan lokal belum terkirim dan lebih baru: kirim dulu,
+       jangan ditimpa. Polling berikutnya menyelaraskan. */
+    fbSchedulePush();return false;
+  }
   var raw=node.dataJson||JSON.stringify(data);
-  if(raw===_dbLastSaved){_fbUpdatedAt=node.updatedAt;fbSaveMeta();return false;}
   dbApply(data,raw,true);
-  _fbUpdatedAt=node.updatedAt;fbSaveMeta();_fbDirty=false;
+  _fbBase=node.updatedAt;_fbDirty=false;fbSaveMeta();
   try{localStorage.setItem(DB_KEY,raw);}catch(e){}
   if(me){
     var cur=ACCOUNTS.filter(function(a){return a.user===me.user;})[0];
@@ -10462,29 +10484,40 @@ document.addEventListener("focusout",function(){
     setTimeout(function(){if(me)render();},50);
   }
 });
-function fbInitialSync(){
-  fetch(FB_URL).then(function(r){
+function fbFetchNode(){
+  return fetch(FB_URL,{cache:"no-store"}).then(function(r){
     if(!r.ok)throw new Error("HTTP "+r.status);
     return r.json();
-  }).then(function(node){
+  });
+}
+function fbInitialSync(){
+  fbFetchNode().then(function(node){
     fbSetStatus(true);
     if(node&&typeof node.updatedAt==="number"&&dbValid(fbNodeData(node))){
-      if(node.updatedAt>_fbUpdatedAt){
-        fbApplyRemote(node);
-      }else if(_fbDirty||node.updatedAt<_fbUpdatedAt){
-        /* lokal lebih baru (mis. diubah saat offline) -> kirim */
-        _fbDirty=true;
+      if(node.updatedAt!==_fbBase&&node.origin!==_fbOrigin){
+        if(!(_fbDirty&&_fbLocalChangedAt>node.updatedAt))
+          fbApplyRemote(node);
+      }else if(_fbDirty){
+        /* lokal berubah saat offline, node belum berubah: kirim */
+      }else{
+        /* node sama dengan base: bila isi lokal beda (mis. migrasi
+           versi), kirim agar HP lain ikut versi ini */
+        try{
+          if(node.dataJson&&dbPayload(true)!==node.dataJson)
+            _fbDirty=true;
+        }catch(e){}
+      }
+      if(node.origin===_fbOrigin&&node.updatedAt>_fbBase){
+        _fbBase=node.updatedAt;fbSaveMeta();
       }
     }else{
-      /* node kosong: seed dari data contoh/DB lokal pertama */
-      if(!_fbUpdatedAt){_fbUpdatedAt=Date.now();fbSaveMeta();}
-      _fbDirty=true;
+      _fbDirty=true; /* node kosong: seed dari DB lokal/contoh */
     }
     _fbReady=true;
     if(_fbDirty)fbSchedulePush();
   }).catch(function(){
     fbSetStatus(false);
-    _fbReady=true; /* tetap jalan offline, kirim ulang saat online */
+    _fbReady=true; /* tetap jalan offline, polling mencoba lagi */
     if(_fbDirty)fbSchedulePush();
   });
 }
@@ -10499,24 +10532,44 @@ function fbListen(){
         if(d&&d.path==="/")fbApplyRemote(d.data);
       }catch(e){}
     });
-    _fbES.addEventListener("patch",function(ev){
-      /* patch sebagian: ambil ulang node utuh agar konsisten */
-      fetch(FB_URL).then(function(r){return r.json();})
-        .then(function(node){fbApplyRemote(node);})
-        .catch(function(){});
+    _fbES.addEventListener("patch",function(){
+      fbFetchNode().then(function(node){
+        fbSetStatus(true);fbApplyRemote(node);
+      }).catch(function(){fbSetStatus(false);});
     });
     _fbES.onopen=function(){fbSetStatus(true);};
-    _fbES.onerror=function(){fbSetStatus(false);};
-  }catch(e){fbSetStatus(false);}
+    _fbES.onerror=function(){
+      /* SSE bisa terblokir jaringan HP; polling 15 detik di bawah
+         tetap menyinkronkan. Status jujur: offline hanya bila
+         fetch/push terakhir juga sudah lama gagal. */
+      if(Date.now()-_fbLastOk>20000)fbSetStatus(false);
+    };
+  }catch(e){if(Date.now()-_fbLastOk>20000)fbSetStatus(false);}
 }
 window.addEventListener("online",function(){
   fbInitialSync();fbListen();
 });
 window.addEventListener("offline",function(){fbSetStatus(false);});
-setInterval(function(){if(_fbDirty&&_fbReady)fbPush();},15000);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"){
+    fbFetchNode().then(function(node){
+      fbSetStatus(true);fbApplyRemote(node);
+      if(_fbDirty)fbPush();
+    }).catch(function(){fbSetStatus(false);});
+  }
+});
+/* Polling cadangan + kirim ulang: menjamin ngelink walau SSE
+   terblokir, dan status Online hanya menyala setelah Firebase
+   benar-benar terjangkau. */
+setInterval(function(){
+  if(!_fbReady)return;
+  if(_fbDirty)fbPush();
+  fbFetchNode().then(function(node){
+    fbSetStatus(true);fbApplyRemote(node);
+  }).catch(function(){fbSetStatus(false);});
+},15000);
+_fbInit=true;
 fbInitialSync();fbListen();
-
-
 
 function render(){
   dbSave();
@@ -10652,7 +10705,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v6 \u00b7 21 Des 2026";
+  var APP_VERSION = "v7 \u00b7 21 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;
@@ -10716,7 +10769,7 @@ function render(){
       window.addEventListener("focus", checkUpdate);
       window.addEventListener("pageshow", checkUpdate);
       window.addEventListener("online", checkUpdate);
-      setInterval(checkUpdate, 30 * 60 * 1000);
+      setInterval(checkUpdate, 5 * 60 * 1000);
     }
 
     window.addEventListener("load", function(){

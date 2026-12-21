@@ -4085,7 +4085,7 @@ pricePart:{
   columns:[
     {key:"customerCode",label:"Kode Customer",sub:"dropdown master",type:"custcode",w:145},
     {key:"customer",label:"Nama Customer",sub:"dropdown master",type:"customer",w:270},
-    {key:"partId",label:"Part ID",sub:"dari master part",type:"text",w:95},
+    {key:"partId",label:"Part ID",sub:"ketik bebas / part baru boleh",type:"text",w:95},
     {key:"code",label:"Kode Part",type:"text",w:190},
     {key:"name",label:"Nama Part",type:"text",w:260},
     {key:"material",label:"Material",sub:"dropdown stok",type:"material",w:155},
@@ -4515,6 +4515,17 @@ var ROWS_OF={po:"pos",delivery:"delivery",materialIn:"materialIn",stock:"stock",
   produksi:"produksi",qc:"qc",pricePart:"priceRecords",
   purchase:"purchaseOrders",loading:"machines"};
 var masterDupMsg="";
+/* Kolom kode master adalah kode master itu sendiri: diketik bebas,
+   diterapkan saat selesai mengetik (change), bukan tiap ketikan —
+   Part ID sekaligus identitas baris, jadi menerapkan tiap ketikan
+   membuat baris "hilang" dan nilai dianggap tidak dikenal. */
+function isMasterCodeCell(sheetId,field){
+  return (sheetId==="part"&&field==="id")
+    ||(sheetId==="vendor"&&field==="code")
+    ||(sheetId==="custMaster"&&field==="code")
+    ||(sheetId==="matMaster"&&field==="code")
+    ||(sheetId==="pricePart"&&field==="partId");
+}
 function parsePartId(raw){
   var s=String(raw||"").trim();
   if(!s)return"";
@@ -4611,6 +4622,16 @@ function setCell(sheetId,rowId,field,type,raw){
   /* PO Approved terkunci: edit/paste ditolak sampai di-unapprove atasan. */
   if(sheetId==="po"&&poApproved(row)){lockedPoPopup(row);return false;}
   /* Master Data: kode/nama dobel ditolak dengan pop-up. */
+  if(isMasterCodeCell(sheetId,field)
+      &&!String(raw==null?"":raw).trim()){
+    var codeLabel={part:"Part ID",vendor:"Kode vendor",
+      custMaster:"Kode customer",matMaster:"Kode material",
+      pricePart:"Part ID"}[sheetId];
+    masterDupMsg=codeLabel+" tidak boleh kosong. Isi kode bebas, "
+      +"misalnya P001, asal tidak sama dengan yang sudah ada.";
+    popup("error","Input belum lengkap",masterDupMsg);
+    setStatus(masterDupMsg,"err");return false;
+  }
   if(["vendor","custMaster","matMaster","part"].indexOf(sheetId)>-1
       &&["code","name","id","jenis","diameter"].indexOf(field)>-1){
     var rawTrim=String(raw==null?"":raw).trim();
@@ -4688,12 +4709,21 @@ function setCell(sheetId,rowId,field,type,raw){
     }
   }
   if(sheetId==="part"&&field==="id"&&oldPartId&&value&&oldPartId!==value){
+    /* Ganti Part ID: semua referensi ikut pindah agar tidak putus —
+       PO (delivery mengikuti PO), produksi, QC, plan bulanan/harian,
+       master harga, peta harga, dan saldo stok barang jadi. */
     S.pos.forEach(function(p){if(p.partId===oldPartId)p.partId=value;});
     S.produksi.forEach(function(x){if(x.partId===oldPartId)x.partId=value;});
+    S.qc.forEach(function(q){if(q.partId===oldPartId)q.partId=value;});
+    (S.plans||[]).forEach(function(x){if(x.partId===oldPartId)x.partId=value;});
+    (S.dailyPlans||[]).forEach(function(x){
+      if(x.partId===oldPartId)x.partId=value;});
     (S.priceRecords||[]).forEach(function(r){
       if(r.partId===oldPartId)r.partId=value;});
     if(S.pricePart[oldPartId]!=null){
       S.pricePart[value]=S.pricePart[oldPartId];delete S.pricePart[oldPartId];}
+    if(S.fgSaldo[oldPartId]!=null){
+      S.fgSaldo[value]=S.fgSaldo[oldPartId];delete S.fgSaldo[oldPartId];}
   }
   /* Kode customer <-> nama customer saling mengisi (master part & harga). */
   if((sheetId==="part"||sheetId==="pricePart")
@@ -6232,7 +6262,9 @@ function validateCellPopup(inp){
   }
   /* Salah format / tidak ditemukan */
   if(inp.classList.contains("invalid")){
-    if(masterDupMsg){fail("error","Data dobel",masterDupMsg);masterDupMsg="";}
+    if(masterDupMsg){fail("error",
+      /tidak boleh kosong/.test(masterDupMsg)?"Input belum lengkap":"Data dobel",
+      masterDupMsg);masterDupMsg="";}
     else if(type==="part")fail("error","Part tidak ditemukan",
       "\""+raw+"\" tidak ada di Master Part MM02. Ketik kode atau nama part, "
       +"lalu pilih dari dropdown yang muncul.");
@@ -6472,6 +6504,10 @@ $("content").addEventListener("input",function(e){
     applyFilter(search.dataset.search);return;}
   var inp=e.target.closest("input[data-sheet]");
   if(!inp)return;
+  /* Kode master diketik bebas: jangan terapkan tiap ketikan,
+     tunggu selesai (change) supaya tidak dianggap tidak dikenal. */
+  if(isMasterCodeCell(inp.dataset.sheet,inp.dataset.field)){
+    inp.classList.remove("invalid");return;}
   var ok=setCell(inp.dataset.sheet,inp.dataset.row,inp.dataset.field,
     inp.dataset.type,inp.value);
   inp.classList.toggle("invalid",!ok);
@@ -6551,6 +6587,31 @@ $("content").addEventListener("change",function(e){
   if(tfilter){ui.q.tcodeModule=tfilter.value;filterTcodes();return;}
   var inp=e.target.closest("input[data-sheet]");
   if(!inp)return;
+  if(isMasterCodeCell(inp.dataset.sheet,inp.dataset.field)){
+    var mcOk=setCell(inp.dataset.sheet,inp.dataset.row,inp.dataset.field,
+      inp.dataset.type,inp.value);
+    inp.classList.toggle("invalid",!mcOk);
+    if(mcOk&&inp.dataset.sheet==="part"&&inp.dataset.field==="id"){
+      /* Identitas baris berubah: samakan penanda baris di DOM. */
+      var newId=inp.value.trim(),trMc=inp.closest("tr");
+      if(trMc){trMc.dataset.rowid=newId;
+        trMc.querySelectorAll("input[data-sheet]").forEach(function(el){
+          el.dataset.row=newId;});}
+    }
+    refreshAllCalcs();
+    validateCellPopup(inp);
+    if(!mcOk){
+      /* Kembalikan tampilan ke nilai tersimpan setelah pop-up. */
+      var shMc=SHEETS[inp.dataset.sheet];
+      var rowMc=shMc.rows().filter(function(r){
+        return r.id===inp.dataset.row;})[0];
+      var colMc=shMc.columns.filter(function(c){
+        return c.key===inp.dataset.field;})[0];
+      if(rowMc&&colMc)inp.value=cellDisplay(inp.dataset.sheet,colMc,rowMc);
+      inp.classList.remove("invalid");
+    }
+    return;
+  }
   if(inp.classList.contains("invalid")){validateCellPopup(inp);return;}
   var sh=SHEETS[inp.dataset.sheet];
   var row=sh.rows().filter(function(r){return r.id===inp.dataset.row;})[0];
@@ -10705,7 +10766,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v7 \u00b7 21 Des 2026";
+  var APP_VERSION = "v8 \u00b7 21 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;

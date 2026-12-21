@@ -1583,7 +1583,8 @@ var S=seed();
    terlihat user ppic/purchasing/gudang/dll setelah ganti akun
    maupun reload. Data contoh hanya seed pertama kali bila belum
    ada data tersimpan. Antar tab jendela yang sama ikut sinkron
-   lewat storage event. Antar HP berbeda tetap versi server. */
+   lewat storage event. Antar HP berbeda ngelink real-time lewat Firebase (lihat
+   lapisan sinkron di bawah). */
 var DB_KEY="simajm-db-bersama-v1";
 var DEFAULT_ACCOUNTS=JSON.parse(JSON.stringify(ACCOUNTS));
 var _dbChat=null,_dbChatSeq=0,_dbLastSaved="",_dbReady=false;
@@ -1651,6 +1652,7 @@ function dbSave(){
     if(raw===_dbLastSaved)return;
     localStorage.setItem(DB_KEY,raw);
     _dbLastSaved=raw;
+    if(typeof fbLocalChanged==="function")fbLocalChanged();
   }catch(e){
     /* Kuota penuh (mis. foto/voice note chat besar): simpan lagi
        tanpa lampiran chat besar supaya data transaksi tetap aman. */
@@ -1658,6 +1660,7 @@ function dbSave(){
       var raw2=dbPayload(true);
       localStorage.setItem(DB_KEY,raw2);
       _dbLastSaved=raw2;
+      if(typeof fbLocalChanged==="function")fbLocalChanged();
     }catch(e2){}
   }
 }
@@ -10337,6 +10340,183 @@ if(_dbLoaded&&_dbChat){CHAT_MSGS=_dbChat;_chatSeq=_dbChatSeq;}
 else{chatSeed();}
 _dbReady=true;dbSave();
 
+/* ================= SINKRON ANTAR HP (FIREBASE) =================
+   Satu node bersama /simajm/db di Firebase Realtime Database:
+   {updatedAt, origin, dataJson:<seluruh DB aplikasi sebagai string
+   JSON — string, bukan objek, karena kunci kode part mengandung
+   titik dan array kosong akan hilang bila disimpan sebagai objek
+   RTDB>}. Buka aplikasi
+   muat lokal dulu (cepat/offline), lalu ambil Firebase — yang
+   updatedAt-nya lebih baru menang. Perubahan dari HP lain masuk
+   real-time lewat EventSource (SSE) tanpa reload; draft isian
+   yang sedang diketik tidak ditimpa (render ditunda sampai blur).
+   Setiap perubahan lokal dikirim (debounce) dan tetap tersimpan
+   lokal sebagai cadangan offline; saat online lagi dikirim ulang. */
+var firebaseConfig={
+  apiKey:"AIzaSyAnrLa_8yrh_EiU7p8zxjdF4c4qFwYJpIE",
+  authDomain:"simajm-52d13.firebaseapp.com",
+  databaseURL:"https://simajm-52d13-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"simajm-52d13",
+  storageBucket:"simajm-52d13.firebasestorage.app",
+  messagingSenderId:"90867065728",
+  appId:"1:90867065728:web:bdf32b25d3bfd1a2395765"};
+var FB_URL=firebaseConfig.databaseURL+"/simajm/db.json";
+var FB_META_KEY="simajm-db-meta-v1";
+var _fbOrigin="hp-"+Math.random().toString(36).slice(2,10)+"-"+Date.now().toString(36);
+var _fbUpdatedAt=0,_fbReady=false,_fbDirty=false,_fbPushTimer=null,
+    _fbPushing=false,_fbOnline=false,_fbRenderPending=false,_fbES=null;
+try{
+  var _fbMeta=JSON.parse(localStorage.getItem(FB_META_KEY)||"null");
+  if(_fbMeta&&typeof _fbMeta.updatedAt==="number")
+    _fbUpdatedAt=_fbMeta.updatedAt;
+}catch(e){}
+function fbSaveMeta(){
+  try{localStorage.setItem(FB_META_KEY,
+    JSON.stringify({updatedAt:_fbUpdatedAt}));}catch(e){}
+}
+function fbSetStatus(on){
+  _fbOnline=!!on;
+  var el=document.getElementById("fbStatus");
+  if(el){
+    el.textContent=on?"● Online — antar HP ngelink":"● Offline — data tersimpan di HP ini";
+    el.style.color=on?"#1a7f37":"#b45309";
+  }
+}
+(function fbIndicator(){
+  function add(){
+    var bar=document.querySelector(".statusbar");
+    if(!bar||document.getElementById("fbStatus"))return;
+    var el=document.createElement("span");
+    el.id="fbStatus";el.className="meta";
+    el.style.cssText="font-weight:600;white-space:nowrap";
+    bar.appendChild(el);fbSetStatus(_fbOnline);
+  }
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",add);
+  else add();
+})();
+function fbLocalChanged(){
+  _fbUpdatedAt=Date.now();fbSaveMeta();_fbDirty=true;
+  if(_fbReady)fbSchedulePush();
+}
+function fbSchedulePush(){
+  if(_fbPushTimer)clearTimeout(_fbPushTimer);
+  _fbPushTimer=setTimeout(fbPush,600);
+}
+function fbPush(){
+  if(!_fbReady||_fbPushing||!_fbDirty)return;
+  _fbPushing=true;
+  var node;
+  try{
+    node={updatedAt:_fbUpdatedAt,origin:_fbOrigin,
+      dataJson:dbPayload(true)};
+  }catch(e){_fbPushing=false;return;}
+  var sentAt=_fbUpdatedAt;
+  fetch(FB_URL,{method:"PUT",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(node)})
+  .then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    if(_fbUpdatedAt===sentAt)_fbDirty=false;
+    fbSetStatus(true);
+  })
+  .catch(function(){fbSetStatus(false);})
+  .then(function(){
+    _fbPushing=false;
+    if(_fbDirty&&_fbUpdatedAt!==sentAt)fbSchedulePush();
+  });
+}
+function fbNodeData(node){
+  if(!node)return null;
+  if(typeof node.dataJson==="string"){
+    try{return JSON.parse(node.dataJson);}catch(e){return null;}
+  }
+  return node.data||null;
+}
+function fbApplyRemote(node){
+  var data=fbNodeData(node);
+  if(!node||typeof node.updatedAt!=="number"||!dbValid(data))
+    return false;
+  if(node.updatedAt<=_fbUpdatedAt)return false;
+  var raw=node.dataJson||JSON.stringify(data);
+  if(raw===_dbLastSaved){_fbUpdatedAt=node.updatedAt;fbSaveMeta();return false;}
+  dbApply(data,raw,true);
+  _fbUpdatedAt=node.updatedAt;fbSaveMeta();_fbDirty=false;
+  try{localStorage.setItem(DB_KEY,raw);}catch(e){}
+  if(me){
+    var cur=ACCOUNTS.filter(function(a){return a.user===me.user;})[0];
+    if(cur)me=cur;
+    var ae=document.activeElement;
+    var typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)
+      &&ae.closest&&ae.closest("#content");
+    if(typing){_fbRenderPending=true;}
+    else{
+      var y=window.scrollY||0;render();
+      if(y)window.scrollTo(0,y);
+    }
+  }
+  return true;
+}
+document.addEventListener("focusout",function(){
+  if(_fbRenderPending&&me){
+    _fbRenderPending=false;
+    setTimeout(function(){if(me)render();},50);
+  }
+});
+function fbInitialSync(){
+  fetch(FB_URL).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(node){
+    fbSetStatus(true);
+    if(node&&typeof node.updatedAt==="number"&&dbValid(fbNodeData(node))){
+      if(node.updatedAt>_fbUpdatedAt){
+        fbApplyRemote(node);
+      }else if(_fbDirty||node.updatedAt<_fbUpdatedAt){
+        /* lokal lebih baru (mis. diubah saat offline) -> kirim */
+        _fbDirty=true;
+      }
+    }else{
+      /* node kosong: seed dari data contoh/DB lokal pertama */
+      if(!_fbUpdatedAt){_fbUpdatedAt=Date.now();fbSaveMeta();}
+      _fbDirty=true;
+    }
+    _fbReady=true;
+    if(_fbDirty)fbSchedulePush();
+  }).catch(function(){
+    fbSetStatus(false);
+    _fbReady=true; /* tetap jalan offline, kirim ulang saat online */
+    if(_fbDirty)fbSchedulePush();
+  });
+}
+function fbListen(){
+  try{
+    if(_fbES)_fbES.close();
+    _fbES=new EventSource(FB_URL);
+    _fbES.addEventListener("put",function(ev){
+      fbSetStatus(true);
+      try{
+        var d=JSON.parse(ev.data);
+        if(d&&d.path==="/")fbApplyRemote(d.data);
+      }catch(e){}
+    });
+    _fbES.addEventListener("patch",function(ev){
+      /* patch sebagian: ambil ulang node utuh agar konsisten */
+      fetch(FB_URL).then(function(r){return r.json();})
+        .then(function(node){fbApplyRemote(node);})
+        .catch(function(){});
+    });
+    _fbES.onopen=function(){fbSetStatus(true);};
+    _fbES.onerror=function(){fbSetStatus(false);};
+  }catch(e){fbSetStatus(false);}
+}
+window.addEventListener("online",function(){
+  fbInitialSync();fbListen();
+});
+window.addEventListener("offline",function(){fbSetStatus(false);});
+setInterval(function(){if(_fbDirty&&_fbReady)fbPush();},15000);
+fbInitialSync();fbListen();
+
+
 
 function render(){
   dbSave();
@@ -10472,7 +10652,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v5 \u00b7 21 Des 2026";
+  var APP_VERSION = "v6 \u00b7 21 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;

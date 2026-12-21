@@ -1151,6 +1151,16 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
 .appr-modal-actions{display:flex;gap:10px;margin-top:6px}
 .pwa-card .appr-modal-actions .btn{width:auto;flex:1;margin-top:0}
 @media (min-width:640px){.pwa-modal{align-items:center}}
+.prayer-card{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;
+  background:linear-gradient(120deg,#0b3d2e,#0e6b4a);color:#fff;border-radius:16px;
+  padding:14px 18px;margin:0 0 14px;box-shadow:0 8px 22px rgba(11,61,46,.28)}
+.prayer-card .pr-next{font-size:15px;font-weight:600}
+.prayer-card .pr-next b{font-size:22px}
+.prayer-card .pr-count{opacity:.92;font-size:13px;margin-top:2px}
+.prayer-card .pr-times{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.prayer-card .pr-times div{text-align:center;opacity:.85}
+.prayer-card .pr-times div.on{opacity:1;font-weight:800;text-decoration:underline}
+.prayer-card .pr-times b{display:block;font-size:15px}
 </style>
 </head>
 <body>
@@ -1641,6 +1651,220 @@ function tickClock(){
   document.querySelectorAll("[data-clock-date]").forEach(function(el){
     el.textContent=c.date;});
 }
+
+/* ===== Waktu Sholat + Adzan otomatis (tanpa menu/pengaturan) =====
+   Metode Kemenag RI: Subuh -20°, Isya -18°, Ashar Syafi'i (bayangan 1x),
+   ihtiyat +2 menit (Dzuhur +3), dibulatkan ke atas.
+   Audio adzan: "The Adhan - Muslim Call to Prayer - Aaqib Azeez",
+   Wikimedia Commons, CC0 1.0 (domain publik). */
+var PRAYER={lat:-6.2088,lng:106.8456,tz:7,locLabel:"perkiraan Jakarta (WIB)",
+  located:false,asked:false,unlocked:false,audio:null,fired:{}};
+var PRAYER_NAMES=[["Subuh","fajr"],["Dzuhur","dhuhr"],["Ashar","asr"],
+  ["Maghrib","maghrib"],["Isya","isha"]];
+function prayerSun(date){
+  var y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+  var jd=Date.UTC(y,m-1,d)/86400000+2440587.5;
+  var D=jd-2451545.0;
+  var g=(357.529+0.98560028*D)*Math.PI/180;
+  var q=280.459+0.98564736*D;
+  var L=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*Math.PI/180;
+  var e=(23.439-0.00000036*D)*Math.PI/180;
+  var RA=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))*180/Math.PI/15;
+  if(RA<0)RA+=24;
+  var decl=Math.asin(Math.sin(e)*Math.sin(L));
+  var eqt=q/15-RA;
+  while(eqt>12)eqt-=24; while(eqt<-12)eqt+=24;
+  return {decl:decl,eqt:eqt};
+}
+function prayerTimesFor(date,lat,lng,tz){
+  var sun=prayerSun(date),decl=sun.decl;
+  var latR=lat*Math.PI/180;
+  var dhuhr=12+tz-lng/15-sun.eqt;
+  function hourAngle(altDeg){
+    var alt=altDeg*Math.PI/180;
+    var cosH=(Math.sin(alt)-Math.sin(latR)*Math.sin(decl))/
+      (Math.cos(latR)*Math.cos(decl));
+    if(cosH<-1||cosH>1)return null;
+    return Math.acos(cosH)*180/Math.PI/15;
+  }
+  var asrAlt=Math.atan(1/(1+Math.tan(Math.abs(latR-decl))))*180/Math.PI;
+  function mk(hours,ihtiyatMin){
+    if(hours===null||hours===undefined||isNaN(hours))return null;
+    var mins=Math.ceil((hours*60)+ihtiyatMin);
+    var dt=new Date(date.getFullYear(),date.getMonth(),date.getDate(),
+      0,mins,0,0);
+    return dt;
+  }
+  var hFajr=hourAngle(-20),hAsr=hourAngle(asrAlt),
+      hMag=hourAngle(-0.833),hIsha=hourAngle(-18);
+  return {
+    fajr:mk(hFajr===null?null:dhuhr-hFajr,2),
+    dhuhr:mk(dhuhr,3),
+    asr:mk(hAsr===null?null:dhuhr+hAsr,2),
+    maghrib:mk(hMag===null?null:dhuhr+hMag,2),
+    isha:mk(hIsha===null?null:dhuhr+hIsha,2)
+  };
+}
+function prayerNow(){
+  /* Jam "sekarang" dalam zona jadwal: bila lokasi didapat pakai jam perangkat,
+     bila fallback pakai WIB (UTC+7) apa pun zona perangkat. */
+  var now=new Date();
+  if(PRAYER.located)return now;
+  var utc=now.getTime()+now.getTimezoneOffset()*60000;
+  return new Date(utc+7*3600000);
+}
+function prayerSchedule(){
+  var now=prayerNow();
+  var today=prayerTimesFor(now,PRAYER.lat,PRAYER.lng,PRAYER.tz);
+  var list=PRAYER_NAMES.map(function(n){
+    return {name:n[0],key:n[1],time:today[n[1]]};})
+    .filter(function(x){return x.time;});
+  var next=null;
+  for(var i=0;i<list.length;i++){
+    if(list[i].time>now){next=list[i];break;}
+  }
+  if(!next){
+    var tom=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    var tt=prayerTimesFor(tom,PRAYER.lat,PRAYER.lng,PRAYER.tz);
+    next={name:"Subuh",key:"fajr",time:tt.fajr,tomorrow:true};
+  }
+  return {now:now,list:list,next:next};
+}
+function prayerFmt(dt){
+  if(!dt)return "--.--";
+  return String(dt.getHours()).padStart(2,"0")+"."+
+    String(dt.getMinutes()).padStart(2,"0");
+}
+function prayerCardHtml(){
+  return '<div class="prayer-card" id="prayerCard">'+prayerCardInner()+'</div>';
+}
+function prayerCardInner(){
+  var sch=prayerSchedule(),next=sch.next;
+  var diffMs=next.time-sch.now;
+  var diffMin=Math.max(0,Math.round(diffMs/60000));
+  var hh=Math.floor(diffMin/60),mm=diffMin%60;
+  var count=hh>0?hh+" jam "+mm+" menit lagi":mm+" menit lagi";
+  var times=sch.list.map(function(x){
+    var on=next.key===x.key&&!next.tomorrow;
+    return '<div class="'+(on?"on":"")+'">'+x.name+'<b>'+prayerFmt(x.time)+'</b></div>';
+  }).join("");
+  return '<div><div class="pr-next">🕌 Sholat berikutnya: <b>'+next.name+
+    ' '+prayerFmt(next.time)+'</b></div>'+
+    '<div class="pr-count">'+count+' · '+PRAYER.locLabel+'</div></div>'+
+    '<div class="pr-times">'+times+'</div>';
+}
+function prayerRenderCard(){
+  var el=document.getElementById("prayerCard");
+  if(el)el.innerHTML=prayerCardInner();
+}
+function prayerAudioEl(){
+  if(PRAYER.audio)return PRAYER.audio;
+  var a=document.createElement("audio");
+  a.preload="auto";
+  var s1=document.createElement("source");
+  s1.src="https://commons.wikimedia.org/wiki/Special:FilePath/"+
+    "The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3";
+  s1.type="audio/mpeg";
+  var s2=document.createElement("source");
+  s2.src="https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7d/"+
+    "The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3/"+
+    "The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3.ogg";
+  s2.type="audio/ogg";
+  a.appendChild(s1);a.appendChild(s2);
+  PRAYER.audio=a;
+  return a;
+}
+function prayerUnlockAudio(){
+  if(PRAYER.unlocked)return;
+  PRAYER.unlocked=true;
+  try{
+    var a=prayerAudioEl();
+    a.volume=0;
+    var pr=a.play();
+    if(pr&&pr.then)pr.then(function(){
+      a.pause();a.currentTime=0;a.volume=1;
+    }).catch(function(){a.volume=1;});
+    else{a.pause();a.volume=1;}
+  }catch(e){}
+}
+function prayerPlayAdzan(name,time){
+  var played=false;
+  try{
+    var a=prayerAudioEl();
+    a.volume=1;a.currentTime=0;
+    var pr=a.play();
+    if(pr&&pr.catch)pr.catch(function(){prayerSynthTone();});
+    played=true;
+  }catch(e){}
+  if(!played)prayerSynthTone();
+  popup("success","🕌 Waktu Sholat "+name,
+    "Sudah masuk waktu sholat "+name+" pukul "+prayerFmt(time)+
+    " ("+PRAYER.locLabel+"). Adzan berkumandang, mari bersiap sholat.");
+  try{
+    if(window.Notification&&Notification.permission==="granted"){
+      new Notification("Waktu Sholat "+name,
+        {body:"Sudah masuk waktu sholat "+name+" pukul "+prayerFmt(time)+"."});
+    }
+  }catch(e){}
+}
+function prayerSynthTone(){
+  /* Cadangan bila file audio gagal dimuat: nada panggilan orisinal. */
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return;
+    var ctx=new Ctx(),t=ctx.currentTime;
+    [392,440,523.25,440,392,329.63,392].forEach(function(f,i){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+i*0.55);
+      g.gain.exponentialRampToValueAtTime(0.25,t+i*0.55+0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.55+0.5);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(t+i*0.55);o.stop(t+i*0.55+0.55);
+    });
+  }catch(e){}
+}
+function prayerTick(){
+  prayerRenderCard();
+  var sch=prayerSchedule(),now=sch.now;
+  sch.list.forEach(function(x){
+    var key=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate()+"-"+x.key;
+    if(PRAYER.fired[key])return;
+    var diff=now-x.time;
+    if(diff>=0&&diff<60000){
+      PRAYER.fired[key]=true;
+      try{localStorage.setItem("simajm-adzan-"+key,"1");}catch(e){}
+      prayerPlayAdzan(x.name,x.time);
+    }
+  });
+}
+function prayerInit(){
+  if(PRAYER.asked)return;
+  PRAYER.asked=true;
+  try{
+    var now=prayerNow();
+    PRAYER_NAMES.forEach(function(n){
+      var key=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate()+"-"+n[1];
+      try{if(localStorage.getItem("simajm-adzan-"+key))PRAYER.fired[key]=true;}catch(e){}
+    });
+  }catch(e){}
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      PRAYER.lat=pos.coords.latitude;
+      PRAYER.lng=pos.coords.longitude;
+      PRAYER.tz=-new Date().getTimezoneOffset()/60;
+      PRAYER.located=true;
+      PRAYER.locLabel="lokasi Anda";
+      prayerRenderCard();
+    },function(){prayerRenderCard();},
+    {timeout:10000,maximumAge:3600000});
+  }
+  prayerRenderCard();
+}
+document.addEventListener("pointerdown",prayerUnlockAudio,{once:true});
+document.addEventListener("keydown",prayerUnlockAudio,{once:true});
+setInterval(prayerTick,1000);
+
 function dashClockHtml(){
   var c=clockParts(new Date());
   return '<div class="dash-clock"><div><div class="dc-day">Hari ini</div>'
@@ -2637,6 +2861,7 @@ function doLogin(a){
   $("loginView").classList.add("hidden");
   $("appView").classList.remove("hidden");
   render();
+  prayerInit();
   popup("success","Login berhasil",
     timeGreeting(new Date())+", selamat datang di SIMAJM — masuk sebagai "+me.label+".");
   chatNotifyUnread();
@@ -7678,7 +7903,7 @@ function pageHomeDept(){
   return head(timeGreeting(new Date())+", "+me.label+" — Dashboard "+dept,
       "Hanya bagian "+dept+" CV. ANUGRAH JAYA MANDIRI. "
       +"Menu, angka, dan abnormality departemen lain tidak tampil di akun ini.")
-    +dashClockHtml()+exportBarHtml("home")+ioCardsHtml()+deptCardsHtml()+quickMenuHtml()
+    +dashClockHtml()+prayerCardHtml()+exportBarHtml("home")+ioCardsHtml()+deptCardsHtml()+quickMenuHtml()
     +'<div class="dept-hero" style="margin-top:14px">'
     +'<div class="gauge-card" style="--dc:'+meta.color+'">'
     +'<h3><span class="dept-badge" style="display:inline-grid;vertical-align:-12px;margin-right:8px;background:'
@@ -7750,7 +7975,7 @@ function pageHome(){
         canSeeRp()?" (termasuk Gap Rp).":
         " sesuai hak departemen "+me.dept+".")
       +" Semua angka terhitung dari data yang sama dan berubah bila input berubah.")
-    +dashClockHtml()+exportBarHtml("home")+kpis+ioCardsHtml()+deptCardsHtml()+quickMenuHtml()
+    +dashClockHtml()+prayerCardHtml()+exportBarHtml("home")+kpis+ioCardsHtml()+deptCardsHtml()+quickMenuHtml()
     +'<div class="dash-grid" style="margin-top:14px">'
     +'<div class="card"><h3>Pencapaian PO vs Delivery per Customer</h3>'
     +'<p class="hint">Urut sisa PO terbesar. <b>Ketuk customer untuk lihat detail PO, '
@@ -10134,7 +10359,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v3 \u00b7 21 Des 2026";
+  var APP_VERSION = "v4 \u00b7 21 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;

@@ -7,7 +7,7 @@
    tidak ada versi baru dan aplikasi terinstal tidak terupdate. */
 "use strict";
 
-var CACHE = "simajm-v3-20261221";
+var CACHE = "simajm-v4-20261221";
 var APP_SHELL = [
   "./",
   "./index.html",

@@ -1483,7 +1483,7 @@ function seed(){
   var materialIn=DATA.materialIn.map(function(m){return{id:uid("mi"),date:isoDays(m[0]),
     material:m[1],qty:m[2],supplier:m[3]||"",doc:m[4]||"",note:"",qcId:null};});
   var produksi=DATA.produksi.map(function(x){
-    var shift=/shift\s*2/i.test(x[3]||"")?2:1;
+    var shift=/shift\s*3/i.test(x[3]||"")?3:(/shift\s*2/i.test(x[3]||"")?2:1);
     return{id:uid("pr"),date:isoDays(x[0]),
       partId:x[1],qty:x[2],shift:shift,note:x[3]||""};});
   var delivery=DATA.delivery.map(function(d){
@@ -2042,8 +2042,8 @@ function poNumbersByApproval(status){
   return out;
 }
 /* ---- Plan Produksi PPIC per periode bulan ----
-   Per part: Plan pcs (input PPIC seperti Excel), Prod Act Shift 1 dan
-   Shift 2 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total
+   Per part: Plan pcs (input PPIC seperti Excel), Prod Act Shift 1, Shift 2, dan
+   Shift 3 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total
    Prod Act, dan persen pencapaian. Balance bulan berjalan menjadi
    dasar kebutuhan material MRP. */
 function planPeriod(){
@@ -2075,12 +2075,15 @@ function planRows(period){
         return p.period===period&&p.partId===part.id;})[0];
       var act=S.produksi.filter(function(x){
         return x.partId===part.id&&String(x.date).slice(0,7)===period;});
-      var shift1=sum(act.filter(function(x){return Number(x.shift)!==2;}),
+      var shift1=sum(act.filter(function(x){
+          return Number(x.shift)!==2&&Number(x.shift)!==3;}),
         function(x){return parseNum(x.qty)||0;});
       var shift2=sum(act.filter(function(x){return Number(x.shift)===2;}),
         function(x){return parseNum(x.qty)||0;});
+      var shift3=sum(act.filter(function(x){return Number(x.shift)===3;}),
+        function(x){return parseNum(x.qty)||0;});
       var planPcs=plan?(parseNum(plan.planPcs)||0):0;
-      var totalAct=shift1+shift2;
+      var totalAct=shift1+shift2+shift3;
       /* Stok awal barang jadi (diisi PPIC/Gudang, sama dengan saldo FG
          MB52), material yang digunakan dari CO11N periode ini
          (gram/pcs x qty), delivery periode ini, dan stok akhir FG. */
@@ -2097,8 +2100,8 @@ function planRows(period){
       return{id:"plan-"+period+"-"+part.id,period:period,partId:part.id,
         partLabel:partLabel(part),customer:part.customer,gram:gram,
         stokAwalFg:stokAwalFg,stokAwalKg:toKg(stokAwalFg),
-        planPcs:planPcs,shift1:shift1,shift2:shift2,totalAct:totalAct,
-        shift1Kg:toKg(shift1),shift2Kg:toKg(shift2),
+        planPcs:planPcs,shift1:shift1,shift2:shift2,shift3:shift3,totalAct:totalAct,
+        shift1Kg:toKg(shift1),shift2Kg:toKg(shift2),shift3Kg:toKg(shift3),
         totalActKg:toKg(totalAct),balanceKg:toKg(planPcs-totalAct),
         deliveryKg:toKg(deliveryPcs),stokAkhirKg:toKg(stokAkhirFg),
         balance:planPcs-totalAct,
@@ -2123,8 +2126,9 @@ function planGroupedRows(period,customerFilter){
       gram:subAct>0&&subMat>0?subMat*1000/subAct:null,
       stokAwalFg:total("stokAwalFg"),stokAwalKg:total("stokAwalKg"),
       planPcs:total("planPcs"),shift1:total("shift1"),
-      shift2:total("shift2"),totalAct:total("totalAct"),
+      shift2:total("shift2"),shift3:total("shift3"),totalAct:total("totalAct"),
       shift1Kg:total("shift1Kg"),shift2Kg:total("shift2Kg"),
+      shift3Kg:total("shift3Kg"),
       totalActKg:total("totalActKg"),balanceKg:total("balanceKg"),
       deliveryKg:total("deliveryKg"),stokAkhirKg:total("stokAkhirKg"),
       balance:total("balance"),
@@ -2144,9 +2148,9 @@ function planCustomerTotals(period){
   var byCust={};
   planRows(period).forEach(function(r){
     var c=byCust[r.customer]||(byCust[r.customer]={customer:r.customer,
-      stokAwalFg:0,planPcs:0,shift1:0,shift2:0,totalAct:0,balance:0,
+      stokAwalFg:0,planPcs:0,shift1:0,shift2:0,shift3:0,totalAct:0,balance:0,
       materialDigunakan:0,deliveryPcs:0,stokAkhirFg:0});
-    ["stokAwalFg","planPcs","shift1","shift2","totalAct","balance",
+    ["stokAwalFg","planPcs","shift1","shift2","shift3","totalAct","balance",
      "materialDigunakan","deliveryPcs","stokAkhirFg"].forEach(function(k){
       c[k]+=r[k]||0;});
   });
@@ -2191,7 +2195,7 @@ function loadingRows(period){
   });
 }
 function planDualTotal(field){
-  var kgField={shift1:"shift1Kg",shift2:"shift2Kg",totalAct:"totalActKg",
+  var kgField={shift1:"shift1Kg",shift2:"shift2Kg",shift3:"shift3Kg",totalAct:"totalActKg",
     balance:"balanceKg",deliveryPcs:"deliveryKg",
     stokAkhirFg:"stokAkhirKg"}[field];
   var rows=planRows(planPeriod());
@@ -2208,8 +2212,8 @@ function planBalanceByPart(period){
 /* ---- MRP per item per hari (format Excel contoh PPIC) ----
    Satu blok per item, dikelompokkan per customer. Kolom tanggal
    01 s/d akhir bulan periode terpilih. Baris Keterangan:
-   Plan (input harian PPIC), Produksi Shift 1, Produksi Shift 2,
-   Total Produksi = Shift 1 + Shift 2,
+   Plan (input harian PPIC), Produksi Shift 1, Produksi Shift 2, Produksi Shift 3,
+   Total Produksi = Shift 1 + Shift 2 + Shift 3,
    Balance produksi = Total Produksi - Plan (negatif merah),
    Delivery Customer, dan Balance Stock berjalan =
    Balance Stock hari sebelumnya + Total Produksi - Delivery
@@ -2324,10 +2328,11 @@ function mrpItemRows(period,customerFilter){
       return !customerFilter||part.customer===customerFilter;});
   return parts.map(function(part){
     var planByDate=dailyPlanMap(period,part.id);
-    var shift1ByDate={},shift2ByDate={},deliveryByDate={};
+    var shift1ByDate={},shift2ByDate={},shift3ByDate={},deliveryByDate={};
     S.produksi.forEach(function(x){
       if(x.partId!==part.id||String(x.date).slice(0,7)!==period)return;
-      var target=Number(x.shift)===2?shift2ByDate:shift1ByDate;
+      var target=Number(x.shift)===3?shift3ByDate
+        :Number(x.shift)===2?shift2ByDate:shift1ByDate;
       target[x.date]=(target[x.date]||0)+(parseNum(x.qty)||0);
     });
     S.delivery.forEach(function(d){
@@ -2353,11 +2358,12 @@ function mrpItemRows(period,customerFilter){
       var plan=planByDate[d.date]||0;
       var shift1=shift1ByDate[d.date]||0;
       var shift2=shift2ByDate[d.date]||0;
-      var totalProd=shift1+shift2;
+      var shift3=shift3ByDate[d.date]||0;
+      var totalProd=shift1+shift2+shift3;
       var delivery=deliveryByDate[d.date]||0;
       running=running+totalProd-delivery;
       return{date:d.date,label:d.label,plan:plan,shift1:shift1,
-        shift2:shift2,totalProd:totalProd,
+        shift2:shift2,shift3:shift3,totalProd:totalProd,
         balanceProd:totalProd-plan,delivery:delivery,
         balanceStock:running};
     });
@@ -2433,7 +2439,7 @@ function mrpData(period){
   S.parts.forEach(function(p){
     if(p.material&&!(p.material in mats))mats[p.material]=null;});
   /* Kebutuhan material dari balance plan bulan berjalan yang belum
-     diproduksi (Plan − Prod Act Shift 1/2), per material. Jadwal dan
+     diproduksi (Plan − Prod Act Shift 1/2/3), per material. Jadwal dan
      cover PO tetap dari PO Approved + sisa PO per tanggal delivery. */
   var balanceByPart=planBalanceByPart(period);
   var materials=Object.keys(mats).sort().map(function(mat){
@@ -3070,13 +3076,13 @@ var SCREENS=[
   desc:"Tambah/edit/nonaktifkan material: kode, nama/jenis, diameter, satuan Kg, stok awal/saldo, stok minimum, dan status aktif. Material aktif langsung muncul di dropdown INCOMING, Master Part/produksi, dan MB52."},
  {id:"produksi",tcode:"CO11N",aliases:["CO01","CO15"],title:"Produksi — Confirmation",
   module:"PP · Production Planning",modCode:"PP",edit:["Produksi"],view:["Produksi"],
-  desc:"Hasil produksi per part per shift (Shift 1 / Shift 2). Material terpakai (Kg) terhitung dari gram/pcs BOM, dan Prod Act per shift masuk ke Plan Produksi PPIC."},
+  desc:"Hasil produksi per part per shift (Shift 1 / Shift 2 / Shift 3). Material terpakai (Kg) terhitung dari gram/pcs BOM, dan Prod Act per shift masuk ke Plan Produksi PPIC."},
  {id:"plan",tcode:"MD61",aliases:["PLAN","PPICPLAN"],title:"Plan Produksi PPIC — Plan / Prod Act / Balance",
   module:"PP · Production Planning",modCode:"PP",edit:["PPIC","Gudang"],view:["PPIC","Produksi","Gudang"],
-  desc:"Struktur PPIC per periode bulan per part: Plan produksi pcs (input seperti Excel), Prod Act Shift 1 dan Shift 2 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total Prod Act, dan persen pencapaian. Ada pilihan periode bulan/tahun, total per customer dan grand total, export PDF/Excel berkop lengkap. Total Plan bulanan terbagi ke Plan harian MRP per item MD01; edit Plan harian di MRP mengubah total bulanan ini."},
+  desc:"Struktur PPIC per periode bulan per part: Plan produksi pcs (input seperti Excel), Prod Act Shift 1, Shift 2, dan Shift 3 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total Prod Act, dan persen pencapaian. Ada pilihan periode bulan/tahun, total per customer dan grand total, export PDF/Excel berkop lengkap. Total Plan bulanan terbagi ke Plan harian MRP per item MD01; edit Plan harian di MRP mengubah total bulanan ini."},
  {id:"mrp",tcode:"MD01",aliases:["MD02","MD04"],title:"MRP Per Item — Plan / Produksi / Balance Stock Harian",
   module:"PP · Production Planning",modCode:"PP",edit:["PPIC"],view:["PPIC"],
-  desc:"MRP per item seperti Excel PPIC, dikelompokkan per customer: kolom No. PO, Material, Partname, Stock Awal, Keterangan, lalu tanggal per hari dalam 1 bulan periode. Per item ada baris Plan (input harian), Produksi Shift 1, Produksi Shift 2, Total Produksi, Balance produksi, Delivery Customer, dan Balance Stock berjalan. Produksi otomatis dari CO11N per tanggal/shift, delivery otomatis dari VL02N per tanggal. Material Kg dan konversi pcs tampil ringkas per item, ringkasan kebutuhan material bisa diteruskan jadi PO pembelian ke Purchasing (ME21N), export PDF/Excel format sama berkop lengkap."},
+  desc:"MRP per item seperti Excel PPIC, dikelompokkan per customer: kolom No. PO, Material, Partname, Stock Awal, Keterangan, lalu tanggal per hari dalam 1 bulan periode. Per item ada baris Plan (input harian), Produksi Shift 1, Produksi Shift 2, Produksi Shift 3, Total Produksi, Balance produksi, Delivery Customer, dan Balance Stock berjalan. Produksi otomatis dari CO11N per tanggal/shift, delivery otomatis dari VL02N per tanggal. Material Kg dan konversi pcs tampil ringkas per item, ringkasan kebutuhan material bisa diteruskan jadi PO pembelian ke Purchasing (ME21N), export PDF/Excel format sama berkop lengkap."},
  {id:"loading",tcode:"CM01",aliases:["ZLOAD","CR05"],title:"Loading Capacity PPIC — Kapasitas Mesin / Line",
   module:"PP · Production Planning",modCode:"PP",edit:["PPIC"],view:["PPIC","Produksi"],
   desc:"Loading Capacity PPIC per periode bulan terhubung Plan PPIC MD61: per mesin/line dan per customer/part, kapasitas tersedia (hari kerja x shift x jam x output per jam pcs), beban plan pcs, loading % = beban/kapasitas, status Aman/Padat/Overload berwarna, sisa kapasitas pcs, grafik loading per mesin, dan export PDF/Excel berkop lengkap. Input kapasitas mesin/line seperti Excel: nama mesin, output/jam, jam per shift, jumlah shift, hari kerja."},
@@ -3186,14 +3192,14 @@ var TCODE_INFO={
   MM03:{name:"Lihat Master Material (alias MM01)",use:"Melihat master material yang sama dengan MM01."},
   MATERIAL:{name:"Master Material (alias MM01)",use:"Membuka Master Material MM01."},
   CS02:{name:"Ubah BOM (alias MM02)",use:"Di SAP mengubah Bill of Material. Di SIMAJM BOM adalah kolom material + gram/pcs di Master Part MM02."},
-  CO11N:{name:"Produksi — Confirmation",use:"Input hasil produksi per part per shift (Shift 1 / Shift 2): tanggal, part, qty pcs, shift. Material terpakai Kg terhitung dari gram/pcs BOM, Prod Act per shift masuk Plan Produksi PPIC."},
-  MD61:{name:"Plan Produksi PPIC — Plan / Prod Act / Balance",use:"Plan produksi per customer per part per periode bulan: Stok Awal barang jadi, Plan pcs, Prod Act Shift 1/2 otomatis dari CO11N, Balance = Plan − Total Prod Act, persen pencapaian, Material yang Digunakan Kg, Stok Akhir = Stok Awal + Prod Act − Delivery. Subtotal per customer dan grand total, satuan pcs dan Kg berdampingan. Total Plan bulanan terbagi ke Plan harian MRP per item dan menjadi beban Loading Capacity."},
+  CO11N:{name:"Produksi — Confirmation",use:"Input hasil produksi per part per shift (Shift 1 / Shift 2 / Shift 3): tanggal, part, qty pcs, shift. Material terpakai Kg terhitung dari gram/pcs BOM, Prod Act per shift masuk Plan Produksi PPIC."},
+  MD61:{name:"Plan Produksi PPIC — Plan / Prod Act / Balance",use:"Plan produksi per customer per part per periode bulan: Stok Awal barang jadi, Plan pcs, Prod Act Shift 1/2/3 otomatis dari CO11N, Balance = Plan − Total Prod Act, persen pencapaian, Material yang Digunakan Kg, Stok Akhir = Stok Awal + Prod Act − Delivery. Subtotal per customer dan grand total, satuan pcs dan Kg berdampingan. Total Plan bulanan terbagi ke Plan harian MRP per item dan menjadi beban Loading Capacity."},
   CM01:{name:"Loading Capacity PPIC — Kapasitas Mesin / Line",use:"Loading Capacity per periode bulan terhubung Plan PPIC: per mesin/line dan per customer/part, kapasitas = hari kerja x shift x jam x output per jam, beban plan pcs, loading % = beban/kapasitas, status Aman/Padat/Overload berwarna, sisa kapasitas, grafik loading per mesin."},
   ZLOAD:{name:"Loading Capacity (alias CM01)",use:"Membuka Loading Capacity PPIC yang sama dengan CM01."},
   CR05:{name:"Kapasitas Mesin / Line (alias CM01)",use:"Membuka Loading Capacity PPIC yang sama dengan CM01."},
   CO01:{name:"Buat Production Order (alias CO11N)",use:"Di SAP membuat order produksi. Di SIMAJM membuka Produksi CO11N untuk mencatat hasil produksi."},
   CO15:{name:"Confirmation Produksi (alias CO11N)",use:"Di SAP konfirmasi hasil order produksi. Di SIMAJM membuka Produksi CO11N."},
-  MD01:{name:"MRP Per Item — Plan / Produksi / Balance Stock Harian",use:"MRP per item seperti Excel: per customer, kolom No. PO, Material, Partname, Stock Awal, Keterangan, dan tanggal per hari 1 bulan. Baris Plan diinput harian oleh PPIC, Produksi Shift 1/2 otomatis dari CO11N, Delivery Customer otomatis dari VL02N, Total Produksi = Shift 1 + Shift 2, Balance produksi = Total Produksi - Plan (negatif merah), Balance Stock berjalan dari Stock Awal + Total Produksi - Delivery. Ringkasan material Kg/pcs dan rekomendasi pembelian diteruskan ke ME21N."},
+  MD01:{name:"MRP Per Item — Plan / Produksi / Balance Stock Harian",use:"MRP per item seperti Excel: per customer, kolom No. PO, Material, Partname, Stock Awal, Keterangan, dan tanggal per hari 1 bulan. Baris Plan diinput harian oleh PPIC, Produksi Shift 1/2/3 otomatis dari CO11N, Delivery Customer otomatis dari VL02N, Total Produksi = Shift 1 + Shift 2 + Shift 3, Balance produksi = Total Produksi - Plan (negatif merah), Balance Stock berjalan dari Stock Awal + Total Produksi - Delivery. Ringkasan material Kg/pcs dan rekomendasi pembelian diteruskan ke ME21N."},
   MD02:{name:"MRP Per Item (alias MD01)",use:"Membuka MRP per item per tanggal yang sama dengan MD01."},
   MD04:{name:"MRP List Per Item (alias MD01)",use:"Membuka MRP per item per tanggal yang sama dengan MD01."},
   QA32:{name:"Pemeriksaan QC NG/Scrap — Inspection Lots",use:"Input QC: tanggal, part, qty diperiksa, qty OK, qty NG, qty Scrap, jenis cacat/defect, penyebab, disposisi (repair, scrap, retur, sortasi), PIC, dan catatan. NG ratio % dan yield terhitung otomatis; NG/Scrap mengurangi stok barang jadi yang bisa dikirim. Khusus QC, Owner, dan Admin."},
@@ -3610,7 +3616,7 @@ matMaster:{
 produksi:{
   screen:"produksi",addLabel:"+ Tambah Baris Produksi",allowAdd:true,allowDelete:true,
   searchPh:"Cari part, material, shift, catatan…",
-  note:"Part dipilih dari dropdown master part, isi qty dan Shift 1 atau Shift 2. Material Terpakai = Qty × Gram/pcs ÷ 1.000. Prod Act Shift 1/2 otomatis masuk Plan Produksi PPIC per periode bulan.",
+  note:"Part dipilih dari dropdown master part, isi qty dan Shift 1, Shift 2, atau Shift 3. Material Terpakai = Qty × Gram/pcs ÷ 1.000. Prod Act Shift 1/2/3 otomatis masuk Plan Produksi PPIC per periode bulan.",
   rows:function(){return S.produksi;},
   newRow:function(){return{id:uid("pr"),date:todayISO(),partId:"",qty:"",shift:1,note:""};},
   columns:[
@@ -3619,7 +3625,7 @@ produksi:{
     {key:"material",label:"Material",calc:true,w:150},
     {key:"gram",label:"Gram / pcs",calc:true,w:105,r:true},
     {key:"qty",label:"Qty Produksi",sub:"pcs",type:"int",w:125,r:true},
-    {key:"shift",label:"Shift",sub:"1 / 2",type:"shift",w:90,r:true},
+    {key:"shift",label:"Shift",sub:"1 / 2 / 3",type:"shift",w:90,r:true},
     {key:"kgPakai",label:"Material Terpakai",sub:"Kg",calc:true,w:145,r:true},
     {key:"stokFG",label:"Stok Barang Jadi",sub:"pcs, part ini",calc:true,w:140,r:true},
     {key:"note",label:"Catatan",sub:"mesin / shift / operator",type:"text",w:230},
@@ -3654,7 +3660,7 @@ produksi:{
 mrp:{
   screen:"mrp",allowAdd:false,allowDelete:false,
   searchPh:"Cari material, cukup/kurang…",
-  note:"MRP PPIC (MD01) dari PO customer yang Approved dan sisa PO: kebutuhan produksi pcs adalah balance plan bulan berjalan yang belum diproduksi (Plan − Prod Act Shift 1/2 di menu Plan Produksi), kebutuhan material Kg = gram/pcs × qty balance. Stok Awal material Kg (diisi Gudang di MB52) menjadi dasar stok tersedia untuk hitung kekurangan, rekomendasi pembelian Kg (dibulatkan ke atas), jadwal kebutuhan per tanggal delivery, dan status cukup/kurang. Material yang Digunakan adalah total pemakaian CO11N bulan berjalan per material. Rekomendasi diteruskan jadi PO pembelian material untuk Purchasing lewat tombol di atas tabel.",
+  note:"MRP PPIC (MD01) dari PO customer yang Approved dan sisa PO: kebutuhan produksi pcs adalah balance plan bulan berjalan yang belum diproduksi (Plan − Prod Act Shift 1/2/3 di menu Plan Produksi), kebutuhan material Kg = gram/pcs × qty balance. Stok Awal material Kg (diisi Gudang di MB52) menjadi dasar stok tersedia untuk hitung kekurangan, rekomendasi pembelian Kg (dibulatkan ke atas), jadwal kebutuhan per tanggal delivery, dan status cukup/kurang. Material yang Digunakan adalah total pemakaian CO11N bulan berjalan per material. Rekomendasi diteruskan jadi PO pembelian material untuk Purchasing lewat tombol di atas tabel.",
   rows:function(){return mrpData().materials;},
   columns:[
     {key:"material",label:"Material",type:"text",w:180},
@@ -3817,7 +3823,7 @@ purchase:{
 planProd:{
   screen:"plan",allowAdd:false,allowDelete:false,
   searchPh:"Cari part, customer…",
-  note:"Plan produksi PPIC per customer per part per periode bulan: isi Stok Awal barang jadi dan Plan pcs di sel kuning seperti Excel (Stok Awal oleh PPIC/Gudang, Plan oleh PPIC). Prod Act Shift 1 dan Shift 2 otomatis dari input produksi CO11N pada periode yang dipilih. Balance = Plan − Total Prod Act (sisa yang belum diproduksi), persen pencapaian = Total Prod Act / Plan, Material yang Digunakan Kg otomatis dari CO11N (gram/pcs x qty), Stok Akhir = Stok Awal + Prod Act − Delivery. Tiap customer ada baris subtotal, baris TOTAL di bawah adalah grand total semua customer. Total Plan bulanan terbagi ke Plan harian MRP per item MD01; edit Plan harian di MRP mengubah total bulanan ini.",
+  note:"Plan produksi PPIC per customer per part per periode bulan: isi Stok Awal barang jadi dan Plan pcs di sel kuning seperti Excel (Stok Awal oleh PPIC/Gudang, Plan oleh PPIC). Prod Act Shift 1, Shift 2, dan Shift 3 otomatis dari input produksi CO11N pada periode yang dipilih. Balance = Plan − Total Prod Act (sisa yang belum diproduksi), persen pencapaian = Total Prod Act / Plan, Material yang Digunakan Kg otomatis dari CO11N (gram/pcs x qty), Stok Akhir = Stok Awal + Prod Act − Delivery. Tiap customer ada baris subtotal, baris TOTAL di bawah adalah grand total semua customer. Total Plan bulanan terbagi ke Plan harian MRP per item MD01; edit Plan harian di MRP mengubah total bulanan ini.",
   rows:function(){return planGroupedRows(planPeriod(),ui.planCustomer);},
   columns:[
     {key:"partLabel",label:"Part",calc:true,w:320},
@@ -3827,7 +3833,8 @@ planProd:{
     {key:"planPcs",label:"Plan Produksi",sub:"pcs / bulan input PPIC",type:"int",w:175,r:true},
     {key:"shift1",label:"Prod Act Shift 1",sub:"pcs ≈ Kg CO11N",calc:true,w:200,r:true},
     {key:"shift2",label:"Prod Act Shift 2",sub:"pcs ≈ Kg CO11N",calc:true,w:200,r:true},
-    {key:"totalAct",label:"Total Prod Act",sub:"pcs ≈ Kg Shift 1 + Shift 2",calc:true,w:215,r:true},
+    {key:"shift3",label:"Prod Act Shift 3",sub:"pcs ≈ Kg CO11N",calc:true,w:200,r:true},
+    {key:"totalAct",label:"Total Prod Act",sub:"pcs ≈ Kg Shift 1 + Shift 2 + Shift 3",calc:true,w:215,r:true},
     {key:"balance",label:"Balance",sub:"pcs ≈ Kg Plan − Prod Act",calc:true,w:210,r:true},
     {key:"pctPlan",label:"Pencapaian Plan",sub:"%",calc:true,w:145,r:true},
     {key:"materialDigunakan",label:"Material yang Digunakan",sub:"Kg ≈ pcs CO11N",calc:true,w:210,r:true},
@@ -3848,6 +3855,7 @@ planProd:{
       stokAwalKg:r.stokAwalKg==null?"-":fmtIn(r.stokAwalKg)+" Kg",
       shift1:pcsKgLabel2(r.shift1,r.shift1Kg),
       shift2:pcsKgLabel2(r.shift2,r.shift2Kg),
+      shift3:pcsKgLabel2(r.shift3,r.shift3Kg),
       totalAct:pcsKgLabel2(r.totalAct,r.totalActKg),
       balance:pcsKgLabel2(r.balance,r.balanceKg),
       pctPlan:r.planPcs>0?pct(r.totalAct/r.planPcs):"-",
@@ -3863,6 +3871,7 @@ planProd:{
     planPcs:function(){return num(sum(planRows(planPeriod()),function(r){return r.planPcs;}));},
     shift1:function(){return planDualTotal("shift1");},
     shift2:function(){return planDualTotal("shift2");},
+    shift3:function(){return planDualTotal("shift3");},
     totalAct:function(){return planDualTotal("totalAct");},
     balance:function(){return planDualTotal("balance");},
     materialDigunakan:function(){
@@ -3898,7 +3907,7 @@ loading:{
     {key:"part",label:"Part Tertentu",sub:"opsional, kosong = semua part customer",type:"text",w:230},
     {key:"outputPerJam",label:"Output per Jam",sub:"pcs/jam",type:"num",w:140,r:true},
     {key:"jamPerShift",label:"Jam per Shift",sub:"jam",type:"num",w:130,r:true},
-    {key:"jumlahShift",label:"Jumlah Shift",sub:"shift/hari",type:"int",w:125,r:true},
+    {key:"jumlahShift",label:"Jumlah Shift",sub:"1 / 2 / 3 shift/hari",type:"shift",w:145,r:true},
     {key:"hariKerja",label:"Hari Kerja",sub:"hari/periode",type:"int",w:125,r:true},
     {key:"kapasitas",label:"Kapasitas Tersedia",sub:"pcs hari x shift x jam x output",calc:true,w:220,r:true},
     {key:"beban",label:"Beban Plan",sub:"pcs Plan PPIC periode ini",calc:true,w:195,r:true},
@@ -4206,9 +4215,10 @@ function datalistsHtml(){
     out+=dl("dl-mb51-material",mbMats)+dl("dl-mb51-partner",mbPartners)
       +dl("dl-mb51-po",mbPos);
   }
-  if(page==="produksi")
+  if(page==="produksi"||page==="loading")
     out+='<datalist id="dl-shift"><option value="1">Shift 1</option>'
-      +'<option value="2">Shift 2</option></datalist>';
+      +'<option value="2">Shift 2</option>'
+      +'<option value="3">Shift 3</option></datalist>';
   if(page==="purchase")
     out+='<datalist id="dl-purchase-status">'
       +'<option value="Menunggu Purchasing"></option>'
@@ -4676,7 +4686,7 @@ function setCell(sheetId,rowId,field,type,raw){
   else if(type==="shift"){
     value=parseNum(raw);
     if(value!=null)value=Math.round(value);
-    if(value!==1&&value!==2)valid=false;
+    if(value!==1&&value!==2&&value!==3)valid=false;
   }
   else if(type==="purchaseStatus"){
     value=String(raw||"").trim();
@@ -5035,7 +5045,7 @@ function deptExportRows(dept){
 }
 /* Export MRP format sama dengan layar: header customer, kolom
    No. PO | Material | Partname | Stock Awal | Keterangan | tanggal
-   per hari, 7 baris keterangan per item. rowMeta/cellStyles dipakai
+   per hari, 8 baris keterangan per item. rowMeta/cellStyles dipakai
    buildExcel/buildPdf untuk merge blok item, warna sel kuning/abu,
    dan Balance produksi negatif merah. */
 function mrpExportData(){
@@ -5047,8 +5057,8 @@ function mrpExportData(){
   var widths=[112,220,220,92,170].concat(days.map(function(){return 78;}));
   var rows=[],rowMeta=[],cellStyles=[],itemCount=0;
   var labels=["Plan","Produksi Shift 1","Produksi Shift 2",
-    "Total Produksi","Balance produksi","Delivery Customer",
-    "Balance Stock"];
+    "Produksi Shift 3","Total Produksi","Balance produksi",
+    "Delivery Customer","Balance Stock"];
   groups.forEach(function(group){
     var items=group.items.filter(function(item){
       if(!q)return true;
@@ -5087,9 +5097,10 @@ function mrpExportData(){
           if(rowIdx===0)return d.plan?num(d.plan):"";
           if(rowIdx===1)return num(d.shift1);
           if(rowIdx===2)return num(d.shift2);
-          if(rowIdx===3)return num(d.totalProd);
-          if(rowIdx===4)return num(d.balanceProd);
-          if(rowIdx===5)return d.delivery?num(d.delivery):"";
+          if(rowIdx===3)return num(d.shift3);
+          if(rowIdx===4)return num(d.totalProd);
+          if(rowIdx===5)return num(d.balanceProd);
+          if(rowIdx===6)return d.delivery?num(d.delivery):"";
           return num(d.balanceStock);
         });
         rows.push([
@@ -5101,12 +5112,12 @@ function mrpExportData(){
         rowMeta.push(rowIdx===0
           ?{kind:"itemStart",span:labels.length}:{kind:"item"});
         cellStyles.push(["identity","identity","identity","stock",
-          rowIdx===3||rowIdx===6?"labelBold":"label"].concat(
+          rowIdx===4||rowIdx===7?"labelBold":"label"].concat(
           item.daily.map(function(d){
             if(rowIdx===0)return "plan";
-            if(rowIdx===4&&d.balanceProd<0)return "negative";
-            if(rowIdx===6&&d.balanceStock<0)return "negative";
-            if(rowIdx===3||rowIdx===6)return "calcBold";
+            if(rowIdx===5&&d.balanceProd<0)return "negative";
+            if(rowIdx===7&&d.balanceStock<0)return "negative";
+            if(rowIdx===4||rowIdx===7)return "calcBold";
             return "calc";
           })));
       });
@@ -7664,7 +7675,7 @@ function deptSection(dept,m){
         +" PO belum ter-cover · rekomendasi beli "
         +kg(m.mrpRekomendasiKg)+" (MD01)","mrp"],
       ["amber","Balance Plan Belum Diproduksi",pcs(m.planBalancePcs),
-        "Plan − Prod Act Shift 1/2 periode "+periodLabel(planPeriod())
+        "Plan − Prod Act Shift 1/2/3 periode "+periodLabel(planPeriod())
         +" (MD61)","plan"],
       [m.loadingOverload?"red":"green","Loading Capacity",
         m.loadingOverload+" overload · "+m.loadingPadat+" padat",
@@ -9121,15 +9132,15 @@ function pageHelp(){
     +"• <b>Plan Produksi PPIC (MD61)</b>: pilih periode bulan dan filter "
     +"customer. Tabel dikelompokkan <b>per customer</b> dengan subtotal dan "
     +"grand total: Stok Awal barang jadi (PPIC/Gudang), Plan pcs (PPIC), "
-    +"Prod Act Shift 1/2 otomatis dari CO11N, Balance = Plan − Total Prod "
+    +"Prod Act Shift 1/2/3 otomatis dari CO11N, Balance = Plan − Total Prod "
     +"Act, persen pencapaian, Material yang Digunakan, dan Stok Akhir = "
     +"Stok Awal + Prod Act − Delivery. Satuan <b>pcs dan Kg berdampingan</b> "
     +"(pcs x gram/pcs / 1000 dan Kg x 1000 / gram per pcs).<br>"
     +"• <b>MRP Per Item (MD01/MD02)</b>: format Excel per customer, "
     +"kolom No. PO, Material, Partname, Stock Awal, Keterangan, dan "
     +"tanggal per hari 1 bulan. Baris Plan diinput harian (sel kuning), "
-    +"Produksi Shift 1/2 otomatis dari CO11N, Delivery Customer dari "
-    +"VL02N, Total Produksi = Shift 1 + Shift 2, Balance produksi = "
+    +"Produksi Shift 1/2/3 otomatis dari CO11N, Delivery Customer dari "
+    +"VL02N, Total Produksi = Shift 1 + Shift 2 + Shift 3, Balance produksi = "
     +"Total Produksi − Plan (negatif merah), Balance Stock berjalan "
     +"dari Stock Awal. Material Kg ≈ pcs tampil ringkas per item dan "
     +"di ringkasan bawah tabel. Tombol <b>Teruskan Rekomendasi "
@@ -9412,13 +9423,13 @@ function mrpMatrixHtml(period){
   var days=mrpDays(period),groups=mrpGroupedItems(period,ui.mrpCustomer);
   var editable=canEditScreen(screenById("mrp"));
   var labels=["Plan","Produksi Shift 1","Produksi Shift 2",
-    "Total Produksi","Balance produksi","Delivery Customer",
-    "Balance Stock"];
-  var rowKeys=["plan","shift1","shift2","totalProd","balanceProd",
-    "delivery","balanceStock"];
+    "Produksi Shift 3","Total Produksi","Balance produksi",
+    "Delivery Customer","Balance Stock"];
+  var rowKeys=["plan","shift1","shift2","shift3","totalProd",
+    "balanceProd","delivery","balanceStock"];
   var rowClasses=["mrp-row-plan","mrp-row-shift1","mrp-row-shift2",
-    "mrp-row-total","mrp-row-balance-prod","mrp-row-delivery",
-    "mrp-row-balance-stock"];
+    "mrp-row-shift3","mrp-row-total","mrp-row-balance-prod",
+    "mrp-row-delivery","mrp-row-balance-stock"];
   var html='<div class="mrp-wrap"><table class="mrp-matrix" '
     +'aria-label="MRP per item periode '+esc(periodLabel(period))+'">'
     +"<colgroup>"
@@ -9457,11 +9468,11 @@ function mrpMatrixHtml(period){
       labels.forEach(function(label,rowIdx){
         html+='<tr class="'+rowClasses[rowIdx]+'">';
         if(rowIdx===0){
-          html+='<td class="fx1 mrp-po" rowspan="7">'
+          html+='<td class="fx1 mrp-po" rowspan="8">'
             +(item.poNos.length
               ?item.poNos.map(esc).join("<br>"):"-")
             +"</td>"
-            +'<td class="fx2 mrp-material" rowspan="7"><b>'
+            +'<td class="fx2 mrp-material" rowspan="8"><b>'
             +esc(part.material||"BOM belum lengkap")+"</b>"
             +(item.gram>0?"<small>"+esc(fmtIn(item.gram))
               +" gram/pcs</small>":"")
@@ -9478,7 +9489,7 @@ function mrpMatrixHtml(period){
                 +esc(kgPcsLabel(item.stokMaterialKg,item.gram))
                 +"</small>")
             +"</td>"
-            +'<td class="fx3 mrp-partname" rowspan="7"><b>'
+            +'<td class="fx3 mrp-partname" rowspan="8"><b>'
             +esc(part.id+" | "+part.name)+"</b>"
             +(part.code?"<small>"+esc(part.code)+"</small>":"")
             +'<small class="mrp-part-summary">Plan '
@@ -9486,7 +9497,7 @@ function mrpMatrixHtml(period){
             +" pcs · Produksi "+esc(num(item.totalProd))
             +" pcs · Delivery "+esc(num(item.totalDelivery))
             +" pcs</small></td>"
-            +'<td class="fx4 mrp-stock" rowspan="7">'
+            +'<td class="fx4 mrp-stock" rowspan="8">'
             +(editable
               ?'<input class="mrp-stock-in" data-mrp-stock="'
                 +esc(part.id)+'" value="'+esc(num(item.stockAwal))
@@ -9513,8 +9524,8 @@ function mrpMatrixHtml(period){
                   +(value?esc(num(value)):"")+"</span>")
               +"</td>";
           }else{
-            var shown=rowIdx===5&&!value?"":num(value);
-            var neg=(rowIdx===4||rowIdx===6)&&value<0;
+            var shown=rowIdx===6&&!value?"":num(value);
+            var neg=(rowIdx===5||rowIdx===7)&&value<0;
             html+='<td class="mrp-day'+todayCls+(neg?" negative":"")
               +'" data-mrp-cell="'+rowKeys[rowIdx]
               +'" data-mrp-date="'+d.date+'">'+esc(shown)+"</td>";
@@ -9534,9 +9545,9 @@ function mrpMatrixHtml(period){
     +"customer di atas, kolom No. PO | Material | Partname | Stock "
     +"Awal | Keterangan | tanggal per hari "+esc(mrpPeriodLabel(period))
     +". Sel kuning = input PPIC (Plan per hari dan Stock Awal), "
-    +"sel abu-abu = otomatis terkunci. Produksi Shift 1/2 dari CO11N "
+    +"sel abu-abu = otomatis terkunci. Produksi Shift 1/2/3 dari CO11N "
     +"per tanggal, Delivery Customer dari VL02N per tanggal. "
-    +"Total Produksi = Shift 1 + Shift 2; Balance produksi = "
+    +"Total Produksi = Shift 1 + Shift 2 + Shift 3; Balance produksi = "
     +"Total Produksi − Plan (negatif merah); Balance Stock berjalan "
     +"= Balance Stock hari sebelumnya + Total Produksi − Delivery "
     +"Customer, hari pertama dari Stock Awal. Geser tabel ke kanan "
@@ -10766,7 +10777,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v8 \u00b7 21 Des 2026";
+  var APP_VERSION = "v9 \u00b7 21 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;

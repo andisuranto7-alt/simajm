@@ -1574,6 +1574,108 @@ function seed(){
     fgSaldo:Object.assign({},DATA.fgSaldo)};
 }
 var S=seed();
+/* ================= DATABASE BERSAMA SEMUA USER =================
+   Satu database bersama untuk SEMUA akun di browser/perangkat ini
+   (kunci simajm-db-bersama-v1, BUKAN per user): master
+   part/vendor/customer/material/harga/user, PO + approval,
+   INCOMING, produksi, OUTGOING/delivery, QC, plan/MRP, mesin,
+   dan chat tersimpan persisten. Update dari admin langsung
+   terlihat user ppic/purchasing/gudang/dll setelah ganti akun
+   maupun reload. Data contoh hanya seed pertama kali bila belum
+   ada data tersimpan. Antar tab jendela yang sama ikut sinkron
+   lewat storage event. Antar HP berbeda tetap versi server. */
+var DB_KEY="simajm-db-bersama-v1";
+var DEFAULT_ACCOUNTS=JSON.parse(JSON.stringify(ACCOUNTS));
+var _dbChat=null,_dbChatSeq=0,_dbLastSaved="",_dbReady=false;
+function dbValid(d){
+  return !!(d&&d.S&&Array.isArray(d.S.parts)&&Array.isArray(d.S.pos)
+    &&Array.isArray(d.S.vendors)&&Array.isArray(d.S.customers)
+    &&Array.isArray(d.S.stock)&&Array.isArray(d.S.materialIn)
+    &&Array.isArray(d.S.produksi)&&Array.isArray(d.S.delivery)
+    &&Array.isArray(d.S.qc));
+}
+function dbApply(d,raw,applyChat){
+  S=d.S;
+  if(typeof d.uid==="number"&&d.uid>_uid)_uid=d.uid;
+  if(Array.isArray(d.accounts)&&d.accounts.length){
+    ACCOUNTS.length=0;
+    d.accounts.forEach(function(a){ACCOUNTS.push(a);});
+  }
+  _dbChat=d.chat||null;
+  _dbChatSeq=d.chatSeq||0;
+  if(applyChat){
+    if(d.chat)CHAT_MSGS=d.chat;
+    if(typeof d.chatSeq==="number")_chatSeq=d.chatSeq;
+  }
+  _dbLastSaved=raw;
+}
+function dbLoadInitial(){
+  try{
+    var raw=localStorage.getItem(DB_KEY);
+    if(!raw)return false;
+    var d=JSON.parse(raw);
+    if(!dbValid(d))return false;
+    dbApply(d,raw,false);
+    return true;
+  }catch(e){return false;}
+}
+function dbSyncFromStorage(){
+  try{
+    var raw=localStorage.getItem(DB_KEY);
+    if(!raw||raw===_dbLastSaved)return false;
+    var d=JSON.parse(raw);
+    if(!dbValid(d))return false;
+    dbApply(d,raw,true);
+    return true;
+  }catch(e){return false;}
+}
+function dbPayload(stripBig){
+  var chat=(typeof CHAT_MSGS!=="undefined"&&CHAT_MSGS)?CHAT_MSGS:_dbChat;
+  if(stripBig&&chat){
+    chat=JSON.parse(JSON.stringify(chat));
+    Object.keys(chat).forEach(function(k){
+      (chat[k]||[]).forEach(function(m){
+        if(m.img&&String(m.img).length>200000)m.img="";
+        if(m.audio&&String(m.audio).length>200000)m.audio="";
+      });
+    });
+  }
+  return JSON.stringify({v:1,S:S,accounts:ACCOUNTS,chat:chat,
+    uid:_uid,
+    chatSeq:(typeof _chatSeq!=="undefined"?_chatSeq:_dbChatSeq)});
+}
+function dbSave(){
+  if(!_dbReady)return;
+  try{
+    var raw=dbPayload(false);
+    if(raw===_dbLastSaved)return;
+    localStorage.setItem(DB_KEY,raw);
+    _dbLastSaved=raw;
+  }catch(e){
+    /* Kuota penuh (mis. foto/voice note chat besar): simpan lagi
+       tanpa lampiran chat besar supaya data transaksi tetap aman. */
+    try{
+      var raw2=dbPayload(true);
+      localStorage.setItem(DB_KEY,raw2);
+      _dbLastSaved=raw2;
+    }catch(e2){}
+  }
+}
+var _dbLoaded=dbLoadInitial();
+window.addEventListener("storage",function(e){
+  if(e.key!==DB_KEY||!e.newValue||e.newValue===_dbLastSaved)return;
+  if(!dbSyncFromStorage())return;
+  if(me){
+    var cur=ACCOUNTS.filter(function(a){return a.user===me.user;})[0];
+    if(cur)me=cur;
+    render();
+  }
+});
+setInterval(dbSave,800);
+window.addEventListener("beforeunload",dbSave);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)dbSave();
+});
 var me=null;
 var page="home";
 var detailCustomer="";
@@ -2877,6 +2979,7 @@ $("loginForm").addEventListener("submit",function(e){
     $(!u?"username":"password").focus();
     return;
   }
+  dbSyncFromStorage();
   var a=ACCOUNTS.filter(function(x){return (x.user===u||(u==="finance"&&x.user==="accounting"))&&x.pass===p;})[0];
   if(a&&a.active===false){
     $("loginErr").textContent="Akun "+u+" dinonaktifkan. Hubungi Admin.";
@@ -2901,6 +3004,7 @@ $("forgotBtn").addEventListener("click",function(){
     "Hubungi Admin untuk mengatur ulang password akun Anda.");
 });
 $("logoutBtn").addEventListener("click",function(){
+  dbSave();
   me=null;page="";dashDept=null;navHistory=[];
   chatState.openId=null;chatState.mobileOpen=false;chatState.emojiOpen=false;
   $("appView").classList.add("hidden");
@@ -6749,7 +6853,13 @@ $("content").addEventListener("click",function(e){
     return;
   }
   if(act&&act.dataset.act==="reset"&&me.dept==="Admin"){
-    S=seed();ui.q={};render();
+    try{localStorage.removeItem(DB_KEY);}catch(e){}
+    S=seed();
+    ACCOUNTS.length=0;
+    JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS))
+      .forEach(function(a){ACCOUNTS.push(a);});
+    _chatSeq=0;chatSeed();_dbLastSaved="";
+    ui.q={};render();dbSave();
     setStatus("Data dikembalikan ke data contoh demo.");
     popup("success","Data dikembalikan",
       "Data sudah kembali ke data contoh demo.");
@@ -6761,9 +6871,9 @@ document.addEventListener("keydown",function(e){
   if(e.key==="F8"&&page==="mb51"){e.preventDefault();executeMb51();}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){
     e.preventDefault();
-    setStatus("Perubahan tersimpan di sesi ini. Gunakan Export PDF/Excel untuk salinan file.");
-    popup("success","Tersimpan di sesi ini",
-      "Perubahan berlaku selama halaman dibuka. Gunakan Export PDF/Excel untuk salinan file.");
+    dbSave();setStatus("Perubahan tersimpan di database bersama semua user.");
+    popup("success","Tersimpan",
+      "Perubahan tersimpan dan terlihat semua user di perangkat ini.");
   }
 });
 
@@ -10223,10 +10333,13 @@ function chatBroadcast(data){
   try{if(chatChannel)chatChannel.postMessage(data);}catch(err){}
 }
 
-chatSeed();
+if(_dbLoaded&&_dbChat){CHAT_MSGS=_dbChat;_chatSeq=_dbChatSeq;}
+else{chatSeed();}
+_dbReady=true;dbSave();
 
 
 function render(){
+  dbSave();
   if(!me)return;
   if(!screenById(page)||!canView(screenById(page)))page="home";
   var sc=screenById(page);
@@ -10359,7 +10472,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v4 \u00b7 21 Des 2026";
+  var APP_VERSION = "v5 \u00b7 21 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;

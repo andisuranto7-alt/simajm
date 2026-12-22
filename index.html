@@ -1385,6 +1385,7 @@ button.kpi:active,.quick-btn:active{transform:scale(.99)}
 <script>
 "use strict";
 /* ================= AKUN ================= */
+var SIMAJM_VERSION="v13 · 22 Des 2026";
 var ACCOUNTS = [
   {user:"ppic",       dept:"PPIC",       label:"PPIC / Planning", pass:"simajm123"},
   {user:"purchasing", dept:"Purchasing", label:"Purchasing",      pass:"simajm123"},
@@ -7091,7 +7092,7 @@ $("cmdForm").addEventListener("submit",function(e){
   if(code==="GR"||code==="GI")presetMb51(code);
   gotoScreen(sc.id);
 });
-function scrHead(sc){
+function scrHead(sc,descOverride){
   var mode=screenMode(sc);
   return '<div class="scr-head"><span class="tcode-big">'+sc.tcode+"</span>"
     +"<div><h2>"+esc(sc.title)+'</h2><div class="crumb">'+esc(sc.module)
@@ -7105,7 +7106,7 @@ function scrHead(sc){
         ?"Semua karyawan bisa chat":sc.id==="mb51"
         ?"Display — laporan GR/GI":"Otomatis dari transaksi lain")+"</span>")
     +"</div><p style=\"color:var(--muted);margin:0 0 6px;font-size:14.5px\">"
-    +esc(sc.desc)+"</p>";
+    +esc(descOverride!=null?descOverride:sc.desc)+"</p>";
 }
 function tileHtml(sc){
   var mode=sc.edit&&sc.edit.length
@@ -9678,7 +9679,7 @@ function pageMrp(){
   var totalProd=sum(items,function(i){return i.totalProd;});
   var totalDelivery=sum(items,function(i){return i.totalDelivery;});
   var custs=customerList();
-  return scrHead(sc)
+  return scrHead(sc,"Schedule Customer tampil langsung di bawah ini: jadwal delivery per customer, Plan MD61, delivery VL02N, sisa PO, status terlambat. Tabel MRP per item ada di bawahnya.")
     +'<div class="mrp-tools">'+periodSelectHtml()
     +'<label style="font-weight:700;font-size:13.5px">Customer '
     +'<select data-mrp-customer="1" aria-label="Filter customer MRP">'
@@ -9696,6 +9697,7 @@ function pageMrp(){
     +'<div class="toolbar2" style="margin:10px 0;gap:8px">'
     +'<button type="button" class="btn'+(ui.mrpView!=="schedule"?"":" ghost")+'" data-mrp-view="mrp">MRP Per Item</button>'
     +'<button type="button" class="btn'+(ui.mrpView==="schedule"?"":" ghost")+'" data-mrp-view="schedule">Schedule Customer</button></div>'
+    +'<div id="mrpScheduleCustomer">'+scheduleCustomerHtml(period)+"</div>"
     +'<div class="sum-chips">'
     +'<div class="sum-chip"><span>Periode</span><b>'
     +esc(periodLabel(period))+" ("+esc(mrpPeriodLabel(period))
@@ -9721,7 +9723,6 @@ function pageMrp(){
     +'<span><i class="li-calc"></i>Sel abu-abu = otomatis</span>'
     +'<span><i class="li-warn"></i>Balance produksi negatif = merah</span>'
     +"</div>"
-    +'<div id="mrpScheduleCustomer">'+scheduleCustomerHtml(period)+"</div>"
     +'<div id="mrpPerItem"><h3 class="sec-title">MRP Per Item — '
     +esc(periodLabel(period))+"</h3>"+mrpMatrixHtml(period)+"</div>"
     +'<div id="mrpMaterialSummary">'
@@ -10775,7 +10776,7 @@ function render(){
   }
   if(page==="mrp")applyMrpFilter();
   $("statusMeta").textContent=sc.tcode+" · "+screenMode(sc)
-    +" · "+me.user+" ("+me.dept+") · Client 1000";
+    +" · "+me.user+" ("+me.dept+") · Client 1000 · "+SIMAJM_VERSION;
   var msg=$("statusMsg");
   msg.textContent=statusText;msg.className="msg "+statusKind;
   tickClock();
@@ -10863,7 +10864,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v12 \u00b7 22 Des 2026";
+  var APP_VERSION = SIMAJM_VERSION;
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;
@@ -10927,7 +10928,7 @@ function render(){
       window.addEventListener("focus", checkUpdate);
       window.addEventListener("pageshow", checkUpdate);
       window.addEventListener("online", checkUpdate);
-      setInterval(checkUpdate, 5 * 60 * 1000);
+      setInterval(checkUpdate, 60 * 1000);
     }
 
     window.addEventListener("load", function(){

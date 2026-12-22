@@ -6855,7 +6855,7 @@ $("content").addEventListener("click",function(e){
     else{stS.sortKey=keyS;stS.sortDir=keyS==="date"||keyS==="qty"?-1:1;}
     render();return;}
   var mrpViewBtn=e.target.closest("[data-mrp-view]");
-  if(mrpViewBtn){ui.mrpView=mrpViewBtn.dataset.mrpView;render();return;}
+  if(mrpViewBtn){ui.mrpView=mrpViewBtn.dataset.mrpView;render();setTimeout(function(){var t=document.getElementById(ui.mrpView==="schedule"?"mrpScheduleCustomer":"mrpPerItem");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});},30);return;}
   var gotoBtn=e.target.closest("[data-goto]");
   if(gotoBtn){
     if(gotoBtn.dataset.q!==undefined)ui.q[gotoBtn.dataset.goto]=gotoBtn.dataset.q;
@@ -9721,11 +9721,11 @@ function pageMrp(){
     +'<span><i class="li-calc"></i>Sel abu-abu = otomatis</span>'
     +'<span><i class="li-warn"></i>Balance produksi negatif = merah</span>'
     +"</div>"
-    +(ui.mrpView==="schedule"
-      ?'<div id="mrpScheduleCustomer">'+scheduleCustomerHtml(period)+"</div>"
-      :mrpMatrixHtml(period)
-       +'<div id="mrpMaterialSummary">'
-       +mrpMaterialSummaryHtml(period)+"</div>")
+    +'<div id="mrpScheduleCustomer">'+scheduleCustomerHtml(period)+"</div>"
+    +'<div id="mrpPerItem"><h3 class="sec-title">MRP Per Item — '
+    +esc(periodLabel(period))+"</h3>"+mrpMatrixHtml(period)+"</div>"
+    +'<div id="mrpMaterialSummary">'
+    +mrpMaterialSummaryHtml(period)+"</div>"
     +'<div class="toolbar2" style="margin-top:16px">'
     +'<button type="button" class="btn" data-act="mrp-to-purchase">'
     +"Teruskan Rekomendasi Pembelian ke Purchasing (ME21N)</button>"
@@ -10863,7 +10863,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v11 \u00b7 22 Des 2026";
+  var APP_VERSION = "v12 \u00b7 22 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;

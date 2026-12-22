@@ -1685,7 +1685,7 @@ var detailCustomer="";
 var dashDept=null;
 var navHistory=[]; /* tumpukan halaman sebelumnya untuk tombol Kembali */
 var ui={q:{},closedMods:{},showPriceForm:false,planPeriod:"",mb51:null,
-  planCustomer:"",mrpCustomer:"",mrpQuery:""};
+  planCustomer:"",mrpCustomer:"",mrpQuery:"",mrpView:"mrp"};
 var statusText="Siap.",statusKind="ok";
 
 /* ================= BANTUAN ================= */
@@ -6854,6 +6854,8 @@ $("content").addEventListener("click",function(e){
     if(stS.sortKey===keyS)stS.sortDir=-stS.sortDir;
     else{stS.sortKey=keyS;stS.sortDir=keyS==="date"||keyS==="qty"?-1:1;}
     render();return;}
+  var mrpViewBtn=e.target.closest("[data-mrp-view]");
+  if(mrpViewBtn){ui.mrpView=mrpViewBtn.dataset.mrpView;render();return;}
   var gotoBtn=e.target.closest("[data-goto]");
   if(gotoBtn){
     if(gotoBtn.dataset.q!==undefined)ui.q[gotoBtn.dataset.goto]=gotoBtn.dataset.q;
@@ -9691,6 +9693,9 @@ function pageMrp(){
     +exportButtonsHtml("screen:mrp")
     +'<span class="list-meta" data-mrp-count style="margin:0">'
     +num(items.length)+" item</span></div>"
+    +'<div class="toolbar2" style="margin:10px 0;gap:8px">'
+    +'<button type="button" class="btn'+(ui.mrpView!=="schedule"?"":" ghost")+'" data-mrp-view="mrp">MRP Per Item</button>'
+    +'<button type="button" class="btn'+(ui.mrpView==="schedule"?"":" ghost")+'" data-mrp-view="schedule">Schedule Customer</button></div>'
     +'<div class="sum-chips">'
     +'<div class="sum-chip"><span>Periode</span><b>'
     +esc(periodLabel(period))+" ("+esc(mrpPeriodLabel(period))
@@ -9716,10 +9721,11 @@ function pageMrp(){
     +'<span><i class="li-calc"></i>Sel abu-abu = otomatis</span>'
     +'<span><i class="li-warn"></i>Balance produksi negatif = merah</span>'
     +"</div>"
-    +mrpMatrixHtml(period)
-    +'<div id="mrpScheduleCustomer">'+scheduleCustomerHtml(period)+"</div>"
-    +'<div id="mrpMaterialSummary">'
-    +mrpMaterialSummaryHtml(period)+"</div>"
+    +(ui.mrpView==="schedule"
+      ?'<div id="mrpScheduleCustomer">'+scheduleCustomerHtml(period)+"</div>"
+      :mrpMatrixHtml(period)
+       +'<div id="mrpMaterialSummary">'
+       +mrpMaterialSummaryHtml(period)+"</div>")
     +'<div class="toolbar2" style="margin-top:16px">'
     +'<button type="button" class="btn" data-act="mrp-to-purchase">'
     +"Teruskan Rekomendasi Pembelian ke Purchasing (ME21N)</button>"
@@ -10857,7 +10863,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v10 \u00b7 22 Des 2026";
+  var APP_VERSION = "v11 \u00b7 22 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;

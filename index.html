@@ -3082,7 +3082,7 @@ var SCREENS=[
   desc:"Struktur PPIC per periode bulan per part: Plan produksi pcs (input seperti Excel), Prod Act Shift 1, Shift 2, dan Shift 3 otomatis dari CO11N, Total Prod Act, Balance = Plan − Total Prod Act, dan persen pencapaian. Ada pilihan periode bulan/tahun, total per customer dan grand total, export PDF/Excel berkop lengkap. Total Plan bulanan terbagi ke Plan harian MRP per item MD01; edit Plan harian di MRP mengubah total bulanan ini."},
  {id:"mrp",tcode:"MD01",aliases:["MD02","MD04"],title:"MRP Per Item — Plan / Produksi / Balance Stock Harian",
   module:"PP · Production Planning",modCode:"PP",edit:["PPIC"],view:["PPIC"],
-  desc:"MRP per item seperti Excel PPIC, dikelompokkan per customer: kolom No. PO, Material, Partname, Stock Awal, Keterangan, lalu tanggal per hari dalam 1 bulan periode. Per item ada baris Plan (input harian), Produksi Shift 1, Produksi Shift 2, Produksi Shift 3, Total Produksi, Balance produksi, Delivery Customer, dan Balance Stock berjalan. Produksi otomatis dari CO11N per tanggal/shift, delivery otomatis dari VL02N per tanggal. Material Kg dan konversi pcs tampil ringkas per item, ringkasan kebutuhan material bisa diteruskan jadi PO pembelian ke Purchasing (ME21N), export PDF/Excel format sama berkop lengkap."},
+  desc:"MRP per item seperti Excel PPIC, dikelompokkan per customer: kolom No. PO, Material, Partname, Stock Awal, Keterangan, lalu tanggal per hari dalam 1 bulan periode. Per item ada baris Plan (input harian), Produksi Shift 1, Produksi Shift 2, Produksi Shift 3, Total Produksi, Balance produksi, Delivery Customer, dan Balance Stock berjalan. Produksi otomatis dari CO11N per tanggal/shift, delivery otomatis dari VL02N per tanggal. Ada Schedule Customer: jadwal delivery per customer dari PO dan due date, Plan MD61, delivery aktual VL02N, sisa PO dan status terlambat. Material Kg dan konversi pcs tampil ringkas per item, ringkasan kebutuhan material bisa diteruskan jadi PO pembelian ke Purchasing (ME21N), export PDF/Excel format sama berkop lengkap."},
  {id:"loading",tcode:"CM01",aliases:["ZLOAD","CR05"],title:"Loading Capacity PPIC — Kapasitas Mesin / Line",
   module:"PP · Production Planning",modCode:"PP",edit:["PPIC"],view:["PPIC","Produksi"],
   desc:"Loading Capacity PPIC per periode bulan terhubung Plan PPIC MD61: per mesin/line dan per customer/part, kapasitas tersedia (hari kerja x shift x jam x output per jam pcs), beban plan pcs, loading % = beban/kapasitas, status Aman/Padat/Overload berwarna, sisa kapasitas pcs, grafik loading per mesin, dan export PDF/Excel berkop lengkap. Input kapasitas mesin/line seperti Excel: nama mesin, output/jam, jam per shift, jumlah shift, hari kerja."},
@@ -9591,6 +9591,83 @@ function mrpMaterialSummaryHtml(period){
     +"berdampingan (Kg x 1.000 / gram per pcs).</p>"
     +'<div class="mrp-mat-grid">'+cards+"</div>";
 }
+/* ---- Schedule Customer di MRP ----
+   Jadwal/plan delivery per customer dari PO customer (due date),
+   Plan MD61 periode terpilih, dan delivery aktual VL02N.
+   Tanpa harga/Rp untuk semua akun. */
+function scheduleCustomerRows(period,customerFilter){
+  var today=todayISO();
+  var planByCust={},delByCust={};
+  mrpItemRows(period,customerFilter).forEach(function(i){
+    planByCust[i.customer]=(planByCust[i.customer]||0)+i.totalPlan;
+    delByCust[i.customer]=(delByCust[i.customer]||0)+i.totalDelivery;
+  });
+  var rows=S.pos.filter(function(po){
+      var part=partById(po.partId);
+      return part&&po.po&&(!customerFilter||part.customer===customerFilter)
+        &&(poSisa(po)>0||String(po.due||"").slice(0,7)===period);})
+    .map(function(po){
+      var part=partById(po.partId),sisa=poSisa(po);
+      var status=sisa<=0?"Selesai":!po.due?"Belum ada tanggal"
+        :po.due<today?"Terlambat":po.due===today?"Hari ini":"Terjadwal";
+      return{customer:part.customer,po:po.po,part:part.id+" | "+part.name,
+        due:po.due||"",qty:parseNum(po.total)||0,
+        terkirim:poTerkirim(po),sisa:sisa,status:status,
+        approval:poApproval(po)};})
+    .sort(function(a,b){
+      return String(a.customer).localeCompare(String(b.customer))
+        ||String(a.due||"9999-12-31").localeCompare(String(b.due||"9999-12-31"))
+        ||String(a.po).localeCompare(String(b.po));});
+  return{rows:rows,planByCust:planByCust,delByCust:delByCust};
+}
+function scheduleCustomerHtml(period){
+  var data=scheduleCustomerRows(period,ui.mrpCustomer);
+  var custs={};
+  data.rows.forEach(function(r){(custs[r.customer]=custs[r.customer]||[]).push(r);});
+  Object.keys(data.planByCust).forEach(function(c){
+    if(!custs[c]&&data.planByCust[c]>0)custs[c]=[];});
+  var names=Object.keys(custs).sort();
+  var html='<h3 class="sec-title">Schedule Customer — Jadwal Delivery per Customer — '
+    +esc(periodLabel(period))+'</h3>'
+    +'<p class="hint" style="color:var(--muted);font-size:13.5px;margin:0 0 8px">'
+    +'Jadwal delivery per customer dari PO customer dan due date-nya, '
+    +'Plan periode ini dari MD61, delivery aktual dari VL02N. '
+    +'Sisa = Qty PO − Terkirim. Status Terlambat = due date lewat dan sisa masih ada.</p>';
+  if(!names.length)
+    return html+'<div class="empty">Belum ada schedule customer untuk periode ini.</div>';
+  names.forEach(function(c){
+    var rows=custs[c];
+    var sisa=sum(rows,function(r){return Math.max(0,r.sisa);});
+    var telat=rows.filter(function(r){return r.status==="Terlambat";}).length;
+    html+='<div class="card" style="margin-bottom:12px"><h4 style="margin:0 0 6px">'
+      +esc(c)+' <span class="list-meta">Plan '+esc(pcs(data.planByCust[c]||0))
+      +' · Delivery periode ini '+esc(pcs(data.delByCust[c]||0))
+      +' · Sisa PO '+esc(pcs(sisa))
+      +(telat?' · <b style="color:#c0392b">'+telat+' PO terlambat</b>':"")
+      +'</span></h4>';
+    if(rows.length){
+      html+='<div style="overflow-x:auto"><table class="sheet" aria-label="Schedule Customer '
+        +esc(c)+'"><thead><tr><th>Tanggal Schedule</th><th>No. PO</th><th>Part</th>'
+        +'<th>Qty PO</th><th>Terkirim</th><th>Sisa</th><th>Status</th></tr></thead><tbody>'
+        +rows.map(function(r){
+          var pill=r.status==="Terlambat"?'<span class="pill red">Terlambat</span>'
+            :r.status==="Hari ini"?'<span class="pill amber">Hari ini</span>'
+            :r.status==="Selesai"?'<span class="pill green">Selesai</span>'
+            :'<span class="pill">'+esc(r.status)+'</span>';
+          return '<tr><td>'+(r.due?esc(tgl(r.due)):"-")+'</td><td>'+esc(r.po)
+            +'</td><td>'+esc(r.part)+'</td><td class="num">'+esc(num(r.qty))
+            +'</td><td class="num">'+esc(num(r.terkirim))
+            +'</td><td class="num"><b>'+esc(num(r.sisa))+'</b></td><td>'+pill
+            +(r.approval!=="Approved"?' <small>'+esc(r.approval)+'</small>':"")
+            +'</td></tr>';}).join("")
+        +'</tbody></table></div>';
+    }else{
+      html+='<p class="hint" style="color:var(--muted)">Ada Plan periode ini, belum ada PO terjadwal.</p>';
+    }
+    html+='</div>';
+  });
+  return html;
+}
 function pageMrp(){
   var sc=screenById("mrp"),period=planPeriod();
   var data=mrpData(period),s=data.summary;
@@ -9640,6 +9717,7 @@ function pageMrp(){
     +'<span><i class="li-warn"></i>Balance produksi negatif = merah</span>'
     +"</div>"
     +mrpMatrixHtml(period)
+    +'<div id="mrpScheduleCustomer">'+scheduleCustomerHtml(period)+"</div>"
     +'<div id="mrpMaterialSummary">'
     +mrpMaterialSummaryHtml(period)+"</div>"
     +'<div class="toolbar2" style="margin-top:16px">'
@@ -9708,6 +9786,8 @@ function refreshMrpDom(partId){
   if(balChip)balChip.textContent=pcs(totalProd-totalPlan);
   var matBox=$("mrpMaterialSummary");
   if(matBox)matBox.innerHTML=mrpMaterialSummaryHtml(period);
+  var schBox=$("mrpScheduleCustomer");
+  if(schBox)schBox.innerHTML=scheduleCustomerHtml(period);
 }
 function pageLoading(){
   var sc=screenById("loading"),rows=loadingRows(planPeriod());
@@ -10777,7 +10857,7 @@ function render(){
      Update FULL OTOMATIS tanpa tombol: versi baru terdeteksi ->
      service worker langsung aktif (skipWaiting) -> cache lama dihapus
      -> aplikasi reload sendiri sekali -> toast "SIMAJM terupdate". */
-  var APP_VERSION = "v9 \u00b7 21 Des 2026";
+  var APP_VERSION = "v10 \u00b7 22 Des 2026";
   if ("serviceWorker" in navigator && window.self === window.top &&
       (location.protocol === "https:" || location.hostname === "localhost")) {
     var hadController = !!navigator.serviceWorker.controller;
